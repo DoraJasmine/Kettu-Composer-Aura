@@ -199,6 +199,14 @@ function exportStandaloneStudioTheme() {
   fs.rmSync(dstStudioDir, { recursive: true, force: true });
   fs.cpSync(srcStudioDir, dstStudioDir, { recursive: true });
 
+  // Kettu derives a standalone theme's Marketplace slug from ASCII characters in `theme.json` `name`;
+  // keep ASCII canonical name/description in `theme.json` and localize zh-CN + en in `.kettu/listing.json`.
+  const standaloneThemeJsonPath = path.join(dstStudioDir, 'theme.json');
+  const standaloneThemeJson = JSON.parse(fs.readFileSync(standaloneThemeJsonPath, 'utf8'));
+  standaloneThemeJson.name = 'Composer Aura Studio';
+  standaloneThemeJson.description = 'Composer-only 5-layer studio with 5 scene presets.';
+  fs.writeFileSync(standaloneThemeJsonPath, JSON.stringify(standaloneThemeJson, null, 2) + '\n', 'utf8');
+
   const listingDir = path.join(dstStudioDir, '.kettu');
   fs.mkdirSync(listingDir, { recursive: true });
   const listing = {
