@@ -1,15 +1,18 @@
 /**
- * Kettu Plugin Manifest Source v0.1.2 — Zero-Permission Offline Composer Aura
+ * Kettu Companion Plugin Manifest Source v0.1.2 — Composer Aura Overlay Toolkit
+ *
+ * Secondary companion to the flagship standalone theme `Composer Aura Studio`
+ * (`dist/themes/composer-studio`).
  *
  * Architecture:
- *  - Built-in theme customization (1 Studio + 5 Curated Presets) lives 100% inside
- *    Kettu Theme Home with zero-reload live switching and zero contrast warnings.
- *  - Plugin runtime (`sh.kettu/main.js`) requests ZERO permissions (no network, no
+ *  - Users on Kettu's native UI are encouraged to install the standalone theme directly
+ *    (pure static, 0 scripts, 0 sidebar panes).
+ *  - This companion plugin (`sh.kettu/main.js`) requests ZERO permissions (no network, no
  *    geolocation, no session telemetry), claims ZERO status-line space, and exposes ZERO
  *    dead settings.
  *  - Exposes 1 pane entry (`aura-toolkit-preview`, required by Kettu for `action.run` to open
- *    a view) as the Overlay Studio home (scene quick-switch + live animated SVG + Copy CSS),
- *    plus 4 pushed sub-views forming a strictly acyclic hierarchy:
+ *    a view) as the Overlay Studio home (scene quick-switch + live animated SVG + Copy CSS)
+ *    for 3rd-party global themes, plus 4 pushed sub-views forming a strictly acyclic hierarchy:
  *    `aura-toolkit-layers` (list) → `aura-toolkit-pick` (detail), and the leaf pages
  *    `aura-toolkit-css` / `aura-toolkit-guide`, under 1 Search action (`open-aura-toolkit`).
  */

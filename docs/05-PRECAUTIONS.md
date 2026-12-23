@@ -7,9 +7,12 @@
 
 ## 5.1 Kettu 平台硬红线与 Schema 强约束
 
-### 1. 插件包文件数与体积上限
-- Kettu Marketplace 限制单个插件包 **≤ `400` 个文件** 且 **≤ `10.0 MB`**。
-- 当前 `v0.1.2` 构建产物为 **`190/400` 文件 / `1.54 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
+### 1. 独立主题包与配套插件包的文件数、体积与命名规范
+- **主项目 · 独立主题包（`dist/themes/composer-studio`）**：
+  - Kettu Marketplace 限制单个主题包 **≤ `500` 个文件** 且 **≤ `25.0 MB`**；当前 `v0.1.2` 为 **`68/500` 文件 / `452 KB`**。
+  - 独立主题 `theme.json` 中的 `name` **必须包含稳定 ASCII 英文名**（`Composer Aura Studio`），因为 Kettu 市场按 `name` 中的 ASCII 字符派生 slug；中英文商店展示标题与简介统一写在 `.kettu/listing.json`。
+- **次要项目 · 配套插件包（`dist/composer-aura`）**：
+  - Kettu Marketplace 限制单个插件包 **≤ `400` 个文件** 且 **≤ `10.0 MB`**；当前 `v0.1.2` 为 **`190/400` 文件 / `1.54 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
 
 ### 2. `theme.json` Schema 强约束（踩坑会直接导致主题被跳过！）
 - **`options` 数量上限为 8 项，单个 `choice` 最多 12 个 `choices`**。
@@ -56,24 +59,28 @@
 
 ## 5.4 本地开发环境与 Git 注意事项
 
-- **不要将 `dist/`、`packs/user/`、`aura.user.json` 或 `local/` 提交到 Git**：四者均已纳入 [.gitignore](../.gitignore)，克隆仓库后运行 `npm run build` 即可秒级复现完整插件包。
+- **不要将 `dist/`、`packs/user/`、`aura.user.json` 或 `local/` 提交到 Git**：四者均已纳入 [.gitignore](../.gitignore)，克隆仓库后运行 `npm run build:theme` 可秒级构建主项目独立主题，运行 `npm run build` 可构建全套产物（主主题 + 配套插件 + 叠加 CSS）。
 - **Windows PowerShell 5.1 语法**：请使用 `;` 与 `$LASTEXITCODE` 链式执行命令，不要使用 bash 风格的 `&&`。
-- **更新本地插件生效方式**：重构建 `dist/composer-aura` 后，如曾安装旧版 `si-shi-aura`，请先在 Kettu 中卸载旧版 `si-shi-aura`，再通过 **从本地文件夹安装插件** 安装 `dist/composer-aura`；后续同 ID 更新直接点击 **重新加载（Reload）** 即可。
+- **本地更新生效方式**：
+  - 主主题：重构建 `dist/themes/composer-studio` 后在 Kettu 重新安装/刷新该本地主题目录即可。
+  - 配套插件：重构建 `dist/composer-aura` 后在插件列表点击 **重新加载（Reload）** 即可（如曾安装过早期旧版 `si-shi-aura`，请先卸载旧版）。
 
 ---
 
 ## 5.5 发布与提交前必跑校验清单
 
 ```powershell
-# 1. 全量构建（生成 dist/composer-aura 与 dist/overlays-css）
-node scripts/build.mjs
+# 1. 构建主项目（独立主题）或全量构建（主主题 + 配套插件 + 叠加 CSS）
+node scripts/build.mjs --theme-only
+if ($LASTEXITCODE -eq 0) { node scripts/build.mjs }
 
-# 2. 全链路自动化校验（0 权限、0 全局覆写、0 对比度警告、Schema、WCAG、8 导入器、离线沙箱）
+# 2. 全链路自动化校验（主主题 + 配套插件 0 权限、0 全局覆写、0 对比度警告、Schema、WCAG、8 导入器、离线沙箱）
 if ($LASTEXITCODE -eq 0) { node scripts/validate.mjs }
 
 # 3. 真实 Kettu DOM 四象限视觉截图验证
 if ($LASTEXITCODE -eq 0) { node scripts/verify-dom-visual.mjs }
 ```
 
-- **4. Kettu 官方 `marketplace_check`**：检查 `dist/composer-aura`，确认 **0 错误、0 警告**，文件数 `≤ 400`，体积 `≤ 10.0 MB`。
-- **5. 真机验收**：在 Kettu 加载 `dist/composer-aura`，验证 6 套主题全部无报错、0 对比度警告，验证 `composer-studio` 8 项热切（切精灵/粒子无圆角或高度跳变）、预制 4 项开关、以及按需「灵框叠加工作台」：点场景预览即时切换、逐层微调点选即看、反复进出后左上角 ← 不会循环、导出 CSS 粘贴后生效。
+- **4. 主项目（独立主题）发布前检查**：对 `dist/themes/composer-studio` 校验 `theme.json`（英文规范名 `Composer Aura Studio`）与 `.kettu/listing.json`（中英本地化标题与描述），确认 **0 错误、0 警告**；更新 `docs/assets/studio-preview-light.png` / `studio-preview-dark.png` 与 `preview-v6-5layers.png` 保持宣传图与代码同步。
+- **5. 次要项目（配套插件）发布前检查**：对 `dist/composer-aura` 运行 Kettu 官方 `marketplace_check`，确认 **0 错误、0 警告**，文件数 `≤ 400`，体积 `≤ 10.0 MB`。
+- **6. 真机验收**：在 Kettu 加载主主题 `dist/themes/composer-studio`，确认 0 报错、0 对比度警告、6 场景与 8 项热切（切精灵/粒子无圆角或高度跳变）；如需验收配套插件 `dist/composer-aura`，额外验证预制 4 项开关与「灵框叠加工作台」的预览切换、无环返回和纯 CSS 复制粘贴。

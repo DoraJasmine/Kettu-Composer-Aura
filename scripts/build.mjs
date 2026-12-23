@@ -1,14 +1,16 @@
 /**
  * Zero-Dependency 5-Layer Composer Aura Build Pipeline (v0.1.2)
  *
- * Compiles into `dist/composer-aura/`:
- *  - 1 All-in-One 8-Option Live Custom Studio Theme (`composer-studio`)
- *  - 5 Curated 4-Option Flagship Preset Themes (+ any user `aura.user.json` profiles)
- *  - Optional Automatic Creator Studio (`composer-user-studio`) when `packs/user/` has assets
- *  - Zero-Permission Offline On-Demand Toolkit Runtime (`sh.kettu/main.js`)
- *  - Ready-to-paste Pure-CSS Overlays (`dist/overlays-css/*.css`)
+ * Primary artifact — Standalone Kettu Marketplace Theme (`dist/themes/composer-studio/`):
+ *  - `Composer Aura Studio` (灵框 · 自由定制): pure static theme (0 scripts, 0 permissions,
+ *    0 sidebar panes, 0 contrast warnings) with 6 one-tap scenes + 8-option live mixing.
  *
- * Distributable builds do NOT emit machine-specific `/aura-*` slash commands.
+ * Secondary artifacts — Companion Plugin & Overlay Ecosystem:
+ *  - Companion Plugin (`dist/composer-aura/`): zero-permission offline Overlay Studio toolkit
+ *    for 3rd-party themes + 1 Studio + 5 Curated 4-Option Presets (+ optional Creator User Studio).
+ *  - Ready-to-paste Pure-CSS Overlays (`dist/overlays-css/*.css`).
+ *
+ * Pass `--theme-only` to build only the primary standalone theme (`dist/themes/composer-studio/`).
  * Pass `--dev-commands` only when generating local-only developer commands.
  */
 import fs from 'node:fs';
@@ -121,22 +123,23 @@ function buildLocalDevCommands(commandsDir) {
 
 function buildDistReadme(profiles, summary) {
   const lines = [
-    '# 灵框 · 输入框里的四季 (`composer-aura` v0.1.2)',
+    '# 灵框 · 配套插件包 (`composer-aura` v0.1.2)',
     '',
-    '**界面原样不动，只点亮底部输入框。无需任何权限，全程离线，深浅色下都清晰易读。**',
+    '> **提示**：如果你使用 Kettu 原生界面，推荐直接在 Kettu 市场安装独立主主题 **`Composer Aura Studio`**（纯静态、零脚本、零侧栏入口、五层齐全）。',
+    '> 本插件包是 `Composer Aura Studio` 的次要配套，专为**保留第三方全局主题（如 Nord / Wisteria Mist）**的用户提供按需纯 CSS 叠加工作台，同时附带 5 套开箱即用的轻量场景预制。',
     '',
     `- 内置素材：底纹 ${summary.backdrop.total} · 框内动效 ${summary.ambient.total} · 边框流光 ${summary.border.total} · 小宠物 ${summary.companion.total} · 框外点缀 ${summary.perimeter.total} · 发送图标 ${summary.icon.total}`,
     '',
-    '## 快速导引（按你的使用场景选择）',
+    '## 使用导引',
     '',
-    '1. **使用 Kettu 原生界面（推荐，五层齐全）**：前往 `市场 › 已安装 › 主题`，启用「灵框 · 自由定制」一键换景、逐层混搭（或选 5 套现成场景），全程在主题主页实时微调，无需打开插件工具箱。',
+    '1. **使用 Kettu 原生界面（首选）**：直接启用独立主题 **Composer Aura Studio**（或本插件内置的 `灵框 · 自由定制` / 5 套场景预制），全程在主题主页实时微调，无需打开插件工作台。',
     '2. **保留第三方全局主题 · 轻量纯 CSS 叠加**：运行动作 **「灵框：打开叠加工作台」**（或在侧栏打开「灵框叠加工作台」），点场景即看动态预览，再「复制叠加 CSS」粘贴至当前主主题的 `自定义 CSS › 应用`。',
     '3. **保留第三方全局主题 · 完整五层（含底纹与小宠）**：克隆开源仓库并运行工作台「使用指南」页给出的 `node src/overlay/apply-overlay.mjs ...` 命令无损生成增强主题包，再从本地安装主题。',
     '',
-    '## 当前已知不足',
+    '## 配套插件已知边界',
     '',
-    '- **第三方主题纯 CSS 叠加不含 ① 底纹与 ④ 小宠**：受限于 Kettu「自定义 CSS」仅接受纯样式文本、无法打包本地 SVG/GIF，纯 CSS 仅叠加 ② 框内动效、③ 四态边框流光与 ⑤ 框外粒子；如需在第三方主主题上完整叠加五层，请走上方第 3 步 CLI 打包。',
-    '- **会话侧栏保留 1 个按需工具箱入口**：Kettu 要求可由动作打开的视图必须声明 `pane: true`，故保留 1 个「灵框叠加工作台」面板入口（仍保持 0 权限、0 后台事件、0 状态栏占用）。',
+    '- **第三方主题纯 CSS 叠加不含 ① 底纹与 ④ 小宠**：受限于 Kettu「自定义 CSS」仅接受纯样式文本、无法打包本地 SVG/GIF，纯 CSS 仅叠加 ② 框内动效、③ 四态边框流光与 ⑤ 框外粒子；如需完整五层请使用独立主题或 CLI 打包。',
+    '- **会话侧栏保留 1 个按需工具箱入口**：Kettu 要求可由动作打开的视图必须声明 `pane: true`，故保留 1 个「灵框叠加工作台」面板入口（仍保持 0 权限、0 后台事件、0 状态栏占用）。如不需要叠加工作台，直接安装独立主题 `Composer Aura Studio` 即可实现零面板入口。',
     '',
     '## 内置主题',
     ''
@@ -204,18 +207,13 @@ function exportReadyToPasteOverlays() {
   );
 }
 
-function exportStandaloneStudioTheme() {
-  const srcStudioDir = path.join(themesRootDir, 'composer-studio');
-  const dstStudioDir = path.join(standaloneThemesDir, 'composer-studio');
-  fs.rmSync(dstStudioDir, { recursive: true, force: true });
-  fs.cpSync(srcStudioDir, dstStudioDir, { recursive: true });
-
+function finalizeStandaloneStudioTheme(dstStudioDir) {
   // Kettu derives a standalone theme's Marketplace slug from ASCII characters in `theme.json` `name`;
   // keep ASCII canonical name/description in `theme.json` and localize zh-CN + en in `.kettu/listing.json`.
   const standaloneThemeJsonPath = path.join(dstStudioDir, 'theme.json');
   const standaloneThemeJson = JSON.parse(fs.readFileSync(standaloneThemeJsonPath, 'utf8'));
   standaloneThemeJson.name = 'Composer Aura Studio';
-  standaloneThemeJson.description = 'Pick a scene or mix every layer, only in your composer.';
+  standaloneThemeJson.description = 'Composer-only 5-layer studio theme: 6 one-tap scenes & 8 live mixable layers, leaving the rest of Kettu untouched.';
   fs.writeFileSync(standaloneThemeJsonPath, JSON.stringify(standaloneThemeJson, null, 2) + '\n', 'utf8');
 
   const listingDir = path.join(dstStudioDir, '.kettu');
@@ -224,15 +222,23 @@ function exportStandaloneStudioTheme() {
     locales: {
       'zh-CN': {
         name: '灵框 · 自由定制',
-        description: '一键换上整套场景，也可逐层混搭底纹、流光与小宠。'
+        description: '只美化底部输入框的五层微境主题：6 套场景一键切换，底纹、动效、流光、小宠与框外装饰逐层实时混搭。'
       },
       en: {
         name: 'Composer Aura Studio',
-        description: 'Pick a scene or mix every layer, only in your composer.'
+        description: 'Composer-only 5-layer studio theme: 6 one-tap scenes and live mixing for backdrop, ambient, beam, pixel pet & perimeter.'
       }
     }
   };
   fs.writeFileSync(path.join(listingDir, 'listing.json'), JSON.stringify(listing, null, 2) + '\n', 'utf8');
+}
+
+function exportStandaloneStudioTheme() {
+  const srcStudioDir = path.join(themesRootDir, 'composer-studio');
+  const dstStudioDir = path.join(standaloneThemesDir, 'composer-studio');
+  fs.rmSync(dstStudioDir, { recursive: true, force: true });
+  fs.cpSync(srcStudioDir, dstStudioDir, { recursive: true });
+  finalizeStandaloneStudioTheme(dstStudioDir);
 }
 
 function measurePackageFootprint(dir) {
@@ -256,6 +262,36 @@ function main() {
   const args = parseCliArgs(process.argv.slice(2));
   const registry = createSlotRegistry(projectRoot);
   const config = loadAuraConfig(projectRoot);
+
+  if (args['theme-only']) {
+    const studioProfile = config.profiles.find((p) => p.studio);
+    if (!studioProfile) {
+      throw new Error('No studio profile found in aura.config.json');
+    }
+    const dstStudioDir = path.join(standaloneThemesDir, 'composer-studio');
+    fs.rmSync(dstStudioDir, { recursive: true, force: true });
+    const compiled = compileStudioTheme({
+      profile: studioProfile,
+      outDir: dstStudioDir,
+      pluginVersion: '0.1.2'
+    });
+    renderPresetPreviewImages(
+      {
+        slug: studioProfile.slug,
+        name: studioProfile.name,
+        studio: true,
+        defaultShape: studioProfile.options?.shape || 'balanced',
+        previewMeta: compiled.previewMeta
+      },
+      dstStudioDir
+    );
+    finalizeStandaloneStudioTheme(dstStudioDir);
+    const themeFootprint = measurePackageFootprint(dstStudioDir);
+    console.log(
+      `[build] Primary theme built -> dist/themes/composer-studio (Composer Aura Studio v0.1.2, ${themeFootprint.files} files, ${(themeFootprint.bytes / 1024).toFixed(1)} KB, 0 scripts, 0 permissions).`
+    );
+    return;
+  }
 
   fs.rmSync(pluginOutDir, { recursive: true, force: true });
   fs.mkdirSync(themesRootDir, { recursive: true });
@@ -334,15 +370,19 @@ function main() {
     buildLocalDevCommands(path.join(pluginOutDir, 'sh.kettu', 'commands'));
   }
 
+  const themeFootprint = measurePackageFootprint(path.join(standaloneThemesDir, 'composer-studio'));
   const footprint = measurePackageFootprint(pluginOutDir);
   if (footprint.files > 395 || footprint.bytes > 9.8 * 1024 * 1024) {
     console.warn(
-      `[build WARN] Package approaching Kettu caps: ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)}/10.0 MB`
+      `[build WARN] Companion plugin approaching Kettu caps: ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)}/10.0 MB`
     );
   }
 
   console.log(
-    `[build] Built composer-aura v0.1.2 (${compiledProfiles.length} themes: ${compiledProfiles.filter((p) => p.studio).length} Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, zero-permission offline toolkit).`
+    `[build] Primary theme: dist/themes/composer-studio (Composer Aura Studio v0.1.2, ${themeFootprint.files} files, ${(themeFootprint.bytes / 1024).toFixed(1)} KB, pure static).`
+  );
+  console.log(
+    `[build] Companion plugin: dist/composer-aura (${compiledProfiles.length} bundled themes: ${compiledProfiles.filter((p) => p.studio).length} Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, zero-permission offline toolkit).`
   );
 }
 

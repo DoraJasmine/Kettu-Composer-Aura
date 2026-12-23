@@ -165,9 +165,14 @@
 
 ---
 
-## 4.4 `aura.config.json` 与 `aura.user.json` 主题配置规范（`schemaVersion: 2`）
+## 4.4 `aura.config.json`、`aura.user.json` 与独立主题打包规范（`schemaVersion: 2`）
 
-- 根目录 [aura.config.json](../aura.config.json) 声明受 Git 跟踪的内置 `1 + 5` 主题矩阵；
+- 根目录 [aura.config.json](../aura.config.json) 声明受 Git 跟踪的主题配置：
+  - `composer-studio`（`studio: true`）为**主项目独立主题**来源，构建时导出至 `dist/themes/composer-studio/`；
+  - 其余 5 套 `preset-*`（`preset: true`）随次要配套插件打包在 `dist/composer-aura/sh.kettu/themes/`。
+- **独立主题市场打包约定**（`dist/themes/composer-studio/`）：
+  - `theme.json` 的 `name` 与 `description` 保留 ASCII 规范文本（`Composer Aura Studio`），用于 Kettu Marketplace 派生稳定的英文 slug（`composer-aura-studio`）；
+  - `.kettu/listing.json` 声明 `locales['zh-CN']` 与 `locales.en` 展示名称与简介。
 - 个人通过 `aura compose` 生成的主题写入被 `.gitignore` 忽略的 `aura.user.json`，构建时由 [src/core/registry.mjs](../src/core/registry.mjs) 自动合并，不污染仓库配置；
 - 若 `packs/user/` 包含用户导入的底纹或精灵，构建管线还会自动编译 **「灵框 · 我的素材」**（`composer-user-studio`）。
 - 关键字段：

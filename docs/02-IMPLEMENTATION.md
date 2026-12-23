@@ -72,11 +72,12 @@ Kettu Theme Format 2 允许单个主题声明最多 **8 个 `options`**。为了
 
 ---
 
-## 2.4 零依赖编解码器、离线工具箱与无损叠加引擎
+## 2.4 独立主题打包、零依赖编解码器与配套工具链
 
+- **独立主主题打包**（[scripts/build.mjs](../scripts/build.mjs)）：`npm run build:theme` 直接编译 `dist/themes/composer-studio/`（纯静态，含 960×540 明/暗预览图、ASCII 规范名 `theme.json` 及中英双语 `.kettu/listing.json`），零脚本、零权限。
 - **纯 Node 编解码三件套**（仅依赖内置 `node:zlib`）：
   - [png-codec.mjs](../src/core/codecs/png-codec.mjs)：PNG 解码、裁切、缩放与编码；
   - [gif-codec.mjs](../src/core/codecs/gif-codec.mjs)：透明 `GIF89a`（`NETSCAPE2.0` + `disposal=2`）编码与无损帧延迟降速；
   - [zip-codec.mjs](../src/core/codecs/zip-codec.mjs)：STORE/DEFLATE 解压，内置 Zip-Slip 与解压炸弹防护。
-- **离线 QuickJS 工具箱打包**（[scripts/build.mjs](../scripts/build.mjs)）：仅打包 `additive-css.mjs` + `runtime/modules/interaction.mjs` + `runtime/index.mjs` 为单文件 IIFE `dist/composer-aura/sh.kettu/main.js`，零网络调用、零会话调用、零外部依赖。
-- **统一第三方无损叠加**（[src/overlay/apply-overlay.mjs](../src/overlay/apply-overlay.mjs)）：与内置主题共享同一套 5 层资产与 `--ca-l1-img` 挂载机制，完整保留第三方主题原 `theme.json` 配色与原 `theme.css`。
+- **次要配套：离线 QuickJS 叠加工作台打包**（[scripts/build.mjs](../scripts/build.mjs)）：将 `additive-css.mjs` + `runtime/modules/interaction.mjs` + `runtime/modules/preview-svg.mjs` + `runtime/index.mjs` 打包为单文件 IIFE `dist/composer-aura/sh.kettu/main.js`，零网络调用、零会话调用、零外部依赖。
+- **次要配套：统一第三方无损叠加**（[src/overlay/apply-overlay.mjs](../src/overlay/apply-overlay.mjs)）：与主主题共享同一套 5 层资产与 `--ca-l1-img` 挂载机制，完整保留第三方主题原 `theme.json` 配色与原 `theme.css`。

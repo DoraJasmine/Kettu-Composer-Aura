@@ -1,6 +1,6 @@
 ---
 name: aura-creator
-description: Composer Aura (灵框) 创作者工作流技能：在仓库内导入外部素材包（Aseprite / SpriteSheet / VS Code Pets / Shimeji / VPet / Lively / GIF / PNG / SVG / ZIP）、混搭自定义五层主题、无损叠加第三方全局主题并构建验证 Kettu 插件包。
+description: Composer Aura Studio (灵框) 创作者工作流技能：在仓库内构建主项目独立主题、导入外部素材包（Aseprite / SpriteSheet / VS Code Pets / Shimeji / VPet / Lively / GIF / PNG / SVG / ZIP）、混搭自定义五层主题、无损叠加第三方全局主题并验证产物。
 ---
 
 # Composer Aura Creator Workflow (`aura-creator`)
@@ -46,9 +46,11 @@ node src/overlay/apply-overlay.mjs --theme="<第三方主题目录或json>" \
 ## 5. 构建、校验与本地安装闭环
 
 ```bash
-npm run build
-npm run check
+npm run build:theme   # 仅构建主项目：独立主题 dist/themes/composer-studio
+npm run build         # 全量构建：主主题 + 次要配套插件 dist/composer-aura + 叠加 CSS
+npm run check         # 全链路自动化校验 + 真实 DOM 视觉证明
 ```
 
-1. 构建产物输出在 `dist/composer-aura/`（零权限、纯离线、含 1 套自由定制 + 5 套预制 + 可选「我的素材」工作室）。
-2. 如在 Kettu 桌面端内运行，可调用 Kettu 本地安装工具安装 `dist/composer-aura`；如已安装过，提醒用户前往 **市场 › 已安装 › 插件 › 灵框** 点击 **重新加载**，再前往 **已安装 › 主题** 启用目标主题。
+1. **主项目产物**：`dist/themes/composer-studio/`（独立主题 `Composer Aura Studio`，纯静态、0 脚本、0 权限、0 侧栏入口）。
+2. **次要配套产物**：`dist/composer-aura/`（零权限纯离线叠加插件，含 Studio + 5 套预制 + 可选「我的素材」工作室）。
+3. 如在 Kettu 桌面端内运行，优先安装或更新目标主题目录；若使用配套插件查看个人导入素材，提醒用户前往 **市场 › 已安装 › 插件 › 灵框** 点击 **重新加载**，再前往 **已安装 › 主题** 启用目标主题。

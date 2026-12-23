@@ -8,14 +8,15 @@
     "type": "git",
     "url": "https://github.com/DoraJasmine/Kettu-Composer-Aura.git"
   },
-  "description": "Composer-only 5-layer visual studio for Kettu with zero-permission overlay toolkit and open-source asset importers",
+  "description": "Composer Aura Studio — Composer-only 5-layer theme for Kettu, with companion overlay toolkit plugin and open-source asset CLI",
   "keywords": [
-    "kettu",
-    "kettu-plugin",
     "kettu-theme",
+    "kettu",
+    "composer-aura",
     "composer",
     "pixel-pet",
     "css-effects",
+    "kettu-plugin",
     "overlay"
   ],
   "engines": {
@@ -23,6 +24,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
+    "build:theme": "node scripts/build.mjs --theme-only",
     "aura": "node src/cli/aura.mjs",
     "packs": "node src/cli/aura.mjs list",
     "profiles": "node src/cli/aura.mjs profiles",
