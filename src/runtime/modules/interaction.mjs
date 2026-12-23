@@ -1,11 +1,13 @@
 /**
- * Composer Aura Offline Overlay Toolkit Module (v0.1.1)
+ * Composer Aura Offline Overlay Toolkit Module (v0.1.2)
  *
  * Strictly zero-permission, zero-network, zero-telemetry:
  *  - Generates ready-to-paste Pure CSS overlays for 3rd-party global themes (Layers ② ③ ⑤ + 4-state engine).
- *  - Intentionally omits Layer 4 (pixel sprites) from the pure-CSS form so users never select
+ *  - Intentionally omits Layer 4 (pixel sprites) from the pure-CSS recipe so users never select
  *    a sprite expecting it to appear in pasted Custom CSS; points full 5-layer bundling to the
  *    unified `apply-overlay.mjs` CLI instead.
+ *  - Exposes 5 one-click Scene Presets (mirroring the built-in themes) + 6 tunable layers that the
+ *    side-panel views render as a strictly acyclic Home → Layers → Pick hierarchy.
  */
 import { generateAdditiveComposerCss } from '../../theme/overlay/additive-css.mjs';
 
@@ -65,13 +67,174 @@ export const AURA_EXPORT_DEFAULTS = {
   innerAmbient: 'snowfall',
   borderStyle: 'ice-crystal',
   perimeterStyle: 'snow-crown',
-  accentSource: 'theme',
+  accentSource: 'ice-blue',
   motionTempo: 'serene',
-  intensity: 'balanced'
+  intensity: 'balanced',
+  previewTheme: 'dark',
+  previewState: 'idle'
 };
+
+/**
+ * One-click Scene Presets — the pure-CSS counterpart of the built-in preset themes.
+ * Applying a scene only rewrites the 4 visual dimensions (② ③ ⑤ + accent) and keeps the
+ * user's personal Motion Tempo / Intensity / preview canvas untouched.
+ */
+export const AURA_SCENE_PRESETS = [
+  {
+    id: 'winter',
+    emoji: '❄️',
+    zh: '初雪',
+    en: 'Snow',
+    titleZh: '初雪覆霜',
+    titleEn: 'First Snow',
+    themeZh: '灵框 · 初雪覆霜',
+    descZh: '框内细雪 + 冰晶流光 + 框顶积雪',
+    descEn: 'Inner snowfall + ice beam + snow crown',
+    recipe: { innerAmbient: 'snowfall', borderStyle: 'ice-crystal', perimeterStyle: 'snow-crown', accentSource: 'ice-blue' }
+  },
+  {
+    id: 'sakura',
+    emoji: '🌸',
+    zh: '春樱',
+    en: 'Sakura',
+    titleZh: '春樱微风',
+    titleEn: 'Sakura Breeze',
+    themeZh: '灵框 · 春樱云宝',
+    descZh: '飘落樱瓣 + 莫兰迪丝带 + 檐上积瓣',
+    descEn: 'Drifting petals + pastel silk + petal eave',
+    recipe: { innerAmbient: 'sakura-fall', borderStyle: 'silk', perimeterStyle: 'sakura-eave', accentSource: 'sakura-mauve' }
+  },
+  {
+    id: 'rain',
+    emoji: '🌧️',
+    zh: '雨夜',
+    en: 'Rain',
+    titleZh: '雨夜檐露',
+    titleEn: 'Rainy Night',
+    themeZh: '灵框 · 雨夜像素狐',
+    descZh: '像素细雨 + 双彗星弧 + 檐露滴落',
+    descEn: 'Pixel rain + dual comets + eave droplets',
+    recipe: { innerAmbient: 'pixel-rain', borderStyle: 'comet-dual', perimeterStyle: 'rain-eave', accentSource: 'rain-teal' }
+  },
+  {
+    id: 'firefly',
+    emoji: '✨',
+    zh: '夏萤',
+    en: 'Firefly',
+    titleZh: '夏夜流萤',
+    titleEn: 'Summer Fireflies',
+    themeZh: '灵框 · 夏夜三花猫',
+    descZh: '框内浮光 + 琥珀呼吸 + 360° 萤火',
+    descEn: 'Warm glow + amber beam + 360° fireflies',
+    recipe: { innerAmbient: 'firefly-glow', borderStyle: 'firefly-amber', perimeterStyle: 'firefly-surround', accentSource: 'firefly-amber' }
+  },
+  {
+    id: 'aurora',
+    emoji: '🌌',
+    zh: '极光',
+    en: 'Aurora',
+    titleZh: '极光流光',
+    titleEn: 'Aurora Flow',
+    themeZh: '灵框 · 极光流光',
+    descZh: '柔彩流雾 + 四色流光 + 星尘环绕',
+    descEn: 'Soft mist + 4-color beam + stardust orbit',
+    recipe: { innerAmbient: 'aurora-flow', borderStyle: 'antigravity', perimeterStyle: 'stardust-orbit', accentSource: 'aurora-indigo' }
+  }
+];
+
+/** The 6 fine-tunable dimensions, in the order the Layers list shows them. */
+export const AURA_TUNE_LAYERS = [
+  {
+    key: 'ambient',
+    pref: 'innerAmbient',
+    options: AURA_EXPORT_AMBIENT_OPTIONS,
+    icon: 'sparkles',
+    zh: '② 框内动效',
+    en: '② Inner Ambient',
+    hintZh: '输入框内部缓缓飘落的粒子或柔光',
+    hintEn: 'Particles or soft light drifting inside the composer'
+  },
+  {
+    key: 'border',
+    pref: 'borderStyle',
+    options: AURA_EXPORT_BORDER_OPTIONS,
+    icon: 'star',
+    zh: '③ 边框流光',
+    en: '③ Border Beam',
+    hintZh: '沿边框流动，AI 生成回复时自动加速',
+    hintEn: 'Flows along the border and speeds up while the agent replies'
+  },
+  {
+    key: 'perimeter',
+    pref: 'perimeterStyle',
+    options: AURA_EXPORT_PERIMETER_OPTIONS,
+    icon: 'globe',
+    zh: '⑤ 框外点缀',
+    en: '⑤ Outer Perimeter',
+    hintZh: '框顶积雪 / 积瓣与框外环绕粒子',
+    hintEn: 'Snow or petal cap on top plus particles around the frame'
+  },
+  {
+    key: 'accent',
+    pref: 'accentSource',
+    options: AURA_EXPORT_ACCENT_OPTIONS,
+    icon: 'tag',
+    zh: '流光强调色',
+    en: 'Accent Hue',
+    hintZh: '流光主色；选「跟随当前主主题」可与第三方主题自动协调',
+    hintEn: 'Beam color; "Inherit Active Theme" blends with your 3rd-party theme'
+  },
+  {
+    key: 'tempo',
+    pref: 'motionTempo',
+    options: AURA_EXPORT_TEMPO_OPTIONS,
+    icon: 'clock',
+    zh: '动效节奏',
+    en: 'Motion Tempo',
+    hintZh: '所有动画的快慢；切换场景时保留你的选择',
+    hintEn: 'Speed of every animation; kept when you switch scenes'
+  },
+  {
+    key: 'intensity',
+    pref: 'intensity',
+    options: AURA_EXPORT_INTENSITY_OPTIONS,
+    icon: 'settings',
+    zh: '护眼可见度',
+    en: 'Visibility',
+    hintZh: '粒子与流光的明显程度；切换场景时保留你的选择',
+    hintEn: 'How visible particles and beams are; kept when you switch scenes'
+  }
+];
+
+export function findTuneLayer(key) {
+  return AURA_TUNE_LAYERS.find((layer) => layer.key === key) || null;
+}
+
+export function findScenePreset(id) {
+  return AURA_SCENE_PRESETS.find((scene) => scene.id === id) || null;
+}
+
+/** The scene whose 4 visual dimensions the current recipe matches exactly, else null (custom mix). */
+export function detectScenePreset(prefs) {
+  return (
+    AURA_SCENE_PRESETS.find((scene) =>
+      Object.keys(scene.recipe).every((key) => prefs[key] === scene.recipe[key])
+    ) || null
+  );
+}
+
+export function applyScenePreset(prefs, sceneId) {
+  const scene = findScenePreset(sceneId);
+  return scene ? { ...prefs, ...scene.recipe } : prefs;
+}
 
 export function findExportOptionMeta(catalog, value) {
   return catalog.find((item) => item.value === value) || catalog[0];
+}
+
+export function shortOptionLabel(meta, isEn) {
+  const raw = isEn ? meta.en : meta.zh;
+  return raw.split(' · ')[0].replace(/（.*?）|\(.*?\)/g, '').trim();
 }
 
 export function normalizeExportChoice(catalog, candidate, fallback) {
@@ -89,7 +252,9 @@ export async function readExportPreferences(host) {
     perimeterStyle: normalizeExportChoice(AURA_EXPORT_PERIMETER_OPTIONS, stored.perimeterStyle, AURA_EXPORT_DEFAULTS.perimeterStyle),
     accentSource: normalizeExportChoice(AURA_EXPORT_ACCENT_OPTIONS, stored.accentSource, AURA_EXPORT_DEFAULTS.accentSource),
     motionTempo: normalizeExportChoice(AURA_EXPORT_TEMPO_OPTIONS, stored.motionTempo, AURA_EXPORT_DEFAULTS.motionTempo),
-    intensity: normalizeExportChoice(AURA_EXPORT_INTENSITY_OPTIONS, stored.intensity, AURA_EXPORT_DEFAULTS.intensity)
+    intensity: normalizeExportChoice(AURA_EXPORT_INTENSITY_OPTIONS, stored.intensity, AURA_EXPORT_DEFAULTS.intensity),
+    previewTheme: stored.previewTheme === 'light' ? 'light' : 'dark',
+    previewState: stored.previewState === 'working' ? 'working' : 'idle'
   };
 }
 

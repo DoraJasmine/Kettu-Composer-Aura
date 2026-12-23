@@ -1,5 +1,5 @@
 /**
- * All-in-One 5-Layer Live-Customizable Studio CSS Engine (`composer-studio`, v0.1.1)
+ * All-in-One 5-Layer Live-Customizable Studio CSS Engine (`composer-studio`, v0.1.2)
  *
  * Enables independent, zero-reload live hot-switching across ALL 5 orthogonal visual layers
  * inside ONE Kettu Theme Home page with ZERO geometry jitter and ZERO contrast warnings:
@@ -360,7 +360,7 @@ ${railBlock}`;
 
 export function generateStudioThemeCss(options = {}) {
   const header = `/* ==========================================================================
-   灵框 · 自由定制（五层混搭工作室 v0.1.1）
+   灵框 · 自由定制（五层混搭工作室 v0.1.2）
    在单一 Kettu Theme Home 页面内支持 8 项零重载热切（零对比度警告 · 零几何抖动）：
      ① 静态底纹 (@container style(--composer-bg) -> --ca-l1-img)
      ② 框内动态 (@container style(--composer-shadow) -> --ca-l2-img-a/b)

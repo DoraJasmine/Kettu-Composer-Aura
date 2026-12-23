@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Composer Aura v0.1.1 Creator CLI (`aura.mjs`)
+ * Composer Aura v0.1.2 Creator CLI (`aura.mjs`)
  *
  * Commands:
  *   list [slot]                    List all built-in & user-imported packs across the 5 layers (+ accent/icon)
@@ -59,7 +59,7 @@ function cmdList(slotFilter) {
   const reg = createSlotRegistry(projectRoot);
   const targets = slotFilter && VALID_SLOTS.includes(slotFilter) ? [slotFilter] : VALID_SLOTS;
 
-  console.log('=== Composer Aura v0.1.1 5-Layer Pack Inventory ===');
+  console.log('=== Composer Aura v0.1.2 5-Layer Pack Inventory ===');
   for (const s of targets) {
     const items = reg.list(s);
     console.log(`\n[${s.toUpperCase()}] (${items.length} packs)`);
@@ -220,7 +220,7 @@ function main() {
   if (cmd === 'remove-profile') return cmdRemoveProfile(positional[1]);
   if (cmd === 'build') return runBuild();
 
-  console.log(`Composer Aura Creator CLI v0.1.1
+  console.log(`Composer Aura Creator CLI v0.1.2
 Usage:
   node src/cli/aura.mjs list [slot]
   node src/cli/aura.mjs profiles

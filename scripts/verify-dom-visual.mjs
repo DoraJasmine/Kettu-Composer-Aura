@@ -1,5 +1,5 @@
 /**
- * Real-Kettu-DOM Headless Chrome Visual Proof Harness (v0.1.1 — 5-Layer Orthogonal Architecture)
+ * Real-Kettu-DOM Headless Chrome Visual Proof Harness (v0.1.2 — 5-Layer Orthogonal Architecture)
  *
  * Renders 4 flagship composer-aura experiences in Kettu's EXACT production composer DOM,
  * injecting each theme's real `theme.json` color & token custom properties so every

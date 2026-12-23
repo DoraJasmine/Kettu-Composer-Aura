@@ -1,5 +1,5 @@
 /**
- * Zero-Dependency 5-Layer Composer Aura Build Pipeline (v0.1.1)
+ * Zero-Dependency 5-Layer Composer Aura Build Pipeline (v0.1.2)
  *
  * Compiles into `dist/composer-aura/`:
  *  - 1 All-in-One 8-Option Live Custom Studio Theme (`composer-studio`)
@@ -46,6 +46,7 @@ function bundleRuntimeToQuickJs(inventorySnapshot) {
   const orderedFiles = [
     'src/theme/overlay/additive-css.mjs',
     'src/runtime/modules/interaction.mjs',
+    'src/runtime/modules/preview-svg.mjs',
     'src/runtime/index.mjs'
   ];
 
@@ -61,7 +62,7 @@ function bundleRuntimeToQuickJs(inventorySnapshot) {
 
   return [
     "'use strict';",
-    '/* Compiled zero-permission offline QuickJS toolkit for Kettu plugin composer-aura v0.1.1 */',
+    '/* Compiled zero-permission offline QuickJS toolkit for Kettu plugin composer-aura v0.1.2 */',
     '(function () {',
     snapshotBanner,
     chunks.join('\n\n'),
@@ -120,13 +121,22 @@ function buildLocalDevCommands(commandsDir) {
 
 function buildDistReadme(profiles, summary) {
   const lines = [
-    '# 灵框 · 输入框里的四季 (`composer-aura` v0.1.1)',
+    '# 灵框 · 输入框里的四季 (`composer-aura` v0.1.2)',
     '',
     '**界面原样不动，只点亮底部输入框。无需任何权限，全程离线，深浅色下都清晰易读。**',
     '',
     `- 内置素材：底纹 ${summary.backdrop.total} · 框内动效 ${summary.ambient.total} · 边框流光 ${summary.border.total} · 小宠物 ${summary.companion.total} · 框外点缀 ${summary.perimeter.total} · 发送图标 ${summary.icon.total}`,
-    '- **使用 Kettu 原生界面**：打开 `市场 › 已安装 › 主题`，启用「灵框 · 自由定制」一键换景、逐层混搭；或直接选一套现成场景，再稍作微调。',
-    '- **已在用第三方全局主题**：打开「灵框叠加工具箱」生成一段 CSS，贴进当前主题的「自定义 CSS」，Nord、Wisteria Mist 等主题原样保留。',
+    '',
+    '## 快速导引（按你的使用场景选择）',
+    '',
+    '1. **使用 Kettu 原生界面（推荐，五层齐全）**：前往 `市场 › 已安装 › 主题`，启用「灵框 · 自由定制」一键换景、逐层混搭（或选 5 套现成场景），全程在主题主页实时微调，无需打开插件工具箱。',
+    '2. **保留第三方全局主题 · 轻量纯 CSS 叠加**：运行动作 **「灵框：打开叠加工作台」**（或在侧栏打开「灵框叠加工作台」），点场景即看动态预览，再「复制叠加 CSS」粘贴至当前主主题的 `自定义 CSS › 应用`。',
+    '3. **保留第三方全局主题 · 完整五层（含底纹与小宠）**：克隆开源仓库并运行工作台「使用指南」页给出的 `node src/overlay/apply-overlay.mjs ...` 命令无损生成增强主题包，再从本地安装主题。',
+    '',
+    '## 当前已知不足',
+    '',
+    '- **第三方主题纯 CSS 叠加不含 ① 底纹与 ④ 小宠**：受限于 Kettu「自定义 CSS」仅接受纯样式文本、无法打包本地 SVG/GIF，纯 CSS 仅叠加 ② 框内动效、③ 四态边框流光与 ⑤ 框外粒子；如需在第三方主主题上完整叠加五层，请走上方第 3 步 CLI 打包。',
+    '- **会话侧栏保留 1 个按需工具箱入口**：Kettu 要求可由动作打开的视图必须声明 `pane: true`，故保留 1 个「灵框叠加工作台」面板入口（仍保持 0 权限、0 后台事件、0 状态栏占用）。',
     '',
     '## 内置主题',
     ''
@@ -260,13 +270,13 @@ function main() {
       ? compileStudioTheme({
           profile,
           outDir,
-          pluginVersion: '0.1.1'
+          pluginVersion: '0.1.2'
         })
       : compileModularProfile({
           profile,
           registry,
           outDir,
-          pluginVersion: '0.1.1'
+          pluginVersion: '0.1.2'
         });
 
     renderPresetPreviewImages(
@@ -287,7 +297,7 @@ function main() {
   const userStudioCompiled = compileUserStudioTheme({
     registry,
     outDir: userStudioDir,
-    pluginVersion: '0.1.1'
+    pluginVersion: '0.1.2'
   });
   if (userStudioCompiled) {
     renderPresetPreviewImages(
@@ -332,7 +342,7 @@ function main() {
   }
 
   console.log(
-    `[build] Built composer-aura v0.1.1 (${compiledProfiles.length} themes: ${compiledProfiles.filter((p) => p.studio).length} Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, zero-permission offline toolkit).`
+    `[build] Built composer-aura v0.1.2 (${compiledProfiles.length} themes: ${compiledProfiles.filter((p) => p.studio).length} Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, zero-permission offline toolkit).`
   );
 }
 

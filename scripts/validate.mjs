@@ -1,10 +1,11 @@
 /**
- * Comprehensive v0.1.1 Composer Aura Validation Suite (`validate.mjs`)
+ * Comprehensive v0.1.2 Composer Aura Validation Suite (`validate.mjs`)
  *
  * Verifies:
  *  1. ZERO-PERMISSION OFFLINE PLUGIN GUARANTEE:
  *     - Plugin ID `composer-aura`, 0 permissions, 0 session events, 0 dead settings,
- *       0 pinned sidebar panes (`pane: true`), 0 hardcoded-path slash commands in dist.
+ *       exactly 1 on-demand `pane: true` home, strictly acyclic view navigation, 0 hardcoded-path
+ *       slash commands in dist.
  *  2. STRICT COMPOSER-ONLY GUARANTEE:
  *     - Zero global UI color/font keys, zero `backgrounds.composer` (0 Theme Home contrast warnings).
  *  3. 1 Studio (8/8 options) + 5 Flagship Presets (4/4 options):
@@ -284,43 +285,196 @@ async function testOfflineZeroPermissionToolkitRuntime() {
   assert(!listeners.has('session.turnEnded'), 'Must not listen to session.turnEnded');
   assert(!listeners.has('session.needsUser'), 'Must not listen to session.needsUser');
 
-  // 1. Toolkit Export Form (`aura-toolkit-export`) — zero misleading companion field
-  const exportForm = await listeners.get('view.data')({ view: 'aura-toolkit-export', params: {}, locale: 'zh-CN' });
-  assert(exportForm.fields.some((f) => f.key === 'innerAmbient'), 'Toolkit form must expose Layer 2 innerAmbient');
-  assert(exportForm.fields.some((f) => f.key === 'borderStyle'), 'Toolkit form must expose Layer 3 borderStyle');
-  assert(exportForm.fields.some((f) => f.key === 'perimeterStyle'), 'Toolkit form must expose Layer 5 perimeterStyle');
-  assert(!exportForm.fields.some((f) => f.key === 'companionStyle'), 'Pure-CSS export form must NOT include non-exportable companionStyle');
+  // Kettu renderer/runtime contracts (verified from Kettu app.asar plugin-views.ts / views.ts)
+  const KETTU_ICONS = new Set([
+    'alert', 'bell', 'branch', 'bug', 'calendar', 'chart', 'check', 'clock', 'code', 'comment', 'database',
+    'file', 'flag', 'folder', 'globe', 'info', 'link', 'list', 'lock', 'mail', 'play', 'plus', 'pull-request',
+    'reload', 'rocket', 'search', 'settings', 'sparkles', 'star', 'tag', 'tool', 'trash', 'user'
+  ]);
+  const ACTION_ID_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
+  const PARAM_KEY_RE = /^[a-z][A-Za-z0-9_]{0,31}$/;
+  const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+  const ext = manifest.extensions['sh.kettu'];
+  const declaredViews = new Map(ext.views.map((v) => [v.id, v]));
+  const paneViewIds = new Set(ext.views.filter((v) => v.pane).map((v) => v.id));
+  for (const v of ext.views) assert(!v.icon || KETTU_ICONS.has(v.icon), `View ${v.id} uses non-whitelisted icon ${v.icon}`);
 
-  const submitRes = await listeners.get('view.action')({
-    view: 'aura-toolkit-export',
-    action: 'export.submit',
-    values: {
-      innerAmbient: 'sakura-fall',
-      borderStyle: 'silk',
-      perimeterStyle: 'sakura-eave',
-      accentSource: 'sakura-mauve',
-      motionTempo: 'serene',
-      intensity: 'balanced'
-    },
-    locale: 'zh-CN'
-  });
-  assert.equal(submitRes.open.view, 'aura-toolkit-css', 'Submit should jump directly to generated CSS & guide view');
+  const viewData = (view, params = {}, locale = 'zh-CN') => listeners.get('view.data')({ view, params, locale });
+  const viewAction = (view, action, params = {}, extra = {}) =>
+    listeners.get('view.action')({ view, params, action, locale: 'zh-CN', ...extra });
 
-  // 2. Generated CSS & Guide View (`aura-toolkit-css`)
-  const cssView = await listeners.get('view.data')({ view: 'aura-toolkit-css', params: {}, locale: 'zh-CN' });
-  assert(cssView.fields.some((f) => f.value.includes('apply-overlay.mjs')), 'CSS view must include unified apply-overlay.mjs CLI command');
+  function checkAction(a, where) {
+    assert(ACTION_ID_RE.test(a.id), `${where}: action id ${a.id} breaks Kettu PLUGIN_ACTION_ID`);
+    assert(typeof a.label === 'string' && a.label.trim() && a.label.length <= 60, `${where}: action ${a.id} label must be 1-60 chars`);
+    assert(!a.icon || KETTU_ICONS.has(a.icon), `${where}: action ${a.id} icon ${a.icon} is not whitelisted`);
+    if (a.open) {
+      assert(declaredViews.has(a.open.view), `${where}: action ${a.id} opens undeclared view ${a.open.view}`);
+      for (const [k, val] of Object.entries(a.open.params || {})) {
+        assert(PARAM_KEY_RE.test(k) && typeof val === 'string' && val.length <= 200, `${where}: bad open.params ${k}`);
+      }
+    }
+  }
+
+  /** Validates one view answer against its kind and returns its outgoing `open` edges. */
+  function inspectView(viewId, data, where) {
+    const kind = declaredViews.get(viewId).kind;
+    const edges = [];
+    const acts = data.actions || [];
+    assert(acts.length <= 12, `${where}: more than 12 actions`);
+    assert(acts.filter((a) => a.primary).length <= 1, `${where}: more than 1 primary action`);
+    assert(new Set(acts.map((a) => a.id)).size === acts.length, `${where}: duplicate action ids`);
+    for (const a of acts) {
+      checkAction(a, where);
+      if (a.open) edges.push(a.open);
+    }
+    assert(!data.badges || data.badges.length <= 4, `${where}: more than 4 badges`);
+    assert(!data.scope || data.scope.length <= 4, `${where}: scope deeper than 4`);
+    if (kind === 'detail') {
+      assert(!data.icon || KETTU_ICONS.has(data.icon), `${where}: icon ${data.icon} is not whitelisted`);
+      if (data.body) {
+        assert(data.body.length <= 20000, `${where}: body exceeds Kettu 20,000 char limit (${data.body.length})`);
+        assert(!data.body.includes('<script'), `${where}: body must never contain scripts`);
+      }
+    }
+    if (kind === 'list') {
+      assert(Array.isArray(data.rows) && data.rows.length > 0, `${where}: list needs rows`);
+      for (const row of data.rows) {
+        assert(!row.icon || KETTU_ICONS.has(row.icon), `${where}: row ${row.id} icon not whitelisted`);
+        assert(!row.end || row.end.length <= 40, `${where}: row ${row.id} end over 40 chars`);
+        assert(!row.actions || row.actions.length <= 4, `${where}: row ${row.id} has more than 4 actions`);
+        for (const a of row.actions || []) {
+          checkAction(a, `${where}#${row.id}`);
+          if (a.open) edges.push(a.open);
+        }
+      }
+    }
+    return edges;
+  }
+
+  // 1. Strictly acyclic navigation: crawl every reachable (view, params) from the pane home.
+  const homeId = 'aura-toolkit-preview';
+  assert(paneViewIds.has(homeId), 'Home must be the pane:true view');
+  const keyOf = (n) => `${n.view}?${JSON.stringify(n.params || {})}`;
+  const graph = new Map();
+  const queue = [{ view: homeId, params: {} }];
+  while (queue.length) {
+    const node = queue.shift();
+    const key = keyOf(node);
+    if (graph.has(key)) continue;
+    const data = await viewData(node.view, node.params || {});
+    const edges = inspectView(node.view, data, key);
+    graph.set(key, { node, data, edges });
+    for (const e of edges) queue.push({ view: e.view, params: e.params || {} });
+  }
+  const visiting = new Set();
+  const done = new Set();
+  const visit = (key, trail) => {
+    if (done.has(key)) return;
+    assert(!visiting.has(key), `Navigation cycle detected: ${[...trail, key].join(' -> ')}`);
+    visiting.add(key);
+    for (const e of graph.get(key).edges) visit(keyOf(e), [...trail, key]);
+    visiting.delete(key);
+    done.add(key);
+  };
+  visit(keyOf({ view: homeId, params: {} }), []);
+  for (const [key, { edges }] of graph) {
+    assert(!edges.some((e) => e.view === homeId), `${key} must never re-open the pane home (use native back)`);
+  }
+  for (const v of ext.views) {
+    assert([...graph.values()].some((g) => g.node.view === v.id), `Declared view ${v.id} is unreachable from home`);
+  }
+  for (const leaf of ['aura-toolkit-css', 'aura-toolkit-guide']) {
+    for (const [key, g] of graph) {
+      if (g.node.view === leaf) assert.equal(g.edges.length, 0, `${key} must be a leaf (no outgoing open)`);
+    }
+  }
+
+  // 2. Home: live preview + exactly 1 primary (Copy CSS) + 5 scene presets, all in-place.
+  const home = graph.get(keyOf({ view: homeId, params: {} })).data;
+  const homeSvg = /```svg\n([\s\S]+?)\n```/.exec(home.body);
+  assert(homeSvg && homeSvg[1].startsWith('<svg ') && homeSvg[1].endsWith('</svg>'), 'Home must embed a live SVG preview');
+  const homePrimary = home.actions.filter((a) => a.primary);
+  assert.equal(homePrimary.length, 1, 'Home must have exactly 1 primary action');
+  assert.equal(homePrimary[0].open && homePrimary[0].open.view, 'aura-toolkit-css', 'Home primary must open Copy CSS');
+  const sceneActs = home.actions.filter((a) => a.id.startsWith('scene:'));
+  assert.equal(sceneActs.length, 5, 'Home must offer 5 one-click scene presets');
+  assert.equal(sceneActs.filter((a) => a.icon === 'check').length, 1, 'Default recipe must match exactly 1 scene (check mark)');
+
+  // Locale integrity: zh-CN chrome speaks Chinese; en chrome leaks no CJK (generated body excluded).
+  const CJK = /[\u4e00-\u9fff]/;
+  assert(CJK.test(home.title) && CJK.test(home.subtitle), 'zh-CN home title/subtitle must be Chinese');
+  for (const a of home.actions) assert(CJK.test(a.label), `zh-CN home action ${a.id} label must be Chinese`);
+  for (const [view, params] of [
+    [homeId, {}],
+    ['aura-toolkit-layers', {}],
+    ['aura-toolkit-pick', { layer: 'border' }],
+    ['aura-toolkit-css', {}],
+    ['aura-toolkit-guide', {}]
+  ]) {
+    const { body, ...chrome } = await viewData(view, params, 'en');
+    assert(!CJK.test(JSON.stringify(chrome)), `en ${view} must not leak Chinese UI text`);
+  }
+
+  const allActionIds = [];
+  for (const { node, data } of graph.values()) {
+    for (const a of data.actions || []) if (!a.open) allActionIds.push([node, a.id]);
+  }
+  for (const [node, id] of allActionIds) {
+    const res = await viewAction(node.view, id, node.params || {});
+    assert(res && !res.error && !res.open, `${node.view}:${id} must reload in place (no push, no error), got ${JSON.stringify(res)}`);
+  }
+
+  await viewAction(homeId, 'scene:sakura');
+  const homeSakura = await viewData(homeId);
+  assert(homeSakura.actions.find((a) => a.id === 'scene:sakura').icon === 'check', 'Applying a scene must mark it active');
+  assert(homeSakura.badges[0].text.includes('春樱'), 'Home badge must name the active scene');
+
+  // 3. Layers list -> Pick: every option listed directly, current one primary, picking updates in place.
+  const layers = await viewData('aura-toolkit-layers');
+  assert.equal(layers.rows.length, 6, 'Fine-tune list must expose 6 layers');
+  assert(!layers.rows.some((r) => r.id === 'companion'), 'Pure-CSS recipe must NOT expose non-exportable companion');
+  for (const row of layers.rows) {
+    const open = row.actions[0].open;
+    assert(open && open.view === 'aura-toolkit-pick' && open.params.layer === row.id, `Row ${row.id} must push its pick page`);
+    const pick = await viewData('aura-toolkit-pick', open.params);
+    const opts = pick.actions.filter((a) => a.id.startsWith(`pick:${row.id}:`));
+    assert(opts.length >= 3, `Pick ${row.id} must list all options directly`);
+    assert.equal(opts.filter((a) => a.primary).length, 1, `Pick ${row.id} must mark the current option as primary`);
+    const target = opts.find((a) => !a.primary);
+    await viewAction('aura-toolkit-pick', target.id, open.params);
+    const after = await viewData('aura-toolkit-pick', open.params);
+    assert(after.actions.find((a) => a.id === target.id).primary, `Pick ${row.id} must reflect the new choice after reload`);
+  }
+  const badPick = await viewAction('aura-toolkit-pick', 'pick:ambient:not-a-style', { layer: 'ambient' });
+  assert(badPick.error, 'Unknown pick option must be refused');
+
+  // 4. Copy CSS leaf: sakura scene -> safe pure CSS incl. Layer 5 perimeter, within body limit.
+  await viewAction(homeId, 'scene:sakura');
+  const cssView = await viewData('aura-toolkit-css');
   const cssMatch = /```css\n([\s\S]+?)\n```/.exec(cssView.body);
   assert(cssMatch, 'CSS view must include a fenced css block');
   checkSafeKettuCss(cssMatch[1], 'runtime:aura-toolkit-css');
   assert(cssMatch[1].includes('ca-pure-perim-drift'), 'Exported CSS must include Layer 5 pure-CSS outer perimeter particles');
+  assert(cssView.body.length <= 20000, `aura-toolkit-css body exceeds Kettu 20,000 char limit (${cssView.body.length})`);
+  for (const sc of ['winter', 'rain', 'firefly', 'aurora']) {
+    await viewAction(homeId, `scene:${sc}`);
+    const v = await viewData('aura-toolkit-css');
+    assert(v.body.length <= 20000, `aura-toolkit-css (${sc}) body exceeds 20,000 chars (${v.body.length})`);
+    const enV = await viewData('aura-toolkit-css', {}, 'en');
+    assert(enV.body.length <= 20000, `aura-toolkit-css (${sc}, en) body exceeds 20,000 chars`);
+  }
 
-  // 3. Command palette actions
-  const act1 = await listeners.get('action.run')({ action: 'open-aura-toolkit' });
-  assert.equal(act1.open.view, 'aura-toolkit-export');
-  const act2 = await listeners.get('action.run')({ action: 'open-aura-css' });
-  assert.equal(act2.open.view, 'aura-toolkit-css');
+  // 5. Guide leaf carries the matching full 5-layer CLI.
+  const guide = await viewData('aura-toolkit-guide');
+  assert(guide.body.includes('apply-overlay.mjs'), 'Guide must include the unified apply-overlay.mjs CLI command');
 
-  console.log('[validate] Zero-permission offline QuickJS toolkit runtime passed (0 network/session/status calls).');
+  // 6. Command palette actions — Kettu ONLY allows action.run to open views with `pane: true`
+  for (const act of ext.actions) {
+    const res = await listeners.get('action.run')({ action: act.id });
+    assert(res && res.open && paneViewIds.has(res.open.view), `action.run(${act.id}) must open a pane:true view, got ${JSON.stringify(res)}`);
+  }
+
+  console.log(`[validate] Zero-permission offline QuickJS toolkit runtime passed (${graph.size} reachable views, acyclic navigation, 0 network/session/status calls).`);
 }
 
 function makeSolidPng(w, h, rgbaColor) {
@@ -473,12 +627,16 @@ async function main() {
   const pluginJson = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
   const ext = pluginJson.extensions['sh.kettu'];
   assert.equal(pluginJson.name, 'composer-aura', 'Plugin ID must be unified to composer-aura');
-  assert.equal(pluginJson.version, '0.1.1');
+  assert.equal(pluginJson.version, '0.1.2');
   assert.equal(ext.permissions.length, 0, 'Plugin must request ZERO permissions');
   assert.equal(ext.events.length, 0, 'Plugin must subscribe to ZERO session events');
   assert.equal(ext.settings.length, 0, 'Plugin must expose ZERO dead/weather settings');
-  assert.equal(ext.views.length, 2, 'Plugin must expose exactly 2 on-demand toolkit views');
-  assert(ext.views.every((v) => !v.pane), 'Plugin must NOT claim a pinned sidebar pane');
+  assert.equal(ext.views.length, 5, 'Plugin must expose 5 toolkit views (studio pane + layers list + pick + CSS leaf + guide leaf)');
+  const paneViews = ext.views.filter((v) => v.pane);
+  assert.equal(paneViews.length, 1, 'Plugin must declare exactly 1 pane:true view so Kettu action.run can open the toolkit');
+  assert.equal(paneViews[0].id, 'aura-toolkit-preview', 'Pane view must be aura-toolkit-preview (overlay studio home)');
+  assert.equal(ext.actions.length, 1, 'Plugin must expose 1 unified search action opening the pane view');
+  assert.equal(ext.actions[0].id, 'open-aura-toolkit');
   assert(!fs.existsSync(path.join(pluginDir, 'sh.kettu', 'commands')), 'Distributable build must NOT ship machine-specific hardcoded slash commands');
 
   const subDirs = fs.readdirSync(themesRootDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
@@ -549,13 +707,13 @@ async function main() {
   }
 
   console.log(
-    `[validate] Verified ${subDirs.length} composer-aura v0.1.1 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
+    `[validate] Verified ${subDirs.length} composer-aura v0.1.2 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
   );
 
   testModularImportersAnd5LayerCompiler();
   testLosslessThemeOverlayCli();
   await testOfflineZeroPermissionToolkitRuntime();
-  console.log('[validate] ALL v0.1.1 COMPOSER AURA CHECKS PASSED.');
+  console.log('[validate] ALL v0.1.2 COMPOSER AURA CHECKS PASSED.');
 }
 
 main().catch((err) => {

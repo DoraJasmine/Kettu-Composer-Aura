@@ -9,7 +9,7 @@
 
 ### 1. 插件包文件数与体积上限
 - Kettu Marketplace 限制单个插件包 **≤ `400` 个文件** 且 **≤ `10.0 MB`**。
-- 当前 `v0.1.1` 构建产物为 **`190/400` 文件 / `1.52 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
+- 当前 `v0.1.2` 构建产物为 **`190/400` 文件 / `1.54 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
 
 ### 2. `theme.json` Schema 强约束（踩坑会直接导致主题被跳过！）
 - **`options` 数量上限为 8 项，单个 `choice` 最多 12 个 `choices`**。
@@ -18,9 +18,13 @@
 - **1-bit 亚像素信令契约**：`composer-studio` 的第①/④/⑤层分别通过 `composer-bg`、`composer-fg`、`composer-tray-bg` 的 1-bit 亚像素 hex 值做 `@container style(...)` 匹配（绝不借用 `composer-min` / `composer-radius` 造成几何抖动）；二次开发时不要随意修改这些 hex 值，以免热切失配。
 - **以上全部约束均已在 [scripts/validate.mjs](../scripts/validate.mjs) 中写入自动化强断言。**
 
-### 3. `plugin.json` 零权限与图标白名单
-- 保持 `permissions: []`、`events: []`、`settings: []`，且任何视图均不设 `pane: true`，守住「零权限、纯离线、零打扰」底线。
-- 视图与动作的 `icon` **不支持 `'book'`**，请只使用白名单图标：`sparkles`、`star`、`settings`、`code`、`globe`、`reload`、`check`、`tool`。
+### 3. `plugin.json` 零权限、`pane: true` 约束与图标白名单
+- 保持 `permissions: []`、`events: []`、`settings: []`，守住「零权限、纯离线」底线。
+- **Kettu `action.run` 强约束**：Kettu 服务端 `PluginViews.run()` 只允许 `action.run` 返回的 `open.view` 指向声明了 `"pane": true` 的视图（否则报错 `open.view is not a view of this plugin`）。因此只有工作台主页 `aura-toolkit-preview` 声明 `pane: true`；`aura-toolkit-layers` / `aura-toolkit-pick` / `aura-toolkit-css` / `aura-toolkit-guide` 不声明 `pane`，仅由视图内按钮 `open` 入栈；顶层动作收口为单个 `open-aura-toolkit`。
+- **导航栈只进不替换**：Kettu 的 `open` 一律 PUSH，没有 replace / pop，只有用户点左上角 ← 才出栈（出栈后上一页会重新请求 `view.data`，自动刷新）。**禁止**任何视图 `open` 主页或自己的祖先；改样式类按钮一律不带 `open`，由 `view.action` 返回 `{}` 原地重载。`validate.mjs` 会爬取全图断言无环。
+- **`form` 视图不适合「边选边看」**：`form` 没有 `body` / 图片槽位，下拉切换只在前端本地 state，不会通知脚本；本插件改用 `list`（逐层微调）+ `detail`（选项按钮 + ```` ```svg ```` 动态预览）。
+- **详情页 Markdown 上限**：Kettu `PLUGIN_VIEW_LIMITS.body` 为 `20,000` 字符，所有 `detail` 视图（尤其 `aura-toolkit-css` 的 CSS 正文，五个场景 × 中英文）均必须控制在 `20,000` 字符以内；其它上限：按钮 ≤ 12、至多 1 个 `primary`、badges ≤ 4、行内动作 ≤ 4、按钮文字 ≤ 60、动作 id 须匹配 `^[A-Za-z0-9_.:-]{1,64}$`（已全部写入 `validate.mjs` 自动化断言）。
+- 视图与动作的 `icon` **不支持 `'book'`**，只能使用 Kettu 白名单：`alert, bell, branch, bug, calendar, chart, check, clock, code, comment, database, file, flag, folder, globe, info, link, list, lock, mail, play, plus, pull-request, reload, rocket, search, settings, sparkles, star, tag, tool, trash, user`。
 - 默认 `npm run build` **绝不**向 `dist/composer-aura/sh.kettu/commands/` 写入包含本机绝对路径的斜杠命令（仅在显式 `--dev-commands` 本地开发时按需生成）。
 
 ### 4. `theme.css` 安全白名单
@@ -72,4 +76,4 @@ if ($LASTEXITCODE -eq 0) { node scripts/verify-dom-visual.mjs }
 ```
 
 - **4. Kettu 官方 `marketplace_check`**：检查 `dist/composer-aura`，确认 **0 错误、0 警告**，文件数 `≤ 400`，体积 `≤ 10.0 MB`。
-- **5. 真机验收**：在 Kettu 加载 `dist/composer-aura`，验证 6 套主题全部无报错、0 对比度警告，验证 `composer-studio` 8 项热切（切精灵/粒子无圆角或高度跳变）、预制 4 项开关、以及按需「灵框叠加工具箱」导出 CSS 正常。
+- **5. 真机验收**：在 Kettu 加载 `dist/composer-aura`，验证 6 套主题全部无报错、0 对比度警告，验证 `composer-studio` 8 项热切（切精灵/粒子无圆角或高度跳变）、预制 4 项开关、以及按需「灵框叠加工作台」：点场景预览即时切换、逐层微调点选即看、反复进出后左上角 ← 不会循环、导出 CSS 粘贴后生效。
