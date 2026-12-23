@@ -121,20 +121,26 @@ Kettu-Composer-Aura/
 │   ├── sync/                         # 自动定位天气与 24 节气同步脚本
 │   ├── theme/                        # 五大视觉图层引擎（底纹/框内动态/边框流光/四态精灵/外围粒子）
 │   └── manifest.mjs                  # Kettu plugin.json 清单生成器
-└── docs/                             # 完整中文文档与离线可视化图鉴
+└── docs/                             # 5 篇核心文档（架构/实现/自定义/规范/注意事项）与效果图
+    ├── assets/preview-v6-5layers.png
+    ├── 01-ARCHITECTURE.md
+    ├── 02-IMPLEMENTATION.md
+    ├── 03-CUSTOMIZATION.md
+    ├── 04-SPECIFICATIONS.md
+    └── 05-PRECAUTIONS.md
 ```
 
 ---
 
 ## 文档索引
 
-- **完整项目手册（五层全表、1+5 矩阵与 Kettu 平台红线）**：[docs/PROJECT_REFERENCE.md](docs/PROJECT_REFERENCE.md)
-- **新手详细使用指导（零门槛上手）**：[docs/USER_GUIDE.md](docs/USER_GUIDE.md)
-- **通用素材包规范与 8 大格式导入指南**：[docs/PACK_SPEC.md](docs/PACK_SPEC.md)
-- **精选可直接导入的开源素材清单**：[OPEN_SOURCE_ASSETS_CATALOG.md](OPEN_SOURCE_ASSETS_CATALOG.md)
-- **UX 复盘记录与后续待办**：[docs/TODO_AND_UX_NOTES.md](docs/TODO_AND_UX_NOTES.md)
-- **功能实现原理与自定义方法**：[docs/IMPLEMENTATION_AND_CUSTOMIZATION.md](docs/IMPLEMENTATION_AND_CUSTOMIZATION.md)
-- **架构演进 RFC 与单件图鉴**：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/COMPONENT_GALLERY.md](docs/COMPONENT_GALLERY.md)
+| 序号 | 文档 | 内容概览 |
+| :-: | :--- | :--- |
+| **1** | **[docs/01-ARCHITECTURE.md](docs/01-ARCHITECTURE.md)** | **本项目架构**：双层协同架构、五大正交视觉图层、`1 + 5` 主题矩阵、插件与主题解耦设计、目录结构 |
+| **2** | **[docs/02-IMPLEMENTATION.md](docs/02-IMPLEMENTATION.md)** | **实现方法**：DOM 隔离与透底桥接、五层渲染原理、`@container style(...)` 热切、四态精灵状态机、编解码与 QuickJS 打包 |
+| **3** | **[docs/03-CUSTOMIZATION.md](docs/03-CUSTOMIZATION.md)** | **自定义指导**：零门槛上手、五层原地热切、第三方主题叠加、CLI 混搭、8 种外部开源素材导入与二开指南 |
+| **4** | **[docs/04-SPECIFICATIONS.md](docs/04-SPECIFICATIONS.md)** | **相关规范**：`aura-pack.json` v1/v2 `5+2` 插槽字段规范、8 大外部格式识别规则、四态关键词映射、`aura.config.json` 规范 |
+| **5** | **[docs/05-PRECAUTIONS.md](docs/05-PRECAUTIONS.md)** | **注意事项**：Kettu 平台红线与 Schema 强约束、DOM 三大视觉避坑、WCAG 与无障碍护栏、已知待办与发布校验清单 |
 
 ---
 
