@@ -9,9 +9,9 @@
   "profiles": [
     {
       "slug": "composer-studio",
-      "name": "灵框 · 自由定制",
-      "description": "一键换上整套场景，也可逐层混搭底纹、流光与小宠。",
-      "badgeZh": "整套换景 · 逐层混搭",
+      "name": "灵框 · 输入框美化",
+      "description": "只装点底部输入框：6 套四季场景一键切换，也可逐层混搭底纹、流光与小宠。",
+      "badgeZh": "四季入框 · 其余留白",
       "studio": true,
       "slots": {
         "backdrop": "snowfield-frost",

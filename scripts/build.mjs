@@ -123,33 +123,26 @@ function buildLocalDevCommands(commandsDir) {
 
 function buildDistReadme(profiles, summary) {
   const lines = [
-    '# 灵框 · 配套插件包 (`composer-aura` v0.1.2)',
+    '灵框 · 本地工具包 (composer-aura v0.1.2)',
     '',
-    '> **提示**：如果你使用 Kettu 原生界面，推荐直接在 Kettu 市场安装独立主主题 **`Composer Aura Studio`**（纯静态、零脚本、零侧栏入口、五层齐全）。',
-    '> 本插件包是 `Composer Aura Studio` 的次要配套，专为**保留第三方全局主题（如 Nord / Wisteria Mist）**的用户提供按需纯 CSS 叠加工作台，同时附带 5 套开箱即用的轻量场景预制。',
+    '如果你使用 Kettu 默认界面，建议直接在 Kettu 市场安装独立主题「灵框 · 输入框美化」(Composer Aura)，纯静态、无脚本、无侧栏入口。',
+    '本包仅用于本地进阶场景：给第三方全局主题叠加纯 CSS，或导入个人素材。',
     '',
-    `- 内置素材：底纹 ${summary.backdrop.total} · 框内动效 ${summary.ambient.total} · 边框流光 ${summary.border.total} · 小宠物 ${summary.companion.total} · 框外点缀 ${summary.perimeter.total} · 发送图标 ${summary.icon.total}`,
+    `内置素材：底纹 ${summary.backdrop.total} · 框内动效 ${summary.ambient.total} · 边框流光 ${summary.border.total} · 小宠 ${summary.companion.total} · 框外点缀 ${summary.perimeter.total} · 发送图标 ${summary.icon.total}`,
     '',
-    '## 使用导引',
+    '使用方式：',
+    '1. Kettu 默认界面：前往 市场 > 主题，启用「灵框 · 输入框美化」即可在主题定制页实时混搭。',
+    '2. 保留第三方全局主题（纯 CSS）：打开「灵框叠加工作台」，挑选效果后复制叠加 CSS，粘贴到当前主题的 自定义 CSS > 应用。',
+    '3. 保留第三方全局主题（完整五层）：运行本地 CLI 命令 node src/overlay/apply-overlay.mjs 生成完整增强主题包。',
     '',
-    '1. **使用 Kettu 原生界面（首选）**：直接启用独立主题 **Composer Aura Studio**（或本插件内置的 `灵框 · 自由定制` / 5 套场景预制），全程在主题主页实时微调，无需打开插件工作台。',
-    '2. **保留第三方全局主题 · 轻量纯 CSS 叠加**：运行动作 **「灵框：打开叠加工作台」**（或在侧栏打开「灵框叠加工作台」），点场景即看动态预览，再「复制叠加 CSS」粘贴至当前主主题的 `自定义 CSS › 应用`。',
-    '3. **保留第三方全局主题 · 完整五层（含底纹与小宠）**：克隆开源仓库并运行工作台「使用指南」页给出的 `node src/overlay/apply-overlay.mjs ...` 命令无损生成增强主题包，再从本地安装主题。',
-    '',
-    '## 配套插件已知边界',
-    '',
-    '- **第三方主题纯 CSS 叠加不含 ① 底纹与 ④ 小宠**：受限于 Kettu「自定义 CSS」仅接受纯样式文本、无法打包本地 SVG/GIF，纯 CSS 仅叠加 ② 框内动效、③ 四态边框流光与 ⑤ 框外粒子；如需完整五层请使用独立主题或 CLI 打包。',
-    '- **会话侧栏保留 1 个按需工具箱入口**：Kettu 要求可由动作打开的视图必须声明 `pane: true`，故保留 1 个「灵框叠加工作台」面板入口（仍保持 0 权限、0 后台事件、0 状态栏占用）。如不需要叠加工作台，直接安装独立主题 `Composer Aura Studio` 即可实现零面板入口。',
-    '',
-    '## 内置主题',
-    ''
+    '内置主题列表：'
   ];
   for (const p of profiles) {
     const s = p.resolvedSlots;
-    const tag = p.studio ? '【自由定制】' : '【现成场景】';
+    const tag = p.studio ? '[自由定制]' : '[现成场景]';
     lines.push(
-      `- ${tag} **${p.name}** (\`${p.slug}\`)：${p.description}`,
-      `  - ①底纹 \`${s.backdrop}\` · ②动效 \`${s.ambient}\` · ③流光 \`${s.border}\` · ④小宠 \`${s.companion}\` · ⑤框外 \`${s.perimeter}\``
+      `- ${tag} ${p.name} (${p.slug})：${p.description}`,
+      `  底纹 ${s.backdrop} · 动效 ${s.ambient} · 流光 ${s.border} · 小宠 ${s.companion} · 框外 ${s.perimeter}`
     );
   }
   lines.push('');
@@ -209,11 +202,12 @@ function exportReadyToPasteOverlays() {
 
 function finalizeStandaloneStudioTheme(dstStudioDir) {
   // Kettu derives a standalone theme's Marketplace slug from ASCII characters in `theme.json` `name`;
-  // keep ASCII canonical name/description in `theme.json` and localize zh-CN + en in `.kettu/listing.json`.
+  // keep `Composer Aura Studio` in `theme.json` to preserve `@jasmine/composer-aura-studio` slug,
+  // while exposing clean storefront display names in `.kettu/listing.json`.
   const standaloneThemeJsonPath = path.join(dstStudioDir, 'theme.json');
   const standaloneThemeJson = JSON.parse(fs.readFileSync(standaloneThemeJsonPath, 'utf8'));
   standaloneThemeJson.name = 'Composer Aura Studio';
-  standaloneThemeJson.description = 'Composer-only 5-layer studio theme: 6 one-tap scenes & 8 live mixable layers, leaving the rest of Kettu untouched.';
+  standaloneThemeJson.description = 'Decorates only Kettu’s bottom composer: 6 seasonal scenes, reactive border glows & 3 pixel companions.';
   fs.writeFileSync(standaloneThemeJsonPath, JSON.stringify(standaloneThemeJson, null, 2) + '\n', 'utf8');
 
   const listingDir = path.join(dstStudioDir, '.kettu');
@@ -221,12 +215,12 @@ function finalizeStandaloneStudioTheme(dstStudioDir) {
   const listing = {
     locales: {
       'zh-CN': {
-        name: '灵框 · 自由定制',
-        description: '只美化底部输入框的五层微境主题：6 套场景一键切换，底纹、动效、流光、小宠与框外装饰逐层实时混搭。'
+        name: '灵框 · 输入框美化',
+        description: '只装点底部输入框，其余界面保持原貌。内置 6 套四季场景、状态流光与 3 只像素小宠，支持逐层实时混搭。'
       },
       en: {
-        name: 'Composer Aura Studio',
-        description: 'Composer-only 5-layer studio theme: 6 one-tap scenes and live mixing for backdrop, ambient, beam, pixel pet & perimeter.'
+        name: 'Composer Aura',
+        description: 'Decorates only Kettu’s bottom composer while leaving the rest untouched. 6 seasonal scenes, reactive glows & 3 pixel companions.'
       }
     }
   };

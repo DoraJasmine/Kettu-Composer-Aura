@@ -1,19 +1,19 @@
-# Composer Aura Studio
+# Composer Aura
 
 [简体中文](README.md) · **English**
 
 **A little atmosphere for your Kettu composer.**
 
-Composer Aura Studio decorates only Kettu’s bottom composer. Start with a ready-made scene, or mix backdrops, ambient effects, border glows, and pixel companions. Your sidebar, messages, and global colors stay untouched.
+Composer Aura decorates only Kettu’s bottom composer. Start with a ready-made scene, or mix backdrops, ambient effects, border glows, and pixel companions. Your sidebar, messages, and global colors stay untouched.
 
-![Composer Aura Studio in Kettu](docs/assets/preview-v6-5layers.png)
+![Composer Aura storefront preview](docs/assets/studio-preview-light.png)
 
 ## Install
 
-1. In Kettu, open **Marketplace → Themes** and search for **Composer Aura Studio**.
+1. In Kettu, open **Marketplace → Appearance** and search for **Composer Aura** (or **灵框**).
 2. Click **Install & Activate**, then open the theme’s **Theme Home** and choose a scene.
 
-That’s it. No companion plugin or repository download needed.
+That’s it. Pure static theme with no scripts, no permissions, and no repository download needed.
 
 ## What you get
 
@@ -32,20 +32,11 @@ That’s it. No companion plugin or repository download needed.
 - **Clean Canvas**: Start with the native surface and turn on only the effects you want.
 
 <details>
-<summary><strong>View full-size light and dark previews</strong></summary>
+<summary><strong>View dark mode & multi-scene details</strong></summary>
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/assets/studio-preview-light.png" alt="Composer Aura Studio light mode preview" /><br/>
-      <sub>Light mode</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/assets/studio-preview-dark.png" alt="Composer Aura Studio dark mode preview" /><br/>
-      <sub>Dark mode</sub>
-    </td>
-  </tr>
-</table>
+![Composer Aura dark mode poster](docs/assets/studio-preview-dark.png)
+
+![Composer Aura live DOM showcase](docs/assets/preview-v6-5layers.png)
 
 </details>
 
@@ -62,13 +53,11 @@ Light and dark modes are supported. For a completely still composer, set **Motio
 <details>
 <summary><strong>Keep your current global theme and add Composer Aura effects</strong></summary>
 
-**Lightweight overlay: ambient effects, border glows, and outer decorations**
+**Lightweight overlay: ambient effects, border glows, and outer decorations (pure CSS)**
 
-1. In Kettu, open **Marketplace → Plugins**, search for **Composer Aura**, and install the companion plugin `@jasmine/composer-aura`.
-2. Open **Composer Aura Overlay Studio**, choose your effects, and click **Copy Overlay CSS**.
-3. Paste the CSS into your current theme’s **Theme Home → Custom CSS → Apply**.
+Clone this repository and run `npm run build`, then copy any ready-to-paste stylesheet from `dist/overlays-css/` (or load the local `dist/composer-aura` toolkit to preview and copy CSS) into your active theme’s **Theme Home → Custom CSS → Apply**.
 
-Once pasted, the effects belong to your current theme, and you can disable the companion plugin.
+Once pasted, the effects belong to your current theme.
 
 **Full five-layer overlay: add a backdrop and pixel companion**
 

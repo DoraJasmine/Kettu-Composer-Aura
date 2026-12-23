@@ -1,4 +1,4 @@
-# Composer Aura Studio · 灵框
+# 灵框 · 输入框美化（Composer Aura）
 
 **简体中文** · [English](README.en.md)
 
@@ -6,14 +6,14 @@
 
 灵框是一款只装饰 Kettu 底部输入框的主题。选一套现成场景，或自由搭配底纹、动效、边框流光和像素小宠；侧边栏、消息流与全局配色保持原样。
 
-![Composer Aura Studio 实机效果](docs/assets/preview-v6-5layers.png)
+![灵框 · 输入框美化 浅色主题海报](docs/assets/studio-preview-light.png)
 
 ## 安装
 
-1. 在 Kettu 打开 **市场 → 主题**，搜索 **Composer Aura Studio** 或 **灵框**。
+1. 在 Kettu 打开 **市场 → 外观**，搜索 **灵框** 或 **Composer Aura**。
 2. 点击 **安装并启用**，再打开主题的 **定制** 页面，挑一套喜欢的场景。
 
-到这里就可以了。无需安装配套插件，也不用下载本仓库。
+到这里就可以了。纯静态主题、无脚本、不申请权限，也不用下载本仓库。
 
 ## 你会得到什么
 
@@ -32,20 +32,11 @@
 - **纯净留白**：从原生底色开始，只打开自己想要的效果。
 
 <details>
-<summary><strong>查看浅色 / 深色模式大图</strong></summary>
+<summary><strong>查看深色模式与多场景实机细节</strong></summary>
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/assets/studio-preview-light.png" alt="灵框浅色模式预览" /><br/>
-      <sub>浅色模式</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/assets/studio-preview-dark.png" alt="灵框深色模式预览" /><br/>
-      <sub>深色模式</sub>
-    </td>
-  </tr>
-</table>
+![灵框 · 输入框美化 深色主题海报](docs/assets/studio-preview-dark.png)
+
+![灵框四象限实机效果](docs/assets/preview-v6-5layers.png)
 
 </details>
 
@@ -62,13 +53,11 @@
 <details>
 <summary><strong>保留当前全局主题，只叠加灵框效果</strong></summary>
 
-**轻量叠加：框内动效、边框流光和框外装饰**
+**轻量叠加：框内动效、边框流光和框外装饰（纯 CSS）**
 
-1. 在 Kettu 打开 **市场 → 插件**，搜索 **Composer Aura** 或 **灵框**，安装配套插件 `@jasmine/composer-aura`。
-2. 打开 **灵框叠加工作台**，挑选效果并点击 **复制叠加 CSS**。
-3. 粘贴到当前主题的 **主题主页 → 自定义 CSS → 应用**。
+克隆本仓库后运行 `npm run build`，直接从 `dist/overlays-css/` 复制任意一套预置纯 CSS（也可在 Kettu 本地加载 `dist/composer-aura` 打开「灵框叠加工作台」实时预览并复制），粘贴到当前全局主题的 **主题主页 → 自定义 CSS → 应用** 即可。
 
-贴入后，效果会保存在当前主题中，可以停用配套插件。
+贴入后，效果会保存在当前主题中，无需保留本地工具。
 
 **完整五层：再加上底纹与像素小宠**
 
