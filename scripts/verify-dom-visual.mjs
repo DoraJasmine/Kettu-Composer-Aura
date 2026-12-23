@@ -1,5 +1,5 @@
 /**
- * Real-Kettu-DOM Headless Chrome Visual Proof Harness (v0.1.0 — 5-Layer Orthogonal Architecture)
+ * Real-Kettu-DOM Headless Chrome Visual Proof Harness (v0.1.1 — 5-Layer Orthogonal Architecture)
  *
  * Renders 4 flagship composer-aura experiences in Kettu's EXACT production composer DOM,
  * injecting each theme's real `theme.json` color & token custom properties so every
@@ -177,7 +177,7 @@ ${css4}
             <button data-kettu-slot="composer-send" data-stop="true">■</button>
           </div>
         </div>
-        <div class="ui-ccc__foot"><span>Kettu-Composer-Aura</span><span>灵框 · 自由定制（五层混搭）</span></div>
+        <div class="ui-ccc__foot"><span>Kettu-Composer-Aura</span><span>灵框 · 自由定制</span></div>
       </div></div>
     </div>
   </div>

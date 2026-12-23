@@ -1,5 +1,5 @@
 /**
- * Kettu Plugin Manifest Source v0.1.0 — Zero-Permission Offline Composer Aura
+ * Kettu Plugin Manifest Source v0.1.1 — Zero-Permission Offline Composer Aura
  *
  * Architecture:
  *  - Built-in theme customization (1 Studio + 5 Curated Presets) lives 100% inside
@@ -14,9 +14,9 @@ export function buildPluginManifest() {
   return {
     $schema: 'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json',
     name: 'composer-aura',
-    displayName: '灵框 · 输入框动态微境',
-    version: '0.1.0',
-    description: '只美化底部输入框：五层混搭、四态流光精灵与第三方主题叠加。',
+    displayName: '灵框 · 输入框里的四季',
+    version: '0.1.1',
+    description: '不改全局界面，只点亮输入框：四季微景、呼吸流光与小宠。',
     author: {
       name: 'Jasmine'
     },
@@ -32,12 +32,12 @@ export function buildPluginManifest() {
     ],
     locales: {
       'zh-CN': {
-        title: '灵框 · 输入框动态微境',
-        description: '只美化底部输入框：五层混搭、四态流光精灵与第三方主题叠加。'
+        title: '灵框 · 输入框里的四季',
+        description: '不改全局界面，只点亮输入框：四季微景、呼吸流光与小宠。'
       },
       en: {
         title: 'Composer Aura',
-        description: 'Composer-only 5-layer studio: scenes, beams, pets & CSS.'
+        description: 'Seasonal scenery and a tiny pet, just for your composer.'
       }
     },
     extensions: {
@@ -55,20 +55,20 @@ export function buildPluginManifest() {
             id: 'aura-toolkit-export',
             kind: 'form',
             icon: 'tool',
-            title: { 'zh-CN': '灵框叠加工具箱（第三方主题 CSS）', en: 'Composer Aura Overlay Toolkit' },
+            title: { 'zh-CN': '灵框叠加工具箱', en: 'Composer Aura Overlay Toolkit' },
             description: {
-              'zh-CN': '专为保留 Nord / Wisteria Mist 等第三方全局主题的用户生成输入框无损叠加 CSS。',
-              en: 'Generate lossless additive composer CSS for 3rd-party global themes (e.g. Nord / Wisteria Mist).'
+              'zh-CN': '已在用 Nord、Wisteria Mist 等全局主题？生成一段 CSS，原主题分毫不动，只把灵框叠在输入框上。',
+              en: 'Already on a global theme like Nord or Wisteria Mist? Generate a small CSS snippet that layers Aura onto the composer and leaves the rest untouched.'
             }
           },
           {
             id: 'aura-toolkit-css',
             kind: 'detail',
             icon: 'code',
-            title: { 'zh-CN': '叠加 CSS 代码与五层指南', en: 'Overlay CSS & 5-Layer Guide' },
+            title: { 'zh-CN': '叠加 CSS 与使用指南', en: 'Overlay CSS & Guide' },
             description: {
-              'zh-CN': '复制粘贴即可生效的纯 CSS 叠加代码，附内置主题说明与创作者导入规范。',
-              en: 'Copy-paste overlay CSS, built-in Theme Home guide & creator asset specs.'
+              'zh-CN': '复制即用的叠加 CSS，附内置主题导览与素材导入说明。',
+              en: 'Ready-to-paste overlay CSS, a tour of the built-in themes, and notes on importing your own assets.'
             }
           }
         ],
@@ -76,12 +76,12 @@ export function buildPluginManifest() {
           {
             id: 'open-aura-toolkit',
             icon: 'tool',
-            title: { 'zh-CN': '灵框：生成第三方主题叠加 CSS', en: 'Composer Aura: Generate 3rd-Party Overlay CSS' }
+            title: { 'zh-CN': '灵框：为当前主题生成叠加 CSS', en: 'Composer Aura: Create Overlay for Your Theme' }
           },
           {
             id: 'open-aura-css',
             icon: 'code',
-            title: { 'zh-CN': '灵框：查看叠加 CSS 与使用指南', en: 'Composer Aura: View Overlay CSS & Guide' }
+            title: { 'zh-CN': '灵框：查看叠加 CSS 与指南', en: 'Composer Aura: View Overlay CSS & Guide' }
           }
         ]
       }

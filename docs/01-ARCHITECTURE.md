@@ -1,6 +1,6 @@
 # 1. 本项目架构
 
-> 适用版本：`Kettu-Composer-Aura` / `composer-aura` `v0.1.0`（`schemaVersion: 2`）  
+> 适用版本：`Kettu-Composer-Aura` / `composer-aura` `v0.1.1`（`schemaVersion: 2`）  
 > 文档导航：[README](../README.md) · **01 本项目架构** · [02 实现方法](./02-IMPLEMENTATION.md) · [03 自定义指导](./03-CUSTOMIZATION.md) · [04 相关规范](./04-SPECIFICATIONS.md) · [05 注意事项](./05-PRECAUTIONS.md)
 
 ---

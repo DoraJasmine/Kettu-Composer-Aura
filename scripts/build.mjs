@@ -1,5 +1,5 @@
 /**
- * Zero-Dependency 5-Layer Composer Aura Build Pipeline (v0.1.0)
+ * Zero-Dependency 5-Layer Composer Aura Build Pipeline (v0.1.1)
  *
  * Compiles into `dist/composer-aura/`:
  *  - 1 All-in-One 8-Option Live Custom Studio Theme (`composer-studio`)
@@ -61,7 +61,7 @@ function bundleRuntimeToQuickJs(inventorySnapshot) {
 
   return [
     "'use strict';",
-    '/* Compiled zero-permission offline QuickJS toolkit for Kettu plugin composer-aura v0.1.0 */',
+    '/* Compiled zero-permission offline QuickJS toolkit for Kettu plugin composer-aura v0.1.1 */',
     '(function () {',
     snapshotBanner,
     chunks.join('\n\n'),
@@ -120,22 +120,23 @@ function buildLocalDevCommands(commandsDir) {
 
 function buildDistReadme(profiles, summary) {
   const lines = [
-    '# 灵框 · 输入框动态微境 (`composer-aura` v0.1.0)',
+    '# 灵框 · 输入框里的四季 (`composer-aura` v0.1.1)',
     '',
-    '**100% 仅美化底部输入框，保持 Kettu 其余界面原貌；零权限、纯离线、零对比度警告！**',
+    '**界面原样不动，只点亮底部输入框。无需任何权限，全程离线，深浅色下都清晰易读。**',
     '',
-    `- 内置五层资产统计：底纹=${summary.backdrop.total} · 框内动态=${summary.ambient.total} · 边框流光=${summary.border.total} · 四态精灵=${summary.companion.total} · 外围装饰=${summary.perimeter.total} · 发送图标=${summary.icon.total}`,
-    '- **路径 A（原生界面用户）**：前往 `市场 › 已安装 › 主题`，启用「灵框 · 自由定制」（8 项零重载热切）或任意「5 套场景预制」（4 项轻量微调）。',
-    '- **路径 B（第三方全局主题用户）**：按需打开「灵框叠加工具箱」生成纯 CSS 粘贴至当前主主题的「自定义 CSS」，即可保留 Nord / Wisteria Mist 等全局主题。',
+    `- 内置素材：底纹 ${summary.backdrop.total} · 框内动效 ${summary.ambient.total} · 边框流光 ${summary.border.total} · 小宠物 ${summary.companion.total} · 框外点缀 ${summary.perimeter.total} · 发送图标 ${summary.icon.total}`,
+    '- **使用 Kettu 原生界面**：打开 `市场 › 已安装 › 主题`，启用「灵框 · 自由定制」一键换景、逐层混搭；或直接选一套现成场景，再稍作微调。',
+    '- **已在用第三方全局主题**：打开「灵框叠加工具箱」生成一段 CSS，贴进当前主题的「自定义 CSS」，Nord、Wisteria Mist 等主题原样保留。',
     '',
-    '## 内置主题矩阵',
+    '## 内置主题',
     ''
   ];
   for (const p of profiles) {
     const s = p.resolvedSlots;
-    const tag = p.studio ? '【自由定制工作室】' : '【场景预制】';
+    const tag = p.studio ? '【自由定制】' : '【现成场景】';
     lines.push(
-      `- ${tag} **${p.name}** (\`${p.slug}\`): ①底纹=\`${s.backdrop}\` · ②动态=\`${s.ambient}\` · ③流光=\`${s.border}\` · ④精灵=\`${s.companion}\` · ⑤外围=\`${s.perimeter}\``
+      `- ${tag} **${p.name}** (\`${p.slug}\`)：${p.description}`,
+      `  - ①底纹 \`${s.backdrop}\` · ②动效 \`${s.ambient}\` · ③流光 \`${s.border}\` · ④小宠 \`${s.companion}\` · ⑤框外 \`${s.perimeter}\``
     );
   }
   lines.push('');
@@ -204,7 +205,7 @@ function exportStandaloneStudioTheme() {
   const standaloneThemeJsonPath = path.join(dstStudioDir, 'theme.json');
   const standaloneThemeJson = JSON.parse(fs.readFileSync(standaloneThemeJsonPath, 'utf8'));
   standaloneThemeJson.name = 'Composer Aura Studio';
-  standaloneThemeJson.description = 'Composer-only 5-layer studio with 5 scene presets.';
+  standaloneThemeJson.description = 'Pick a scene or mix every layer, only in your composer.';
   fs.writeFileSync(standaloneThemeJsonPath, JSON.stringify(standaloneThemeJson, null, 2) + '\n', 'utf8');
 
   const listingDir = path.join(dstStudioDir, '.kettu');
@@ -212,12 +213,12 @@ function exportStandaloneStudioTheme() {
   const listing = {
     locales: {
       'zh-CN': {
-        name: '灵框 · 自由定制（五层混搭）',
-        description: '只美化输入框：五场景一键切换，五层独立热切混搭。'
+        name: '灵框 · 自由定制',
+        description: '一键换上整套场景，也可逐层混搭底纹、流光与小宠。'
       },
       en: {
         name: 'Composer Aura Studio',
-        description: 'Composer-only 5-layer studio with 5 scene presets.'
+        description: 'Pick a scene or mix every layer, only in your composer.'
       }
     }
   };
@@ -259,13 +260,13 @@ function main() {
       ? compileStudioTheme({
           profile,
           outDir,
-          pluginVersion: '0.1.0'
+          pluginVersion: '0.1.1'
         })
       : compileModularProfile({
           profile,
           registry,
           outDir,
-          pluginVersion: '0.1.0'
+          pluginVersion: '0.1.1'
         });
 
     renderPresetPreviewImages(
@@ -286,7 +287,7 @@ function main() {
   const userStudioCompiled = compileUserStudioTheme({
     registry,
     outDir: userStudioDir,
-    pluginVersion: '0.1.0'
+    pluginVersion: '0.1.1'
   });
   if (userStudioCompiled) {
     renderPresetPreviewImages(
@@ -331,7 +332,7 @@ function main() {
   }
 
   console.log(
-    `[build] Built composer-aura v0.1.0 (${compiledProfiles.length} themes: ${compiledProfiles.filter((p) => p.studio).length} Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, zero-permission offline toolkit).`
+    `[build] Built composer-aura v0.1.1 (${compiledProfiles.length} themes: ${compiledProfiles.filter((p) => p.studio).length} Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, zero-permission offline toolkit).`
   );
 }
 

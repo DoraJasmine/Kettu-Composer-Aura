@@ -324,7 +324,7 @@ export function buildStudioAccentOption(defaultId = 'kettu-native', opts = {}) {
       ? [
           {
             value: 'follow-preset',
-            label: { 'zh-CN': '跟随场景预设', en: 'Follow Scene Preset' },
+            label: { 'zh-CN': '跟随场景', en: 'Follow Scene' },
             patch: {}
           }
         ]
@@ -348,8 +348,8 @@ export function buildStudioAccentOption(defaultId = 'kettu-native', opts = {}) {
     type: 'choice',
     label: { 'zh-CN': '⑥ 色韵与发送键', en: '6. Accent & Send Button' },
     description: {
-      'zh-CN': '独立覆写输入框发送按钮与聚焦微光的主色调，选「跟随场景预设」则随顶部场景联动。',
-      en: 'Override composer accent & send button hue, or follow the selected scene preset.'
+      'zh-CN': '发送键与聚焦微光的主色；选「跟随场景」则与当前场景保持一致。',
+      en: 'Tint for the send button and focus glow, or let it follow the scene.'
     },
     default: includeFollow
       ? 'follow-preset'
@@ -364,29 +364,29 @@ export function buildComposerMotionOption(labelOverride = null) {
     type: 'choice',
     label: labelOverride || { 'zh-CN': '动效节奏', en: 'Motion Pace' },
     description: {
-      'zh-CN': '调节流光与状态切换的速度，或切换为静谧无动画模式。',
-      en: 'Adjust border beam & state transition pace, or turn motion off.'
+      'zh-CN': '调节流光与状态切换的快慢，也可以让一切静止。',
+      en: 'Set the pace of the glow and state changes, or keep it still.'
     },
     default: 'serene',
     choices: [
       {
         value: 'serene',
-        label: { 'zh-CN': '柔缓冥想 · 推荐', en: 'Serene Slow' },
+        label: { 'zh-CN': '柔缓 · 推荐', en: 'Serene · Recommended' },
         patch: { tokens: { 'motion-scale': 1.35, 'motion-none': 'off' } }
       },
       {
         value: 'calm',
-        label: { 'zh-CN': '舒缓自然', en: 'Calm Fluid' },
+        label: { 'zh-CN': '舒缓自然', en: 'Calm' },
         patch: { tokens: { 'motion-scale': 1, 'motion-none': 'off' } }
       },
       {
         value: 'lively',
-        label: { 'zh-CN': '灵动轻快', en: 'Lively Crisp' },
+        label: { 'zh-CN': '灵动轻快', en: 'Lively' },
         patch: { tokens: { 'motion-scale': 0.72, 'motion-none': 'off' } }
       },
       {
         value: 'still',
-        label: { 'zh-CN': '静谧无动画', en: 'Still (Off)' },
+        label: { 'zh-CN': '静止 · 无动画', en: 'Still · No Motion' },
         patch: { tokens: { 'motion-scale': 0, 'motion-none': 'on' } }
       }
     ]

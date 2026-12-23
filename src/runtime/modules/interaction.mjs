@@ -1,5 +1,5 @@
 /**
- * Composer Aura Offline Overlay Toolkit Module (v0.1.0)
+ * Composer Aura Offline Overlay Toolkit Module (v0.1.1)
  *
  * Strictly zero-permission, zero-network, zero-telemetry:
  *  - Generates ready-to-paste Pure CSS overlays for 3rd-party global themes (Layers ② ③ ⑤ + 4-state engine).

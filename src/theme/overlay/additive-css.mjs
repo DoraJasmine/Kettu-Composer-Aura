@@ -1160,7 +1160,7 @@ export function generateAdditiveComposerCss(config = {}) {
   const meta = EFFECT_PRESET_META[effect] || { zh: effect, en: effect };
   const header = [
     `/* ==========================================================================`,
-    `   灵框 · 输入框动态微境 (Composer Aura v0.1.0 — 5-Layer Orthogonal Composer Engine)`,
+    `   灵框 · 输入框动态微境 (Composer Aura v0.1.1 — 5-Layer Orthogonal Composer Engine)`,
     `   模式: ${mode} | 动态: ${meta.zh} | 边框: ${beamStyle} | 精灵: ${pixelCompanion || '可热切'} | 外围: ${perimeterStyle}`,
     `   100% 保留 Kettu 其余界面原貌，仅柔和美化底部输入框！`,
     `   ========================================================================== */`

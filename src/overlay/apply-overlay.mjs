@@ -1,5 +1,5 @@
 /**
- * Lossless 5-Layer Theme Overlay Builder CLI (v0.1.0)
+ * Lossless 5-Layer Theme Overlay Builder CLI (v0.1.1)
  *
  * Takes ANY existing Kettu Format 1 (.json) or Format 2 (folder) global theme
  * (e.g., Wisteria Mist, Nord, Catppuccin, Solarized) and derives an enhanced Format 2

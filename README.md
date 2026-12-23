@@ -1,12 +1,12 @@
 # 灵框 · 输入框动态微境
 
-> `Kettu-Composer-Aura` / `composer-aura` · `v0.1.0`
+> `Kettu-Composer-Aura` / `composer-aura` · `v0.1.1`
 
 **只美化 Kettu 底部输入框，让其余界面保持原貌。零权限、纯离线、零对比度警告。**
 
 灵框是一套专为 Kettu 输入框设计的五层视觉引擎与素材工具链：提供「1 套 8 项自由定制工作室 + 5 套 4 项轻量微调场景预制」；支持为 Nord / Wisteria Mist 等第三方全局主题无损叠加输入框效果；并内置 8 种开源素材格式导入器与创作者工作流，纯 Node.js 零 npm 依赖构建。
 
-![灵框 v0.1.0 五层架构四象限实机渲染效果](docs/assets/preview-v6-5layers.png)
+![灵框 v0.1.1 五层架构四象限实机渲染效果](docs/assets/preview-v6-5layers.png)
 
 ## 核心特性
 

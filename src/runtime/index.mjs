@@ -1,5 +1,5 @@
 /**
- * Offline Zero-Permission Runtime Entrypoint v0.1.0 (`dist/composer-aura/sh.kettu/main.js`)
+ * Offline Zero-Permission Runtime Entrypoint v0.1.1 (`dist/composer-aura/sh.kettu/main.js`)
  *
  * Strictly on-demand 2-view toolkit (`aura-toolkit-export`, `aura-toolkit-css`):
  *  - ZERO network calls, ZERO geolocation, ZERO session telemetry, ZERO status-line pollution,
@@ -41,8 +41,8 @@ function buildGuideSection(isEn) {
   return [
     '---',
     '',
-    '### 路径 A · 使用 Kettu 原生界面（80%+ 用户推荐）',
-    '直接前往 **市场 › 已安装 › 主题**，启用 **灵框 · 自由定制（五层混搭）**（Theme Home 内 8 项零重载热切：5 层视觉 + 色韵 + 节奏 + 圆角），或启用 **5 套场景预制**（初雪 / 春樱 / 雨夜 / 流萤 / 极光，均支持 4 项轻量微调）。',
+    '### 路径 A · 使用 Kettu 原生界面（推荐）',
+    '前往 **市场 › 已安装 › 主题**，启用 **灵框 · 自由定制**：一键换上整套场景，或逐层混搭底纹、动效、流光、小宠与框外点缀，切换即时生效。也可以直接启用五套现成场景（初雪 / 春樱 / 雨夜 / 夏萤 / 极光），再稍作微调。',
     '',
     '### 路径 B · 保留第三方全局主题（如 Wisteria Mist / Nord）',
     '- **纯 CSS 无损叠加（上方代码）**：零外部资源，支持框内动态、四态边框流光与框外粒子。粘贴至主主题「自定义 CSS › 应用」后即永久归属于该主题，甚至可以停用本插件。',
@@ -90,7 +90,7 @@ export function bootstrapAuraPlugin(host) {
             label: isEn ? 'Inner Animated Effect (Layer 2)' : '② 框内动态效果',
             description: isEn
               ? 'For 3rd-party global themes (e.g. Nord / Wisteria Mist). If you use Kettu’s default UI, customize all 5 layers live in Marketplace › Installed › Themes › Composer Aura instead.'
-              : '专为保留 Nord / Wisteria Mist 等第三方全局主题的用户生成叠加 CSS；如使用 Kettu 原生界面，请直接前往「已安装 › 主题 › 灵框 · 自由定制」实时热切全部 5 层。',
+              : '专为保留 Nord / Wisteria Mist 等第三方全局主题的用户生成叠加 CSS；如使用 Kettu 原生界面，请直接前往「已安装 › 主题 › 灵框 · 自由定制」，每一层都能即时调整。',
             value: prefs.innerAmbient,
             options: AURA_EXPORT_AMBIENT_OPTIONS.map((item) => ({
               value: item.value,

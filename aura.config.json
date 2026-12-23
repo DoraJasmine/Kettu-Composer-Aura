@@ -9,9 +9,9 @@
   "profiles": [
     {
       "slug": "composer-studio",
-      "name": "灵框 · 自由定制（五层混搭）",
-      "description": "只美化输入框：五场景一键切换，五层独立热切混搭。",
-      "badgeZh": "五层自由混搭 · 8 项实时热切",
+      "name": "灵框 · 自由定制",
+      "description": "一键换上整套场景，也可逐层混搭底纹、流光与小宠。",
+      "badgeZh": "整套换景 · 逐层混搭",
       "studio": true,
       "slots": {
         "backdrop": "snowfield-frost",
@@ -29,8 +29,8 @@
     {
       "slug": "preset-winter-snow",
       "name": "灵框 · 初雪覆霜",
-      "description": "冬日雪地霜花底纹 + 框内漫天飘雪 + 冰晶状态流光 + 框顶立体覆雪与外围落雪，支持热切精灵与框外开关。",
-      "badgeZh": "场景预制 · 立体覆雪 + 双层雪境 + 冰晶流光",
+      "description": "霜花铺底，细雪轻落，冰晶流光微闪，框顶积一层新雪。",
+      "badgeZh": "霜花细雪 · 冰晶流光",
       "preset": true,
       "slots": {
         "backdrop": "snowfield-frost",
@@ -48,8 +48,8 @@
     {
       "slug": "preset-sakura-cloud",
       "name": "灵框 · 春樱云宝",
-      "description": "春樱粉雾花影静底 + 框内落樱微风 + 莫兰迪丝带状态流光 + 四态小云宝 + 框顶积瓣与外围飘樱。",
-      "badgeZh": "场景预制 · 春樱覆檐 + 落樱微风 + 四态云宝",
+      "description": "粉雾樱影里落花随风，丝带流光轻绕，小云宝陪你打字。",
+      "badgeZh": "落樱微风 · 小云宝相伴",
       "preset": true,
       "slots": {
         "backdrop": "sakura-mist",
@@ -69,8 +69,8 @@
     {
       "slug": "preset-rainy-fox",
       "name": "灵框 · 雨夜像素狐",
-      "description": "深夜雨窗散景静底 + 框内复古像素细雨 + 双彗星状态流光弧 + 四态小狐狸 + 框顶晶莹檐露滴落。",
-      "badgeZh": "场景预制 · 深夜雨窗 + 檐露滑落 + 四态狐狸",
+      "description": "雨窗夜色，像素细雨淅沥，檐露滴落，小狐狸陪你写到深夜。",
+      "badgeZh": "雨窗细雨 · 小狐狸相伴",
       "preset": true,
       "slots": {
         "backdrop": "rainy-window",
@@ -90,8 +90,8 @@
     {
       "slug": "preset-firefly-cat",
       "name": "灵框 · 夏夜三花猫",
-      "description": "夏夜草木微岚静底 + 框内暖金浮光 + 琥珀流萤呼吸环 + 四态三花猫 + 框外四周 360° 萤火游弋。",
-      "badgeZh": "场景预制 · 四周流萤 + 夏夜草影 + 四态三花猫",
+      "description": "草影微岚，萤火绕框游弋，琥珀微光呼吸，三花猫在旁打盹。",
+      "badgeZh": "流萤绕框 · 三花猫相伴",
       "preset": true,
       "slots": {
         "backdrop": "firefly-meadow",
@@ -111,8 +111,8 @@
     {
       "slug": "preset-antigravity-aurora",
       "name": "灵框 · 极光流光",
-      "description": "极光磨砂静底 + 框内极光流雾呼吸 + Antigravity 360° 四色加速流光环 + 框外四周星尘微光悬浮。",
-      "badgeZh": "场景预制 · 四色流光 + 极光流雾 + 星尘环绕",
+      "description": "磨砂极光作底，流雾缓缓呼吸，四色流光环绕，星尘轻悬。",
+      "badgeZh": "四色流光 · 星尘环绕",
       "preset": true,
       "slots": {
         "backdrop": "aurora-frost-glass",

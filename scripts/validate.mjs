@@ -1,5 +1,5 @@
 /**
- * Comprehensive v0.1.0 Composer Aura Validation Suite (`validate.mjs`)
+ * Comprehensive v0.1.1 Composer Aura Validation Suite (`validate.mjs`)
  *
  * Verifies:
  *  1. ZERO-PERMISSION OFFLINE PLUGIN GUARANTEE:
@@ -473,7 +473,7 @@ async function main() {
   const pluginJson = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
   const ext = pluginJson.extensions['sh.kettu'];
   assert.equal(pluginJson.name, 'composer-aura', 'Plugin ID must be unified to composer-aura');
-  assert.equal(pluginJson.version, '0.1.0');
+  assert.equal(pluginJson.version, '0.1.1');
   assert.equal(ext.permissions.length, 0, 'Plugin must request ZERO permissions');
   assert.equal(ext.events.length, 0, 'Plugin must subscribe to ZERO session events');
   assert.equal(ext.settings.length, 0, 'Plugin must expose ZERO dead/weather settings');
@@ -549,13 +549,13 @@ async function main() {
   }
 
   console.log(
-    `[validate] Verified ${subDirs.length} composer-aura v0.1.0 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
+    `[validate] Verified ${subDirs.length} composer-aura v0.1.1 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
   );
 
   testModularImportersAnd5LayerCompiler();
   testLosslessThemeOverlayCli();
   await testOfflineZeroPermissionToolkitRuntime();
-  console.log('[validate] ALL v0.1.0 COMPOSER AURA CHECKS PASSED.');
+  console.log('[validate] ALL v0.1.1 COMPOSER AURA CHECKS PASSED.');
 }
 
 main().catch((err) => {
