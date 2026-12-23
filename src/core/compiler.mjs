@@ -509,7 +509,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
   const manifest = {
     kettuTheme: 2,
     name: profile.name,
-    author: profile.author || 'DoraJasmine',
+    author: profile.author || 'Jasmine',
     version: pluginVersion,
     license: 'MIT',
     description: profile.description || `灵框五层场景：${backdropId} + ${resolvedAmbientId} + ${borderId} + ${resolvedPerimeterId}`,
@@ -911,7 +911,7 @@ function buildStudioThemeManifestAndCss({
   const manifest = {
     kettuTheme: 2,
     name: profile.name,
-    author: profile.author || 'DoraJasmine',
+    author: profile.author || 'Jasmine',
     version: pluginVersion,
     license: 'MIT',
     description: profile.description,

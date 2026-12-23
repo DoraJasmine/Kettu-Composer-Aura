@@ -18,7 +18,7 @@ export function buildPluginManifest() {
     version: '0.1.0',
     description: '只美化底部输入框：五层混搭、四态流光精灵与第三方主题叠加。',
     author: {
-      name: 'DoraJasmine'
+      name: 'Jasmine'
     },
     license: 'MIT',
     category: 'desktop',
