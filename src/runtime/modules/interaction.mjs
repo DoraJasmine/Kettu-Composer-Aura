@@ -119,14 +119,14 @@ export async function readExportPreferences(host) {
 }
 
 function inferBackdropSlotForExport(prefs) {
-  if (prefs.innerAmbient === 'snowfall' || prefs.perimeterStyle === 'snow-crown') return 'winter-snowfield';
-  if (prefs.innerAmbient === 'sakura-fall' || prefs.perimeterStyle === 'sakura-eave') return 'spring-sakura';
+  if (prefs.innerAmbient === 'snowfall' || prefs.perimeterStyle === 'snow-crown') return 'snowfield-frost';
+  if (prefs.innerAmbient === 'sakura-fall' || prefs.perimeterStyle === 'sakura-eave') return 'sakura-mist';
   if (prefs.innerAmbient === 'rain-drops' || prefs.innerAmbient === 'pixel-rain' || prefs.perimeterStyle === 'rain-eave') {
     return 'rainy-window';
   }
-  if (prefs.innerAmbient === 'firefly-glow' || prefs.perimeterStyle === 'firefly-surround') return 'summer-firefly';
+  if (prefs.innerAmbient === 'firefly-glow' || prefs.perimeterStyle === 'firefly-surround') return 'firefly-meadow';
   if (prefs.innerAmbient === 'aurora-flow' || prefs.innerAmbient === 'starlight' || prefs.perimeterStyle === 'stardust-orbit') {
-    return 'solar-shuimo';
+    return 'aurora-frost-glass';
   }
   return 'none';
 }
@@ -202,42 +202,34 @@ export function createInteractionModule() {
       const isEn = locale === 'en';
       const styleText =
         ctx.statusStyle === 'poetic'
-          ? isEn ? 'Poetic phenology (Live)' : '物候微笺（已实时生效）'
-          : isEn ? 'Minimal telemetry (Live)' : '极简数据（已实时生效）';
+          ? isEn ? 'Poetic phenology' : '物候微笺'
+          : isEn ? 'Minimal telemetry' : '极简数据';
 
       return {
         fields: [
           {
-            label: isEn ? '5-Layer Live Customizer' : '五层视觉自由定制（零重载热切）',
+            label: isEn ? 'Built-in Visual Studio' : '内置五层视觉定制',
             value: isEn
-              ? 'Marketplace › Installed › Themes › Composer Aura Customizer (switch Backdrop / Inner Ambient / Border Beam / 4-State Pet / Perimeter live)'
-              : '市场 › 已安装 › 主题 › 灵框 · 自由定制 › 定制（独立热切 ①底纹 ②内景 ③边框流光 ④四态精灵 ⑤外围覆盖与粒子）'
+              ? 'Installed › Themes › Composer Aura Customizer › Customize'
+              : '市场 › 已安装 › 主题 › 灵框 · 自由定制 › 定制'
           },
           {
-            label: isEn ? '5 Curated Presets' : '五套开箱即用精选预设',
-            value: isEn
-              ? 'Winter Frost · Spring Sakura Cloud · Rainy Pixel Fox · Summer Firefly Cat · Antigravity Aurora'
-              : '冬日覆雪初霜 · 春樱微风小云宝 · 雨夜窗景像素狐 · 夏夜流萤三花猫 · Antigravity 极光流光'
-          },
-          {
-            label: isEn ? 'Status Line Style' : '实时状态栏风格',
+            label: isEn ? 'Status Line Style' : '状态栏风格',
             value: styleText
           }
         ],
         body: isEn
           ? [
-              '### How Built-in Themes & This Hub Work Together (v0.1.0)',
-              '- **Built-in Themes (Live Visual Controls)**: Customize all **5 independent layers** directly in **Marketplace › Installed › Themes › Composer Aura Customizer**, or pick one of the **5 curated presets** — every change applies instantly with zero reload.',
-              '- **This Service Hub**: Runs your live 24-solar-term & auto-located weather status line, tracks your 5-layer pack inventory, and exports additive CSS for **3rd-party global themes** (e.g. Wisteria Mist / Nord).',
-              '',
-              `> Focus Note: ${ctx.note}`
+              '### Quick Actions',
+              '- **Built-in Themes (1 Studio + 5 Presets)**: Live-switch all 5 layers directly in Kettu Theme Home with zero reload and zero contrast warnings.',
+              '- **3rd-Party Global Themes (Wisteria Mist / Nord)**: Click **3rd-Party CSS Exporter** below to generate copy-paste Custom CSS.',
+              '- **Import External Packs**: Use `/aura-import <path-or-zip>` · `/aura-packs` · `/aura-compose` · `/aura-sync` in chat.'
             ].join('\n')
           : [
-              '### 灵框 v0.1.0 清晰分工（零无效开关）',
-              '- **内置主题视觉定制（100% 实时生效）**：请前往 **市场 › 已安装 › 主题 › 灵框 · 自由定制 › 定制** 原地零重载热切 **5 大独立视觉层**，或直接选用 **5 套精选预设**（冬日覆雪初霜 / 春樱微风小云宝 / 雨夜窗景像素狐 / 夏夜流萤三花猫 / Antigravity 极光流光）。',
-              '- **本服务台与插件设置页**：负责实时 24 节气与本机天象状态栏、5 层资产库统计、素材导入指导，以及面向 **第三方全局主题（如 Wisteria Mist / Nord）** 的叠加 CSS 导出工具。',
-              '',
-              `> 今日专注微笺：${ctx.note}`
+              '### 快速指引',
+              '- **内置主题（1 套自由定制 + 5 套场景预制）**：直接去 **已安装 › 主题 › 灵框 · 自由定制 › 定制** 实时热切五层效果，零重载且零对比度警告。',
+              '- **第三方全局主题（如 Wisteria Mist / Nord）**：点下方 **「第三方主题 CSS 导出器」**，生成纯 CSS 贴入当前主主题「自定义 CSS」即可无损叠加。',
+              '- **扩展外部素材**：在聊天框发送 `/aura-import <路径或ZIP>` · `/aura-packs` · `/aura-compose` · `/aura-sync`。'
             ].join('\n')
       };
     },

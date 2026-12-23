@@ -72,10 +72,10 @@ export function createSessionStateModule() {
         badges: [{ text: labels[ctx.phase] || labels.idle, tone }],
         fields: [
           {
-            label: isEn ? 'Session Activity' : '会话运行态',
+            label: isEn ? 'Session Activity' : '会话状态',
             value: isEn
-              ? `${labels[ctx.phase]} · Active sessions: ${ctx.activeWorking} · Today: ${ctx.turnsToday} turns / ${ctx.toolsToday} tool runs`
-              : `${labels[ctx.phase]} · 并行运行 ${ctx.activeWorking} 个会话 · 今日已完成 ${ctx.turnsToday} 轮对话 / ${ctx.toolsToday} 次工具执行`
+              ? `${labels[ctx.phase]} · Active ${ctx.activeWorking} · Today ${ctx.turnsToday} turns / ${ctx.toolsToday} tools`
+              : `${labels[ctx.phase]} · 运行中 ${ctx.activeWorking} · 今日 ${ctx.turnsToday} 轮 / ${ctx.toolsToday} 次工具`
           }
         ]
       };

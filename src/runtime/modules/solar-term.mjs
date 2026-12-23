@@ -86,24 +86,15 @@ export function createSolarTermModule() {
       const isEn = locale === 'en';
       return {
         scope: [isEn ? ctx.term.en : `${ctx.term.zh} · ${ctx.term.colorName}`],
-        badges: [{ text: isEn ? ctx.term.en : `${ctx.term.zh} · ${ctx.term.motif}`, tone: 'info' }],
+        badges: [{ text: isEn ? ctx.term.en : `${ctx.term.zh} · ${ctx.term.colorName}`, tone: 'info' }],
         fields: [
           {
-            label: isEn ? 'Current Solar Term' : '今日节气',
+            label: isEn ? 'Solar Term' : '今日节气',
             value: isEn
-              ? `${ctx.term.en} (${ctx.term.zh}) · Next: ${ctx.nextTerm.en} in ${ctx.daysToNext}d`
-              : `${ctx.term.zh}（太阳黄经 ${ctx.longitude}°）· 距「${ctx.nextTerm.zh}」约 ${ctx.daysToNext} 天`
-          },
-          {
-            label: isEn ? 'Traditional Palette & Pentad' : '传统色与物候',
-            value: isEn
-              ? `${ctx.term.colorName} (${ctx.term.hex}) · ${ctx.pentadLabel}`
-              : `${ctx.term.colorName} (${ctx.term.hex}) · ${ctx.pentadLabel}`
+              ? `${ctx.term.en} (${ctx.term.zh}) · ${ctx.pentadLabel} · Next: ${ctx.nextTerm.en} in ${ctx.daysToNext}d`
+              : `${ctx.term.zh}（${ctx.term.colorName} ${ctx.term.hex}）· ${ctx.pentadLabel} · 距「${ctx.nextTerm.zh}」约 ${ctx.daysToNext} 天`
           }
-        ],
-        body: isEn
-          ? `### Solar Term Resonance\n> ${ctx.term.note}\n\nRecommended Theme Home preset: **Solar Term Palette → ${ctx.term.zh} · ${ctx.term.colorName}**.`
-          : `### 节气微韵\n> ${ctx.term.note}\n\n在「市场 › 已安装 › 主题 › 四时微境」中选择 **节气色韵 → ${ctx.term.zh} · ${ctx.term.colorName}**，或运行斜杠命令 \`/aura-sync\` 自动对齐。`
+        ]
       };
     }
   };

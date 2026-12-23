@@ -162,27 +162,17 @@ export function createWeatherModule() {
       }
 
       const layerLabel = isEn ? ctx.layer.en : ctx.layer.zh;
-      const locBadge = ctx.autoLocated ? (isEn ? 'Auto-Located' : '本机自动定位') : (isEn ? 'Manual City' : '手动城市');
+      const locBadge = ctx.autoLocated ? (isEn ? 'Auto' : '自动定位') : (isEn ? 'Manual' : '手动城市');
       return {
         scope: [ctx.city],
-        badges: [{ text: `${layerLabel} ${ctx.tempText}`, tone: 'success' }],
+        badges: [{ text: `${ctx.city} · ${layerLabel} ${ctx.tempText}`, tone: 'success' }],
         fields: [
           {
-            label: isEn ? 'Live Local Weather' : '当前位置天气',
+            label: isEn ? 'Local Weather' : '当前天气',
             value: isEn
-              ? `${ctx.city} (${locBadge}, ${ctx.coords}) · ${layerLabel} ${ctx.tempText} (Feels ${ctx.feelsLike}°C, RH ${ctx.humidity}%, Wind ${ctx.windKmh} km/h)`
-              : `${ctx.city}（${locBadge} · ${ctx.coords}）｜${layerLabel} ${ctx.tempText}（体感 ${ctx.feelsLike}°C · 湿度 ${ctx.humidity}% · 风速 ${ctx.windKmh} km/h）`
-          },
-          {
-            label: isEn ? 'Matched Composer Preset' : '推荐动态输入框',
-            value: isEn
-              ? `${ctx.layer.preset} (or run /aura-sync to sync live sky)`
-              : `${ctx.layer.preset}（运行 /aura-sync 可自动同步「灵框 · 实时天象」默认背景）`
+              ? `${ctx.city} (${locBadge}) · ${layerLabel} ${ctx.tempText} · Feels ${ctx.feelsLike}°C · RH ${ctx.humidity}%`
+              : `${ctx.city}（${locBadge}）· ${layerLabel} ${ctx.tempText} · 体感 ${ctx.feelsLike}°C · 湿度 ${ctx.humidity}%`
           }
-        ],
-        actions: [
-          { id: 'weather.refresh', label: isEn ? 'Re-locate & Refresh' : '重新定位并刷新', icon: 'reload', primary: true },
-          { id: 'weather.open-city-form', label: isEn ? 'Change Location' : '切换位置模式', icon: 'settings', open: { view: 'aura-city-form' } }
         ]
       };
     },

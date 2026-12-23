@@ -58,34 +58,35 @@ function buildFiveLayerGuideBody(isEn) {
   }
 
   return [
-    '## 一、五套开箱即用预设 vs. 一体化「灵框 · 自由定制」',
-    '打开 **市场 › 已安装 › 主题**，所有灵框主题均 **100% 仅美化底部输入框**，不改动 Kettu 侧边栏、消息流与全局配色：',
-    '- **五套精选场景预设（一键即用）**：',
-    '  1. **冬日覆雪初霜**：雪原静态底纹 + 输入框内飘雪 + 四态冰晶流光 + 像素精灵 + 顶部 3D 积雪帽与外围飘雪；',
-    '  2. **春樱微风小云宝**：春樱静态底纹 + 落樱微风 + 柔光边框 + 四态像素小云宝 + 樱瓣微檐；',
-    '  3. **雨夜窗景像素狐**：雨夜窗景底纹 + 细雨滴落 + 流光边框 + 四态像素小狐狸 + 檐露微檐；',
-    '  4. **夏夜流萤三花猫**：夏夜静景底纹 + 流萤微光 + 琥珀流萤环 + 四态像素三花猫 + 外围萤火环绕；',
-    '  5. **Antigravity 极光流光**：极简静谧底纹 + 极光流雾 + Antigravity 四色流光环 + 外围星尘轨道。',
-    '- **一套全能五层自定义主题（`灵框 · 自由定制`）**：点开进入 **定制 (Theme Home)**，即可**原地零重载自由混搭全部 5 个独立视觉层**！',
+    '## 一、`1 + 5` 内置主题与五层架构',
+    '前往 **市场 › 已安装 › 主题**，全部主题均 **100% 仅美化底部输入框**（零全局色槽覆写、零对比度警告）：',
+    '- **1 套全能自由定制**（`灵框 · 自由定制（五层混搭）`）：在 Theme Home 原地零重载热切 **①静态底纹 × ②框内动态 × ③四态流光 × ④四态精灵 × ⑤外围覆盖与粒子 × ⑥动效节奏**。',
+    '- **5 套精品场景预制**：',
+    '  1. **冬日覆雪初霜**：雪地冰晶 + 框内飘雪 + 冰晶流光 + 顶部 3D 覆雪与外围雪花；',
+    '  2. **春樱微风小云宝**：春樱粉雾 + 落樱微风 + 莫兰迪丝带 + 四态小云宝 + 春樱覆檐；',
+    '  3. **雨夜窗景像素狐**：深夜雨窗 + 像素细雨 + 双彗星弧 + 四态小狐狸 + 檐露滴落；',
+    '  4. **夏夜流萤三花猫**：夏夜草木 + 暖金浮光 + 琥珀流萤环 + 四态三花猫 + 360° 四周流萤；',
+    '  5. **Antigravity 极光流光**：极光磨砂 + 极光流雾 + 四色流光环 + 360° 星尘环绕。',
     '',
-    '## 二、五层独立架构如何协同工作',
-    '1. **① 底纹静态背景**：位于输入框底层，如冬日雪原、24 节气留白水墨、樱纸或雨窗，经过 WCAG 护眼柔雾校准。',
-    '2. **② 输入框动态背景**：在输入框内部轻缓律动的环境层（内飘雪 / 落樱 / 细雨 / 流萤 / 极光 / 星河 / 像素雨）。',
-    '3. **③ 边框状态流光**：随空闲、聚焦输入、发送就绪与 Agent 工作中四态自动加速的边框流光（冰晶 / 双彗星 / Antigravity 四色 / 莫兰迪丝带 / 琥珀流萤 / 顶轨）。',
-    '4. **④ 四态精灵宠物**：像素小狐狸、三花猫或小云宝，在输入框角落伴随你的输入与任务状态互动。',
-    '5. **⑤ 外围覆盖与粒子**：贴合输入框外缘的 3D 顶雪帽与外围飘雪、樱瓣微檐、檐露凝珠、萤火环绕或星尘轨道。',
-    '- *典型协同示例*：雪原静态底纹 + 输入框内飘雪 + 四态冰晶流光 + 像素小狐狸 + 顶部 3D 积雪帽与外围飘雪。',
+    '## 二、支持导入的 8 种外部素材格式与规范',
+    '在聊天框输入 `/aura-import <文件、目录或ZIP路径> --id=<英文ID>`（或终端 `node src/cli/aura.mjs import ...`），导入器自动嗅探并落盘为标准 `packs/user/<id>/aura-pack.json`：',
     '',
-    '## 三、导入外部素材包与自由混搭命令',
-    '直接在 Kettu 聊天框输入斜杠命令即可扩展资产库：',
-    '- `/aura-packs`：查看当前 5 层全部内置与导入素材清单；',
-    '- `/aura-import <路径或ZIP>`：自动识别导入 Aseprite / SpriteSheet / VS Code Pets / Shimeji / VPet / Lively / GIF / PNG / SVG；',
-    '- `/aura-compose <slug> --backdrop=... --ambient=... --border=... --companion=... --perimeter=...`：一键固化为原生 Kettu 主题；',
-    '- `/aura-sync`：按电脑当前位置刷新实时天气与今日 24 节气。',
+    '| 格式 | 自动识别特征 | 默认插槽 | 规范要点 |',
+    '| :--- | :--- | :---: | :--- |',
+    '| **Aura Pack** | 含 `aura-pack.json`（v1/v2） | 按清单 | `id` 仅限小写字母/数字/`-`/`_`，路径禁 `..` |',
+    '| **Aseprite JSON+PNG** | `.json` 含 `frames` + `meta.image` | `companion` | `frameTags` 自动映射四态，支持 `--slow` 降速 |',
+    '| **VS Code Pets / 多 GIF** | 目录含多个 `.gif` | `companion` | 按文件名关键词聚四态，`--slow=1.5` 无损降速 |',
+    '| **Shimeji-ee 桌宠包** | 含 `shime1.png`（目录/ZIP） | `companion` | 自动提取经典姿势生成四态透明 GIF |',
+    '| **VPet / PNG 序列帧** | 状态子目录或 `0_150.png` | `companion` | 自动合成透明防残影 GIF89a |',
+    '| **PNG 精灵表** | 单张 `.png` + `--cols=N` | `companion` | 按行列网格切片映射四态 |',
+    '| **Lively Wallpaper** | 含 `LivelyInfo.json` | `backdrop` | 自动提取媒体与标题作者信息 |',
+    '| **单文件媒体** | `.gif`/`.png`/`.jpg`/`.webp`/`.svg` | 自动推断 | SVG 自动剥离脚本与外链，安全合规 |',
     '',
-    '## 四、为第三方全局主题导出叠加 CSS',
-    '- 如果你平时使用 **Wisteria Mist**、**Nord** 等第三方全局主题：打开侧边栏 **「第三方主题 CSS 导出器」** 勾选期望效果 → 点 **「生成第三方叠加 CSS」** → 复制代码粘贴到当前主主题的 **主题主页 › 自定义 CSS › 应用** 即可。',
-    '- *说明*：本导出器仅面向第三方全局主题；内置灵框主题的视觉切换请直接在 **Theme Home (`灵框 · 自由定制 › 定制`)** 实时操作。'
+    '- **四态关键词自动归类**：缺省状态会自动回退到 `idle`（`sleep/sit/rest`→`idle`，`walk/blink/talk`→`typing`，`happy/heart/sparkle`→`ready`，`work/code/run/study`→`working`）。',
+    '- **混搭固化命令**：`/aura-compose my-theme --backdrop=... --ambient=... --border=... --companion=... --perimeter=...`，完成后在插件页点一次 **重新加载** 即生效。',
+    '',
+    '## 三、第三方全局主题无损叠加',
+    '- 使用 **Wisteria Mist / Nord** 等第三方全局主题时，点下方 **「第三方主题 CSS 导出器」** 生成纯 CSS，粘贴到当前主主题的 **主题主页 › 自定义 CSS › 应用** 即可。'
   ].join('\n');
 }
 
@@ -394,53 +395,46 @@ export function bootstrapAuraPlugin(host) {
       };
     }
 
-    // 5. Default Service Hub (`aura-pane`)
+    // 5. Default Service Hub (`aura-pane`) — Clean, scannable, zero-clutter layout
     const viewData = await runtime.renderDetailView(req);
     viewData.subtitle = isEn
-      ? 'Live 24-solar-term & weather hub · 5-layer pack inventory · 3rd-party CSS exporter'
-      : '灵框服务台 · 实时节气天象监控 · 五层资产统计与第三方 CSS 导出';
+      ? 'Live solar-term sky · 3rd-party CSS exporter · 5-layer asset import'
+      : '实时节气天象 · 第三方主题 CSS 导出 · 五层素材导入';
 
     if (typeof AURA_PACK_INVENTORY !== 'undefined' && AURA_PACK_INVENTORY && AURA_PACK_INVENTORY.summary) {
       viewData.fields = viewData.fields || [];
       viewData.fields.push(formatPackInventoryField(AURA_PACK_INVENTORY.summary, isEn));
-      viewData.body = [
-        viewData.body || '',
-        '',
-        isEn
-          ? '**Slash Commands**: `/aura-packs` · `/aura-import <path-or-zip>` · `/aura-compose <slug> ...` · `/aura-sync`'
-          : '**快捷斜杠指令**：`/aura-packs`（五层素材清单） · `/aura-import <路径或ZIP>`（导入外部素材） · `/aura-compose <预设名>`（五层混搭） · `/aura-sync`（同步实时天气与节气）'
-      ].join('\n');
     }
 
-    // Present clean, non-redundant Hub actions covering Guide, 3rd-Party Exporter, Location & Refresh
+    // Clean, prioritized actions: 3rd-party exporter, guide/import spec, location, refresh & status style
     viewData.actions = [
-      {
-        id: 'open-guide-view',
-        label: isEn ? '5-Layer Guide & Import' : '五层定制与素材导入指南',
-        icon: 'star',
-        primary: true,
-        open: { view: 'aura-guide-view' }
-      },
       {
         id: 'open-export-form',
         label: isEn ? '3rd-Party CSS Exporter' : '第三方主题 CSS 导出器',
         icon: 'tool',
+        primary: true,
         open: { view: 'aura-export-form' }
       },
       {
+        id: 'open-guide-view',
+        label: isEn ? 'Guide & Import Spec' : '导入规范与五层指南',
+        icon: 'star',
+        open: { view: 'aura-guide-view' }
+      },
+      {
         id: 'open-city-form',
-        label: isEn ? 'Location Override' : '观测城市与定位设置',
+        label: isEn ? 'Location City' : '设置观测城市',
         icon: 'globe',
         open: { view: 'aura-city-form' }
       },
       {
         id: 'refresh-aura',
-        label: isEn ? 'Refresh Live Weather' : '重新定位并刷新天气',
+        label: isEn ? 'Refresh Weather' : '刷新天气',
         icon: 'reload'
       },
       {
         id: 'interaction.toggle-style',
-        label: isEn ? 'Toggle Status Style' : '切换状态栏风格',
+        label: isEn ? 'Toggle Status Style' : '切状态栏风格',
         icon: 'sparkles'
       }
     ];
