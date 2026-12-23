@@ -66,7 +66,7 @@ flowchart TB
 
 | 图层 | 插槽 ID | DOM 挂载点 | `composer-studio` 实时热切通道 | 源码模块 |
 | :-: | :--- | :--- | :--- | :--- |
-| **①** | `backdrop` | 原生 `backgrounds.composer`（`.kettu-theme-bg`） | `backdrop-style`（12 选）→ 原生背景 Patch + 遮罩/模糊滑块 | `src/theme/backdrop-presets.mjs`<br>`src/theme/solar-backdrop-builder.mjs` |
+| **①** | `backdrop` | `.ui-ccc__write` 底层正交 CSS 背景变量（`--ca-l1-img`） | `backdrop-style`（12 选）→ `@container style(--composer-bg: ...)`（0 Theme Home 对比度警告） | `src/theme/backdrop-presets.mjs`<br>`src/theme/solar-backdrop-builder.mjs` |
 | **②** | `ambient` | `.ui-ccc__write` 透明矢量动态层 | `ambient-style`（8 选）→ `@container style(--composer-shadow: ...)` | `src/theme/ambient-overlays.mjs` |
 | **③** | `border` | `.ui-ccc__write::after`（`inset: 0; padding: 2px`） | `border-style`（7 选）→ `@container style(--composer-border-width: ...)` | `src/theme/border-presets.mjs` |
 | **④** | `companion` | `.ui-ccc__write::before`（自动给输入区留安全边距） | `companion-style`（4 选）→ `@container style(--composer-min: ...)` | `src/theme/pixel-sprites.mjs` |
@@ -82,12 +82,12 @@ flowchart TB
 
 | 定位 | 主题 Slug | 中文名称 | 默认五层搭配（①底纹 / ②框内动态 / ③流光 / ④精灵 / ⑤外围） | Theme Home 定制项 |
 | :--- | :--- | :--- | :--- | :--- |
-| **全能主主题** | `composer-studio` | **灵框 · 自由定制（五层混搭）** | `snowfield-frost` / `snowfall` / `ice-crystal` / `fox` / `snow-crown` | **8/8 满配**：五层独立下拉热切 + 动效节奏 + 底纹通透度 + 底纹柔焦模糊 |
-| **精品预制 1** | `preset-winter-snow` | **灵框 · 冬日覆雪初霜** | `snowfield-frost` / `snowfall` / `ice-crystal` / `none` / `snow-crown` | 纯净 4 项微调（通透度 / 模糊 / 动效节奏 / 圆角） |
-| **精品预制 2** | `preset-sakura-cloud` | **灵框 · 春樱微风小云宝** | `sakura-mist` / `sakura-fall` / `silk` / `cloud` / `sakura-eave` | 纯净 4 项微调 |
-| **精品预制 3** | `preset-rainy-fox` | **灵框 · 雨夜窗景像素狐** | `rainy-window` / `pixel-rain` / `comet-dual` / `fox` / `rain-eave` | 纯净 4 项微调 |
-| **精品预制 4** | `preset-firefly-cat` | **灵框 · 夏夜流萤三花猫** | `firefly-meadow` / `firefly-glow` / `firefly-amber` / `cat` / `firefly-surround` | 纯净 4 项微调 |
-| **精品预制 5** | `preset-antigravity-aurora` | **灵框 · Antigravity 极光流光** | `aurora-frost-glass` / `aurora-flow` / `antigravity` / `none` / `stardust-orbit` | 纯净 4 项微调 |
+| **全能主主题** | `composer-studio` | **灵框 · 自由定制（五层混搭）** | `snowfield-frost` / `snowfall` / `ice-crystal` / `fox` / `snow-crown` | **6 项纯净全热切**：五层独立下拉热切 + 动效节奏（0 对比度警告） |
+| **精品预制 1** | `preset-winter-snow` | **灵框 · 冬日覆雪初霜** | `snowfield-frost` / `snowfall` / `ice-crystal` / `none` / `snow-crown` | 纯净 2 项微调（动效节奏 / 圆角） |
+| **精品预制 2** | `preset-sakura-cloud` | **灵框 · 春樱微风小云宝** | `sakura-mist` / `sakura-fall` / `silk` / `cloud` / `sakura-eave` | 纯净 2 项微调 |
+| **精品预制 3** | `preset-rainy-fox` | **灵框 · 雨夜窗景像素狐** | `rainy-window` / `pixel-rain` / `comet-dual` / `fox` / `rain-eave` | 纯净 2 项微调 |
+| **精品预制 4** | `preset-firefly-cat` | **灵框 · 夏夜流萤三花猫** | `firefly-meadow` / `firefly-glow` / `firefly-amber` / `cat` / `firefly-surround` | 纯净 2 项微调 |
+| **精品预制 5** | `preset-antigravity-aurora` | **灵框 · Antigravity 极光流光** | `aurora-frost-glass` / `aurora-flow` / `antigravity` / `none` / `stardust-orbit` | 纯净 2 项微调 |
 
 ---
 

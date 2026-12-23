@@ -67,14 +67,12 @@ Kettu Theme Format 2 允许单个主题最多声明 8 个 `options`，其中更�
 
 | Option 序号 | Option ID | 驱动目标 Token / 字段 | 合法取值范围 |
 | :-: | :--- | :--- | :--- |
-| 1 | `backdrop-style` | 原生 `light/dark.backgrounds.composer` | 12 选（7 静景 + 4 节气 + 无） |
+| 1 | `backdrop-style` | `light/dark.colors.composer-bg`（12 组肉眼无差别近白/原生深色） | `@container style(--composer-bg: ...)`（0 对比度警告） |
 | 2 | `ambient-style` | `tokens.composer-shadow` | 7 组微区分阴影值 + `none` |
 | 3 | `border-style` | `tokens.composer-border-width` | `0.5` / `0.55` / `0.6` / `0.65` / `0.7` / `0.75` / `0.8` |
 | 4 | `companion-style` | `tokens.composer-min` | `56` / `57` / `58` / `59`（px） |
 | 5 | `perimeter-style` | `tokens.composer-radius` | 整数 `16` / `17` / `18` / `19` / `20` / `21`（px） |
 | 6 | `motion-feel` | `tokens.motion-scale` + `tokens.motion-none` | 4 档动效节奏 / 静止 |
-| 7 | `backdrop-scrim` | `backgrounds.composer.overlayOpacity` | `0.42–0.86`（步进 `0.04`） |
-| 8 | `backdrop-blur` | `backgrounds.composer.blur` | `0–8px`（步进 `1px`） |
 
 ---
 

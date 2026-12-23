@@ -96,9 +96,9 @@ function buildHarnessHtml() {
     }
     .kettu-dark {
       background: #16181d; color: #eceef2;
-      --composer-bg: #23262e; --composer-tray-bg: #1c1e25; --composer-border: rgb(255 255 255 / 10%);
+      --composer-bg: #252527; --composer-tray-bg: #1c1e25; --composer-border: rgb(255 255 255 / 10%);
       --composer-send-bg: #88c0ff; --composer-send-fg: #12161f;
-      --ui-ccc-card: #23262e; --ui-ccc-tray: #1c1e25;
+      --ui-ccc-card: #252527; --ui-ccc-tray: #1c1e25;
     }
     [data-kettu-region='composer'] { position: relative; isolation: isolate; margin-top: 24px; }
     .kettu-theme-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: var(--composer-radius); }
@@ -148,10 +148,6 @@ ${css4}
     </div>
     <div class="mock-bubble">彻底告别旧版细蓝线：厚实立体白雪压在框顶与圆角肩部，上方与左右两侧六角雪花飘落</div>
     <div data-kettu-region="composer">
-      <div class="kettu-theme-bg">
-        <img class="kettu-theme-bg__media" src="${bg1}" />
-        <div class="kettu-theme-bg__overlay" style="background:#ffffff;opacity:0.58;"></div>
-      </div>
       <div class="ui-ccc"><div class="ui-ccc__body">
         <div class="ui-ccc__write">
           <div class="ui-ccc__field">
@@ -175,10 +171,6 @@ ${css4}
     </div>
     <div class="mock-bubble">在单一主题定制页内独立混搭 12底纹 × 8框内动态 × 7状态流光 × 4精灵 × 6外围粒子</div>
     <div data-kettu-region="composer">
-      <div class="kettu-theme-bg">
-        <img class="kettu-theme-bg__media" src="${bg2}" />
-        <div class="kettu-theme-bg__overlay" style="background:#1e2026;opacity:0.68;"></div>
-      </div>
       <div class="ui-ccc"><div class="ui-ccc__body">
         <div class="ui-ccc__write">
           <div class="ui-ccc__field">
@@ -202,10 +194,6 @@ ${css4}
     </div>
     <div class="mock-bubble">框顶堆叠柔粉樱瓣与五瓣樱花，框外与框内双层花瓣随微风轻飘</div>
     <div data-kettu-region="composer">
-      <div class="kettu-theme-bg">
-        <img class="kettu-theme-bg__media" src="${bg3}" />
-        <div class="kettu-theme-bg__overlay" style="background:#ffffff;opacity:0.58;"></div>
-      </div>
       <div class="ui-ccc"><div class="ui-ccc__body">
         <div class="ui-ccc__write">
           <div class="ui-ccc__field">
@@ -229,10 +217,6 @@ ${css4}
     </div>
     <div class="mock-bubble">不只是上方！外围粒子层支持在输入框上、左、右、下四周 360° 悬浮游弋</div>
     <div data-kettu-region="composer">
-      <div class="kettu-theme-bg">
-        <img class="kettu-theme-bg__media" src="${bg4}" />
-        <div class="kettu-theme-bg__overlay" style="background:#1e2026;opacity:0.68;"></div>
-      </div>
       <div class="ui-ccc"><div class="ui-ccc__body">
         <div class="ui-ccc__write">
           <div class="ui-ccc__field">

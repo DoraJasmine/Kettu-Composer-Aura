@@ -270,64 +270,64 @@ export function renderPerimeterCapSvg(id, mode = 'light') {
 
   if (id === 'snow-crown') {
     const mainStop0 = isDark ? '#f7fbff' : '#ffffff';
-    const mainStop1 = isDark ? '#cfe6fd' : '#e6f2fe';
-    const mainStop2 = isDark ? '#92c4f4' : '#bedaf8';
+    const mainStop1 = isDark ? '#cfe6fd' : '#f4f9ff';
+    const mainStop2 = isDark ? '#98c8f4' : '#e0effc';
 
-    const backTop = isDark ? '#b4dafb' : '#cde3fa';
-    const backBot = isDark ? '#78b0e6' : '#a8ccf0';
-    const backOp = isDark ? '0.62' : '0.78';
+    const backTop = isDark ? '#b4dafb' : '#e8f3fe';
+    const backBot = isDark ? '#78b0e6' : '#d2e6fa';
+    const backOp = isDark ? '0.56' : '0.68';
 
-    const topStroke = isDark ? '#bce0ff' : '#86b6e6';
-    const topStrokeOp = isDark ? '0.76' : '0.72';
-    const shadowCol = isDark ? '#2c629e' : '#78ace0';
-    const shadowOp = isDark ? '0.36' : '0.28';
+    const topStroke = isDark ? '#bce0ff' : '#b8d6f0';
+    const topStrokeOp = isDark ? '0.62' : '0.48';
+    const shadowCol = isDark ? '#2c629e' : '#9cc2e6';
+    const shadowOp = isDark ? '0.28' : '0.15';
 
     const glintFill = '#ffffff';
-    const cyanGlint = isDark ? '#d0f0ff' : '#6caee8';
+    const cyanGlint = isDark ? '#d0f0ff' : '#9ec8ee';
 
-    // Soft background snow pillows (no harsh wire stroke — pure plush volume!)
+    // Soft background snow pillows tapering cleanly to y = 20.0 at x = 0 and x = 840
     const backRidgePath = [
-      'M 14 19.2',
-      'C 36 11.2, 68 6.8, 106 8.6',
-      'C 146 10.2, 182 4.8, 232 6.8',
-      'C 282 8.8, 326 4.2, 378 6.4',
-      'C 430 8.6, 476 4.4, 528 6.4',
-      'C 580 8.4, 628 4.6, 682 7.0',
-      'C 734 9.2, 786 6.8, 826 19.2 Z'
+      'M 12 20.0',
+      'C 34 11.8, 68 7.2, 108 9.0',
+      'C 148 10.6, 184 5.2, 234 7.2',
+      'C 284 9.2, 328 4.6, 380 6.8',
+      'C 432 9.0, 478 4.8, 530 6.8',
+      'C 582 8.8, 630 5.0, 684 7.4',
+      'C 736 9.6, 788 7.2, 828 20.0 Z'
     ].join(' ');
 
-    // Foreground plump snowbank resting flush along y = 19.0 with gentle organic overhangs
+    // Foreground plump snowbank resting flush along y = 20.0 (exact 0px top border) with subtle overhangs
     const mainDriftPath = [
-      'M 4.0 19.5',
-      'C 10.0 12.6, 30.0 8.8, 62.0 9.4',
-      'C 96.0 10.0, 128.0 5.4, 172.0 6.8',
-      'C 216.0 8.2, 254.0 10.8, 296.0 7.4',
-      'C 338.0 4.2, 382.0 9.6, 428.0 6.6',
-      'C 474.0 3.8, 518.0 9.8, 566.0 6.8',
-      'C 614.0 4.0, 658.0 9.6, 706.0 7.2',
-      'C 752.0 5.0, 804.0 9.6, 836.0 19.5',
-      // Soft draped snow lip along the top rim (y = 19.2..25.6)
-      'C 818.0 20.4, 790.0 19.2, 756.0 19.4',
-      'C 724.0 19.6, 704.0 24.8, 686.0 24.8',
-      'C 668.0 24.8, 652.0 19.4, 612.0 19.4',
-      'C 548.0 19.4, 466.0 19.4, 444.0 19.8',
-      'C 434.0 20.2, 431.0 26.2, 422.0 26.2',
-      'C 413.0 26.2, 409.0 20.0, 396.0 19.4',
-      'C 332.0 19.4, 232.0 19.4, 196.0 19.8',
-      'C 184.0 20.2, 180.0 24.6, 170.0 24.6',
-      'C 160.0 24.6, 155.0 19.8, 140.0 19.4',
-      'C 92.0 19.2, 34.0 20.2, 4.0 19.5 Z'
+      'M 0.0 20.0',
+      'C 14.0 13.8, 36.0 9.6, 68.0 10.0',
+      'C 102.0 10.4, 134.0 5.8, 178.0 7.2',
+      'C 222.0 8.6, 258.0 11.2, 300.0 7.8',
+      'C 342.0 4.6, 386.0 10.0, 430.0 7.0',
+      'C 476.0 4.2, 520.0 10.2, 568.0 7.2',
+      'C 616.0 4.4, 660.0 10.0, 708.0 7.6',
+      'C 754.0 5.4, 804.0 10.2, 840.0 20.0',
+      // Subtle draped snow lip flush at y = 20.0 (only gentle 3-4px soft drops)
+      'C 812.0 20.4, 784.0 20.0, 752.0 20.0',
+      'C 722.0 20.0, 704.0 24.0, 686.0 24.0',
+      'C 668.0 24.0, 650.0 20.0, 610.0 20.0',
+      'C 548.0 20.0, 466.0 20.0, 444.0 20.2',
+      'C 434.0 20.4, 431.0 25.0, 422.0 25.0',
+      'C 413.0 25.0, 409.0 20.4, 396.0 20.0',
+      'C 332.0 20.0, 232.0 20.0, 196.0 20.2',
+      'C 184.0 20.4, 180.0 23.8, 170.0 23.8',
+      'C 160.0 23.8, 155.0 20.2, 140.0 20.0',
+      'C 92.0 20.0, 34.0 20.2, 0.0 20.0 Z'
     ].join(' ');
 
     const upperSilhouettePath = [
-      'M 4.0 19.2',
-      'C 10.0 12.6, 30.0 8.8, 62.0 9.4',
-      'C 96.0 10.0, 128.0 5.4, 172.0 6.8',
-      'C 216.0 8.2, 254.0 10.8, 296.0 7.4',
-      'C 338.0 4.2, 382.0 9.6, 428.0 6.6',
-      'C 474.0 3.8, 518.0 9.8, 566.0 6.8',
-      'C 614.0 4.0, 658.0 9.6, 706.0 7.2',
-      'C 752.0 5.0, 804.0 9.6, 836.0 19.2'
+      'M 0.0 20.0',
+      'C 14.0 13.8, 36.0 9.6, 68.0 10.0',
+      'C 102.0 10.4, 134.0 5.8, 178.0 7.2',
+      'C 222.0 8.6, 258.0 11.2, 300.0 7.8',
+      'C 342.0 4.6, 386.0 10.0, 430.0 7.0',
+      'C 476.0 4.2, 520.0 10.2, 568.0 7.2',
+      'C 616.0 4.4, 660.0 10.0, 708.0 7.6',
+      'C 754.0 5.4, 804.0 10.2, 840.0 20.0'
     ].join(' ');
 
     const crestHighlights = [
@@ -376,7 +376,7 @@ export function renderPerimeterCapSvg(id, mode = 'light') {
   <path d="${backRidgePath}" fill="url(#snowBack)"/>
   <path d="${mainDriftPath}" fill="url(#snowMain)"/>
   ${crestHighlights}
-  <path d="${upperSilhouettePath}" fill="none" stroke="${topStroke}" stroke-width="1.05" stroke-linecap="round" opacity="${topStrokeOp}"/>
+  <path d="${upperSilhouettePath}" fill="none" stroke="${topStroke}" stroke-width="0.8" stroke-linecap="round" opacity="${topStrokeOp}"/>
   ${sparkles}
 </svg>
 `;
@@ -397,53 +397,50 @@ export function renderPerimeterCapSvg(id, mode = 'light') {
       'C 4 20.5, 11 13.5, 26 11.2',
       'C 52 8.2, 92 10.6, 140 8.8',
       'C 192 7.0, 246 10.8, 306 8.4',
-      'C 368 6.4, 426 10.6, 488 8.2',
-      'C 548 6.2, 608 10.8, 672 8.6',
-      'C 732 6.8, 782 9.4, 814 11.2',
-      'C 829 13.5, 836 20.5, 836 27.2',
-      'C 831 27.6, 825 23.2, 816 18.8',
-      'C 806 18.2, 796 18.2, 784 18.2',
-      'L 56 18.2',
-      'C 44 18.2, 34 18.2, 24 18.8',
-      'C 15 23.2, 9 27.6, 4 27.2 Z'
+      'C 368 7.0, 426 11.2, 488 8.8',
+      'C 548 6.8, 608 11.4, 672 9.2',
+      'C 732 7.4, 786 10.4, 818 14.0',
+      'C 830 15.6, 837 17.8, 840 20.0',
+      'L 0 20.0',
+      'C 3 17.8, 10 15.6, 22 14.0 Z'
     ].join(' ');
 
     const blossoms = [
-      [34, 15.2, 6.2, -12],
-      [196, 12.2, 5.8, 18],
-      [388, 11.8, 6.4, -8],
-      [574, 12.4, 5.6, 22],
-      [796, 14.8, 6.2, -16]
+      [48, 15.2, 5.8, -12],
+      [196, 12.6, 5.5, 18],
+      [388, 12.2, 6.0, -8],
+      [574, 12.8, 5.4, 22],
+      [784, 15.0, 5.8, -16]
     ]
-      .map(([x, y, r, rot]) => drawSakuraBlossomSvg(x, y, r, petalA, rim, stamen, isDark ? 0.90 : 0.94, rot))
+      .map(([x, y, r, rot]) => drawSakuraBlossomSvg(x, y, r, petalA, rim, stamen, isDark ? 0.84 : 0.84, rot))
       .join('\n  ');
 
     const petals = [
-      [14, 22.8, 4.4, -36],
-      [96, 13.4, 5.4, 24],
-      [148, 15.6, 4.6, -22],
-      [272, 13.6, 5.6, 32],
-      [332, 16.0, 4.4, -28],
-      [464, 13.2, 5.4, 18],
-      [518, 15.4, 4.8, -32],
-      [648, 13.4, 5.5, 26],
-      [718, 14.6, 5.0, -18],
-      [824, 22.4, 4.5, 34]
+      [22, 16.8, 4.0, -24],
+      [96, 13.8, 5.0, 24],
+      [148, 16.0, 4.4, -22],
+      [272, 14.0, 5.2, 32],
+      [332, 16.2, 4.2, -28],
+      [464, 13.6, 5.0, 18],
+      [518, 15.6, 4.5, -32],
+      [648, 13.8, 5.2, 26],
+      [718, 14.8, 4.6, -18],
+      [816, 16.6, 4.0, 24]
     ]
       .map(([x, y, sz, rot], idx) =>
-        drawSakuraPetalSvg(x, y, sz, idx % 2 === 0 ? petalB : petalA, rim, vein, isDark ? 0.86 : 0.92, rot)
+        drawSakuraPetalSvg(x, y, sz, idx % 2 === 0 ? petalB : petalA, rim, vein, isDark ? 0.80 : 0.82, rot)
       )
       .join('\n  ');
 
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 32" preserveAspectRatio="none">
   <defs>
     <linearGradient id="sakuraGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${driftTop}" stop-opacity="${isDark ? '0.88' : '0.94'}"/>
-      <stop offset="55%" stop-color="${driftMid}" stop-opacity="${isDark ? '0.82' : '0.90'}"/>
-      <stop offset="100%" stop-color="${driftBot}" stop-opacity="${isDark ? '0.72' : '0.84'}"/>
+      <stop offset="0%" stop-color="${driftTop}" stop-opacity="${isDark ? '0.84' : '0.86'}"/>
+      <stop offset="55%" stop-color="${driftMid}" stop-opacity="${isDark ? '0.76' : '0.78'}"/>
+      <stop offset="100%" stop-color="${driftBot}" stop-opacity="${isDark ? '0.64' : '0.66'}"/>
     </linearGradient>
   </defs>
-  <path d="${cushionPath}" fill="url(#sakuraGrad)" stroke="${rim}" stroke-width="1.05" stroke-opacity="${isDark ? '0.68' : '0.76'}"/>
+  <path d="${cushionPath}" fill="url(#sakuraGrad)" stroke="${rim}" stroke-width="0.85" stroke-opacity="${isDark ? '0.54' : '0.52'}"/>
   ${petals}
   ${blossoms}
 </svg>
@@ -451,54 +448,53 @@ export function renderPerimeterCapSvg(id, mode = 'light') {
   }
 
   if (id === 'rain-eave') {
-    const filmTop = isDark ? '#cbeaff' : '#e6f5ff';
-    const filmMid = isDark ? '#88c6f2' : '#96ccf0';
-    const filmBot = isDark ? '#549ad0' : '#64a6d8';
-    const rim = isDark ? '#9cd4fc' : '#508ec0';
+    const filmTop = isDark ? '#cbeaff' : '#f2f9ff';
+    const filmMid = isDark ? '#88c6f2' : '#c6e4fa';
+    const filmBot = isDark ? '#549ad0' : '#96c8ee';
+    const rim = isDark ? '#9cd4fc' : '#84bae4';
     const spec = '#ffffff';
 
+    // Sleek tapered water film resting flush along y = 20.0 (zero downward corner claws!)
     const waterFilmPath = [
-      'M 3 26.8',
-      'C 3 20.6, 10 14.2, 24 12.6',
-      'C 118 9.8, 300 9.6, 420 10.2',
-      'C 540 9.6, 722 9.8, 816 12.6',
-      'C 830 14.2, 837 20.6, 837 26.8',
-      'C 833 27.2, 827 22.8, 818 18.6',
-      'L 22 18.6',
-      'C 13 22.8, 7 27.2, 3 26.8 Z'
+      'M 0 20.0',
+      'C 14 15.8, 36 13.2, 74 12.6',
+      'C 184 11.2, 310 11.0, 420 11.4',
+      'C 530 11.0, 656 11.2, 766 12.6',
+      'C 804 13.2, 826 15.8, 840 20.0',
+      'L 0 20.0 Z'
     ].join(' ');
 
     // Glossy dewdrops beaded along the top water film
     const beads = [
-      [54, 14.2, 7.2, 3.3],
-      [142, 13.6, 5.8, 2.8],
-      [246, 13.4, 8.0, 3.6],
-      [356, 13.8, 6.2, 2.9],
-      [472, 13.2, 8.2, 3.7],
-      [584, 13.8, 6.0, 2.8],
-      [682, 13.5, 7.6, 3.4],
-      [776, 14.4, 6.4, 3.0]
+      [68, 15.2, 6.4, 2.8],
+      [158, 14.6, 5.4, 2.5],
+      [256, 14.4, 7.2, 3.1],
+      [362, 14.8, 5.8, 2.6],
+      [472, 14.2, 7.4, 3.2],
+      [584, 14.8, 5.6, 2.5],
+      [682, 14.5, 6.8, 3.0],
+      [768, 15.4, 6.0, 2.7]
     ]
       .map(
         ([x, y, rx, ry]) => `<g>
-    <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#dewBead)" stroke="${rim}" stroke-width="0.8" opacity="${isDark ? '0.88' : '0.92'}"/>
-    <ellipse cx="${(x - rx * 0.28).toFixed(1)}" cy="${(y - ry * 0.34).toFixed(1)}" rx="${(rx * 0.34).toFixed(1)}" ry="${(ry * 0.26).toFixed(1)}" fill="${spec}" opacity="${isDark ? '0.82' : '0.94'}"/>
+    <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#dewBead)" stroke="${rim}" stroke-width="0.65" opacity="${isDark ? '0.82' : '0.78'}"/>
+    <ellipse cx="${(x - rx * 0.28).toFixed(1)}" cy="${(y - ry * 0.34).toFixed(1)}" rx="${(rx * 0.34).toFixed(1)}" ry="${(ry * 0.26).toFixed(1)}" fill="${spec}" opacity="${isDark ? '0.78' : '0.92'}"/>
   </g>`
       )
       .join('\n  ');
 
-    // Hanging glistening teardrop beads below the top rim
+    // Subtle hanging teardrop beads draping 4-5px below y = 20.0
     const hangingDrops = [
-      [118, 18.2, 25.8],
-      [314, 18.2, 26.8],
-      [536, 18.2, 26.2],
-      [726, 18.2, 25.4]
+      [124, 19.6, 25.2],
+      [314, 19.6, 26.0],
+      [536, 19.6, 25.4],
+      [718, 19.6, 24.8]
     ]
       .map(([x, y0, y1]) => {
-        const d = `M ${x} ${y0} C ${x + 1.8} ${(y0 + 3.4).toFixed(1)}, ${x + 3.4} ${(y1 - 2.0).toFixed(1)}, ${x} ${y1} C ${x - 3.4} ${(y1 - 2.0).toFixed(1)}, ${x - 1.8} ${(y0 + 3.4).toFixed(1)}, ${x} ${y0} Z`;
+        const d = `M ${x} ${y0} C ${x + 1.5} ${(y0 + 2.6).toFixed(1)}, ${x + 2.8} ${(y1 - 1.6).toFixed(1)}, ${x} ${y1} C ${x - 2.8} ${(y1 - 1.6).toFixed(1)}, ${x - 1.5} ${(y0 + 2.6).toFixed(1)}, ${x} ${y0} Z`;
         return `<g>
-    <path d="${d}" fill="url(#dewBead)" stroke="${rim}" stroke-width="0.75" opacity="${isDark ? '0.88' : '0.92'}"/>
-    <circle cx="${(x - 0.9).toFixed(1)}" cy="${(y1 - 2.4).toFixed(1)}" r="0.85" fill="${spec}" opacity="0.92"/>
+    <path d="${d}" fill="url(#dewBead)" stroke="${rim}" stroke-width="0.6" opacity="${isDark ? '0.82' : '0.78'}"/>
+    <circle cx="${(x - 0.8).toFixed(1)}" cy="${(y1 - 2.0).toFixed(1)}" r="0.75" fill="${spec}" opacity="0.90"/>
   </g>`;
       })
       .join('\n  ');
@@ -506,18 +502,18 @@ export function renderPerimeterCapSvg(id, mode = 'light') {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 32" preserveAspectRatio="none">
   <defs>
     <linearGradient id="rainFilm" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${filmTop}" stop-opacity="${isDark ? '0.78' : '0.88'}"/>
-      <stop offset="55%" stop-color="${filmMid}" stop-opacity="${isDark ? '0.68' : '0.80'}"/>
-      <stop offset="100%" stop-color="${filmBot}" stop-opacity="${isDark ? '0.54' : '0.68'}"/>
+      <stop offset="0%" stop-color="${filmTop}" stop-opacity="${isDark ? '0.72' : '0.82'}"/>
+      <stop offset="55%" stop-color="${filmMid}" stop-opacity="${isDark ? '0.62' : '0.72'}"/>
+      <stop offset="100%" stop-color="${filmBot}" stop-opacity="${isDark ? '0.48' : '0.56'}"/>
     </linearGradient>
     <linearGradient id="dewBead" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="${isDark ? '0.90' : '0.96'}"/>
-      <stop offset="52%" stop-color="${filmMid}" stop-opacity="${isDark ? '0.82' : '0.88'}"/>
-      <stop offset="100%" stop-color="${filmBot}" stop-opacity="${isDark ? '0.76' : '0.84'}"/>
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="${isDark ? '0.86' : '0.94'}"/>
+      <stop offset="52%" stop-color="${filmMid}" stop-opacity="${isDark ? '0.76' : '0.80'}"/>
+      <stop offset="100%" stop-color="${filmBot}" stop-opacity="${isDark ? '0.68' : '0.72'}"/>
     </linearGradient>
   </defs>
-  <path d="${waterFilmPath}" fill="url(#rainFilm)" stroke="${rim}" stroke-width="1.15" stroke-opacity="${isDark ? '0.74' : '0.80'}"/>
-  <path d="M 32 13.6 C 210 11.4, 630 11.4, 808 13.6" fill="none" stroke="${spec}" stroke-width="1.2" stroke-linecap="round" opacity="${isDark ? '0.52' : '0.84'}"/>
+  <path d="${waterFilmPath}" fill="url(#rainFilm)" stroke="${rim}" stroke-width="0.8" stroke-opacity="${isDark ? '0.58' : '0.52'}"/>
+  <path d="M 48 14.4 C 210 12.6, 630 12.6, 792 14.4" fill="none" stroke="${spec}" stroke-width="1.1" stroke-linecap="round" opacity="${isDark ? '0.48' : '0.82'}"/>
   ${beads}
   ${hangingDrops}
 </svg>
@@ -536,30 +532,30 @@ export function renderPerimeterParticlesSvg(id, mode = 'light') {
   const isDark = mode === 'dark';
 
   if (id === 'snow-crown') {
-    const flakeMain = isDark ? '#d8eeff' : '#5c96d0';
-    const flakeSoft = isDark ? '#a2d2ff' : '#7cb2e8';
-    const core = isDark ? '#ffffff' : '#eef7ff';
+    const flakeMain = isDark ? '#d8eeff' : '#94bfe6';
+    const flakeSoft = isDark ? '#a8d4ff' : '#b4d4f2';
+    const core = isDark ? '#ffffff' : '#f4faff';
 
     const flakes = [
-      [26, 20, 6.2, flakeMain, 0.90, 10],
-      [96, 68, 5.4, flakeSoft, 0.84, 24],
-      [158, 28, 6.4, flakeMain, 0.92, -14],
-      [226, 84, 5.6, flakeSoft, 0.86, 18],
-      [62, 102, 4.4, flakeMain, 0.80, 32],
-      [196, 52, 4.6, flakeSoft, 0.82, -26]
+      [26, 20, 5.6, flakeMain, isDark ? 0.72 : 0.52, 10],
+      [96, 68, 4.8, flakeSoft, isDark ? 0.64 : 0.44, 24],
+      [158, 28, 5.8, flakeMain, isDark ? 0.74 : 0.54, -14],
+      [226, 84, 5.0, flakeSoft, isDark ? 0.66 : 0.46, 18],
+      [62, 102, 4.0, flakeMain, isDark ? 0.60 : 0.40, 32],
+      [196, 52, 4.2, flakeSoft, isDark ? 0.62 : 0.42, -26]
     ]
       .map(([x, y, r, col, op, rot]) => drawSnowflakeSvg(x, y, r, col, core, op, rot))
       .join('\n  ');
 
     const pellets = [
-      [14, 78, 2.4, flakeSoft, 0.72],
-      [54, 42, 2.0, flakeMain, 0.66],
-      [124, 18, 2.8, flakeSoft, 0.76],
-      [136, 98, 2.1, flakeMain, 0.68],
-      [184, 106, 2.6, flakeSoft, 0.74],
-      [244, 30, 2.2, flakeMain, 0.70],
-      [78, 26, 1.8, flakeSoft, 0.64],
-      [212, 16, 2.9, flakeSoft, 0.74]
+      [14, 78, 2.0, flakeSoft, isDark ? 0.54 : 0.36],
+      [54, 42, 1.7, flakeMain, isDark ? 0.48 : 0.32],
+      [124, 18, 2.2, flakeSoft, isDark ? 0.56 : 0.38],
+      [136, 98, 1.8, flakeMain, isDark ? 0.50 : 0.34],
+      [184, 106, 2.1, flakeSoft, isDark ? 0.54 : 0.36],
+      [244, 30, 1.8, flakeMain, isDark ? 0.50 : 0.34],
+      [78, 26, 1.5, flakeSoft, isDark ? 0.46 : 0.30],
+      [212, 16, 2.3, flakeSoft, isDark ? 0.54 : 0.36]
     ]
       .map(
         ([x, y, r, col, op]) =>
@@ -653,20 +649,20 @@ export function renderPerimeterParticlesSvg(id, mode = 'light') {
   }
 
   if (id === 'rain-eave') {
-    const dropMain = isDark ? '#96d4ff' : '#4684b8';
-    const dropSoft = isDark ? '#c4e8ff' : '#64a4d6';
+    const dropMain = isDark ? '#96d4ff' : '#84b8e2';
+    const dropSoft = isDark ? '#c4e8ff' : '#a8d0f0';
     const glint = '#ffffff';
 
     const drops = [
-      [24, 18, 12, 1.45, dropMain, 0.86],
-      [72, 64, 10, 1.25, dropSoft, 0.78],
-      [118, 28, 13, 1.5, dropMain, 0.88],
-      [164, 78, 11, 1.3, dropSoft, 0.80],
-      [208, 22, 12, 1.4, dropMain, 0.86],
-      [246, 68, 10, 1.25, dropSoft, 0.78],
-      [48, 98, 9, 1.2, dropSoft, 0.72],
-      [142, 104, 10, 1.3, dropMain, 0.76],
-      [192, 54, 9, 1.2, dropSoft, 0.74]
+      [24, 18, 10, 1.15, dropMain, isDark ? 0.66 : 0.46],
+      [72, 64, 9, 1.0, dropSoft, isDark ? 0.58 : 0.40],
+      [118, 28, 11, 1.2, dropMain, isDark ? 0.68 : 0.48],
+      [164, 78, 9.5, 1.05, dropSoft, isDark ? 0.60 : 0.42],
+      [208, 22, 10, 1.15, dropMain, isDark ? 0.66 : 0.46],
+      [246, 68, 9, 1.0, dropSoft, isDark ? 0.58 : 0.40],
+      [48, 98, 8, 1.0, dropSoft, isDark ? 0.54 : 0.36],
+      [142, 104, 9, 1.05, dropMain, isDark ? 0.58 : 0.40],
+      [192, 54, 8, 1.0, dropSoft, isDark ? 0.56 : 0.38]
     ]
       .map(([x, y, len, sw, col, op]) => {
         const dx = -len * 0.25;
@@ -918,16 +914,23 @@ export function buildPerimeterCss(id, includePreviewMock = true) {
     blocks.push(`${capSelLight} {
   content: '';
   position: absolute;
-  left: 10px;
-  right: 10px;
-  top: -13px;
+  left: var(--composer-radius, 18px);
+  right: var(--composer-radius, 18px);
+  top: -15px;
   height: 24px;
   z-index: 7;
   pointer-events: none;
-  filter: drop-shadow(0 -1px 2px rgb(92 146 206 / 18%));
+  filter: drop-shadow(0 -1px 2px rgb(92 146 206 / 12%));
   background-image: url('assets/perimeter/cap-${item.id}-light.svg');
   background-size: 100% 100%;
   background-repeat: no-repeat;
+  transition: opacity var(--ca-t-smooth, 360ms) var(--ca-ease, ease);
+}
+
+/* Auto-hide top cap when Kettu renders a dynamic status banner or open tray above .ui-ccc__write */
+[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body:has(> :not(.ui-ccc__write):first-child)::before,
+[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body:has([data-kettu-slot='composer-tray'][data-open])::before {
+  opacity: 0;
 }
 
 ${capSelDark} {
@@ -1063,13 +1066,14 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc::after {
       blocks.push(`.mx-tweak-stage .mx-tweak-mock__composer-inner::after {
   content: '';
   position: absolute;
-  top: -32px;
-  bottom: -10px;
-  left: -22px;
-  right: -22px;
-  padding: 32px 22px 10px 22px;
+  top: -20px;
+  bottom: -6px;
+  left: -14px;
+  right: -14px;
+  padding: 20px 14px 6px 14px;
   z-index: 4;
   pointer-events: none;
+  opacity: 0.72;
   background-image:
     url('assets/perimeter/particles-${item.id}-light.svg'),
     url('assets/perimeter/particles-${item.id}-light.svg');

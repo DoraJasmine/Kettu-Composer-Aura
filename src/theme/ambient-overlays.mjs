@@ -100,20 +100,20 @@ export function renderInnerAmbientTileSvg(effectId, mode = 'light') {
   const isDark = mode === 'dark';
 
   if (effectId === 'snowfall') {
-    const c1 = isDark ? '#d8ecff' : '#5e97d1';
-    const c2 = isDark ? '#a8d4ff' : '#7eb2e6';
+    const c1 = isDark ? '#d8ecff' : '#8cbce8';
+    const c2 = isDark ? '#a8d4ff' : '#a4ccf0';
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140" width="240" height="140">
-  ${svgCrystal(28, 22, 4.2, c1, isDark ? 0.56 : 0.48)}
-  ${svgCrystal(114, 58, 3.6, c1, isDark ? 0.48 : 0.42)}
-  ${svgCrystal(196, 30, 4.6, c1, isDark ? 0.58 : 0.50)}
-  ${svgCrystal(72, 112, 3.8, c1, isDark ? 0.50 : 0.44)}
-  ${svgCrystal(168, 102, 4.0, c1, isDark ? 0.52 : 0.45)}
-  <circle cx="62" cy="34" r="1.9" fill="${c2}" opacity="${isDark ? 0.50 : 0.44}"/>
-  <circle cx="148" cy="18" r="1.6" fill="${c2}" opacity="${isDark ? 0.42 : 0.38}"/>
-  <circle cx="222" cy="78" r="2.1" fill="${c2}" opacity="${isDark ? 0.52 : 0.46}"/>
-  <circle cx="20" cy="86" r="1.7" fill="${c2}" opacity="${isDark ? 0.44 : 0.38}"/>
-  <circle cx="132" cy="126" r="1.8" fill="${c2}" opacity="${isDark ? 0.46 : 0.40}"/>
-  <circle cx="208" cy="124" r="1.5" fill="${c2}" opacity="${isDark ? 0.40 : 0.35}"/>
+  ${svgCrystal(28, 22, 3.8, c1, isDark ? 0.42 : 0.28)}
+  ${svgCrystal(114, 58, 3.2, c1, isDark ? 0.36 : 0.24)}
+  ${svgCrystal(196, 30, 4.0, c1, isDark ? 0.44 : 0.30)}
+  ${svgCrystal(72, 112, 3.4, c1, isDark ? 0.38 : 0.25)}
+  ${svgCrystal(168, 102, 3.6, c1, isDark ? 0.40 : 0.26)}
+  <circle cx="62" cy="34" r="1.7" fill="${c2}" opacity="${isDark ? 0.38 : 0.24}"/>
+  <circle cx="148" cy="18" r="1.4" fill="${c2}" opacity="${isDark ? 0.32 : 0.20}"/>
+  <circle cx="222" cy="78" r="1.8" fill="${c2}" opacity="${isDark ? 0.38 : 0.25}"/>
+  <circle cx="20" cy="86" r="1.5" fill="${c2}" opacity="${isDark ? 0.32 : 0.20}"/>
+  <circle cx="132" cy="126" r="1.6" fill="${c2}" opacity="${isDark ? 0.34 : 0.22}"/>
+  <circle cx="208" cy="124" r="1.3" fill="${c2}" opacity="${isDark ? 0.30 : 0.18}"/>
 </svg>\n`;
   }
 
@@ -206,46 +206,47 @@ export function writeInnerAmbientAssets(themeOutDir, filterIds = null) {
 }
 
 export function buildInnerAmbientKeyframesCss() {
-  return `/* === Layer 2: Inner Animated Background Keyframes (Transparent over Static Backdrop) === */
+  return `/* === Layer 2: Inner Animated Background Keyframes (Transparent over Layer 1 Static Backdrop) === */
 @keyframes ca-inner-snow {
-  0% { background-position: 0px 0px, 90px -70px; }
-  50% { background-position: 18px 70px, 76px 0px; }
-  100% { background-position: 0px 140px, 90px 70px; }
+  0% { background-position: 0px 0px, 90px -70px, var(--ca-l1-pos, center); }
+  50% { background-position: 18px 70px, 76px 0px, var(--ca-l1-pos, center); }
+  100% { background-position: 0px 140px, 90px 70px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-sakura {
-  0% { background-position: 0px 0px, 110px -70px; }
-  100% { background-position: -80px 140px, 50px 70px; }
+  0% { background-position: 0px 0px, 110px -70px, var(--ca-l1-pos, center); }
+  100% { background-position: -80px 140px, 50px 70px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-rain {
-  0% { background-position: 0px 0px, 120px -70px; }
-  100% { background-position: -36px 140px, 92px 70px; }
+  0% { background-position: 0px 0px, 120px -70px, var(--ca-l1-pos, center); }
+  100% { background-position: -36px 140px, 92px 70px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-firefly {
-  0%, 100% { background-position: 0px 0px, 100px 40px; }
-  50% { background-position: 26px -22px, 76px 18px; }
+  0%, 100% { background-position: 0px 0px, 100px 40px, var(--ca-l1-pos, center); }
+  50% { background-position: 26px -22px, 76px 18px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-aurora {
-  0%, 100% { background-position: 0% 50%, 100% 50%; }
-  50% { background-position: 100% 50%, 0% 50%; }
+  0%, 100% { background-position: 0% 50%, 100% 50%, var(--ca-l1-pos, center); }
+  50% { background-position: 100% 50%, 0% 50%, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-star {
-  0%, 100% { background-position: 0px 0px, 120px 60px; }
-  50% { background-position: -18px -12px, 134px 48px; }
+  0%, 100% { background-position: 0px 0px, 120px 60px, var(--ca-l1-pos, center); }
+  50% { background-position: -18px -12px, 134px 48px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-pixel-rain {
-  0% { background-position: 0px 0px, 120px -70px; }
-  100% { background-position: 0px 140px, 120px 70px; }
+  0% { background-position: 0px 0px, 120px -70px, var(--ca-l1-pos, center); }
+  100% { background-position: 0px 140px, 120px 70px, var(--ca-l1-pos, center); }
 }`;
 }
 
 /**
- * Generate the inner CSS declarations for a single Layer 2 `ambient` effect.
+ * Generate the inner CSS variable declarations for a single Layer 2 `ambient` effect
+ * (orthogonally layered above Layer 1 `--ca-l1-img` on `.ui-ccc__write`).
  */
 export function buildInnerAmbientRuleBody(effectId, selectorPrefix = '') {
   if (!effectId || effectId === 'none' || effectId === 'off') return '';
@@ -257,43 +258,40 @@ ${selectorPrefix}.mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer`;
 
   if (effectId === 'aurora-flow') {
     return `${selLight} {
-  background-image:
-    radial-gradient(ellipse 68% 85% at 22% 20%, rgb(86 148 246 / 16%) 0%, transparent 72%),
-    radial-gradient(ellipse 65% 80% at 82% 80%, rgb(72 198 164 / 15%) 0%, transparent 72%);
-  background-size: 185% 185%, 185% 185%;
+  --ca-l2-img-a: radial-gradient(ellipse 68% 85% at 22% 20%, rgb(86 148 246 / 10%) 0%, transparent 72%);
+  --ca-l2-img-b: radial-gradient(ellipse 65% 80% at 82% 80%, rgb(72 198 164 / 9%) 0%, transparent 72%);
+  --ca-l2-size-a: 185% 185%;
+  --ca-l2-size-b: 185% 185%;
   animation: ca-inner-aurora calc(11s * var(--ca-motion)) ease-in-out infinite;
 }
 ${selDark} {
-  background-image:
-    radial-gradient(ellipse 68% 85% at 22% 20%, rgb(104 168 255 / 22%) 0%, transparent 72%),
-    radial-gradient(ellipse 65% 80% at 82% 80%, rgb(84 214 178 / 19%) 0%, transparent 72%);
+  --ca-l2-img-a: radial-gradient(ellipse 68% 85% at 22% 20%, rgb(104 168 255 / 16%) 0%, transparent 72%);
+  --ca-l2-img-b: radial-gradient(ellipse 65% 80% at 82% 80%, rgb(84 214 178 / 14%) 0%, transparent 72%);
 }`;
   }
 
   const animMap = {
-    snowfall: { name: 'ca-inner-snow', sec: 8.5, size: '240px 140px, 180px 105px', timing: 'linear' },
-    'sakura-fall': { name: 'ca-inner-sakura', sec: 9.2, size: '240px 140px, 190px 110px', timing: 'linear' },
-    'rain-drops': { name: 'ca-inner-rain', sec: 3.4, size: '240px 140px, 180px 105px', timing: 'linear' },
-    'firefly-glow': { name: 'ca-inner-firefly', sec: 9.6, size: '240px 140px, 190px 110px', timing: 'ease-in-out' },
-    starlight: { name: 'ca-inner-star', sec: 10.5, size: '240px 140px, 185px 108px', timing: 'ease-in-out' },
-    'pixel-rain': { name: 'ca-inner-pixel-rain', sec: 3.8, size: '240px 140px, 240px 140px', timing: 'linear' }
+    snowfall: { name: 'ca-inner-snow', sec: 9.2, sizeA: '240px 140px', sizeB: '180px 105px', timing: 'linear' },
+    'sakura-fall': { name: 'ca-inner-sakura', sec: 9.6, sizeA: '240px 140px', sizeB: '190px 110px', timing: 'linear' },
+    'rain-drops': { name: 'ca-inner-rain', sec: 3.6, sizeA: '240px 140px', sizeB: '180px 105px', timing: 'linear' },
+    'firefly-glow': { name: 'ca-inner-firefly', sec: 9.8, sizeA: '240px 140px', sizeB: '190px 110px', timing: 'ease-in-out' },
+    starlight: { name: 'ca-inner-star', sec: 10.5, sizeA: '240px 140px', sizeB: '185px 108px', timing: 'ease-in-out' },
+    'pixel-rain': { name: 'ca-inner-pixel-rain', sec: 4.0, sizeA: '240px 140px', sizeB: '240px 140px', timing: 'linear' }
   };
 
   const cfg = animMap[effectId];
   if (!cfg) return '';
 
   return `${selLight} {
-  background-image:
-    url('assets/ambient/inner-${effectId}-light.svg'),
-    url('assets/ambient/inner-${effectId}-light.svg');
-  background-repeat: repeat, repeat;
-  background-size: ${cfg.size};
+  --ca-l2-img-a: url('assets/ambient/inner-${effectId}-light.svg');
+  --ca-l2-img-b: url('assets/ambient/inner-${effectId}-light.svg');
+  --ca-l2-size-a: ${cfg.sizeA};
+  --ca-l2-size-b: ${cfg.sizeB};
   animation: ${cfg.name} calc(${cfg.sec}s * var(--ca-motion)) ${cfg.timing} infinite;
 }
 ${selDark} {
-  background-image:
-    url('assets/ambient/inner-${effectId}-dark.svg'),
-    url('assets/ambient/inner-${effectId}-dark.svg');
+  --ca-l2-img-a: url('assets/ambient/inner-${effectId}-dark.svg');
+  --ca-l2-img-b: url('assets/ambient/inner-${effectId}-dark.svg');
 }`;
 }
 

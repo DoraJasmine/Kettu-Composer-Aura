@@ -65,7 +65,27 @@ function rgba(r, g, b, a, scale) {
 
 export function buildMixPassthroughCss(options = {}) {
   const prof = intensityProfile(options.intensity || 'balanced');
-  return `/* === Layer 1: Kettu Mix -> Background Soft Frosted Bridge === */
+  return `/* === Layer 1 + Layer 2: Orthogonal CSS Background Stack (Zero Theme Home Contrast Warnings) === */
+[data-kettu-region='composer'] .ui-ccc__write,
+.mx-tweak-stage .mx-tweak-mock__composer {
+  --ca-l1-img: none;
+  --ca-l1-pos: center;
+  --ca-l1-size: cover;
+  --ca-l2-img-a: none;
+  --ca-l2-img-b: none;
+  --ca-l2-size-a: 240px 140px;
+  --ca-l2-size-b: 180px 105px;
+  background-color: var(--composer-bg, var(--bg-surface, #ffffff));
+  background-image:
+    var(--ca-l2-img-a),
+    var(--ca-l2-img-b),
+    var(--ca-l1-img);
+  background-repeat: repeat, repeat, no-repeat;
+  background-size: var(--ca-l2-size-a), var(--ca-l2-size-b), var(--ca-l1-size);
+  background-position: 0px 0px, 90px -70px, var(--ca-l1-pos);
+}
+
+/* Kettu Mix Passthrough (when a user also adds a Kettu Mix background externally) */
 [data-kettu-region='composer']:has(> .kettu-theme-bg) .ui-ccc > .ui-ccc__body {
   background: transparent;
 }
@@ -244,7 +264,7 @@ export function buildBorderBeamCss(beamStyle, hasPixelSprite = false, customBord
         }
       : gradients[beamStyle] || gradients.antigravity;
 
-  const rimPx = Number(customBorderSpec?.widthPx || 2);
+  const rimPx = Number(customBorderSpec?.widthPx ? Math.min(customBorderSpec.widthPx, 1.5) : 1.5);
   const idleDur = Number(customBorderSpec?.idleDurationSec || (beamStyle === 'comet-dual' ? 9.8 : 11.2));
   const focusDur = Number(customBorderSpec?.focusDurationSec || (beamStyle === 'comet-dual' ? 6.6 : 7.4));
   const readyDur = Number(customBorderSpec?.readyDurationSec || (beamStyle === 'comet-dual' ? 4.8 : 5.4));
@@ -306,7 +326,12 @@ html[data-theme='dark'] [data-kettu-region='composer'],
   --ca-beam-bg: ${g.dark};
 }
 
-/* Crisp ${rimPx}px inset masked perimeter beam — interior stays 100% transparent & never clipped */
+/* Crisp ${rimPx}px inset masked perimeter beam — replaces native double border cleanly */
+[data-kettu-region='composer'] .ui-ccc__write,
+.mx-tweak-stage .mx-tweak-mock__composer {
+  border-color: transparent;
+}
+
 [data-kettu-region='composer'] .ui-ccc__write::after,
 .mx-tweak-stage .mx-tweak-mock__composer::after {
   content: '';
@@ -330,19 +355,19 @@ html[data-theme='dark'] [data-kettu-region='composer'],
     linear-gradient(#ffffff 0 0) content-box,
     linear-gradient(#ffffff 0 0);
   mask-composite: exclude;
-  opacity: 0.84;
+  opacity: 0.50;
   animation: ca-beam-spin calc(${idleDur}s * var(--ca-motion)) linear infinite;
   transition: opacity var(--ca-t-smooth) var(--ca-ease);
 }
 
 html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write::after,
 .mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer::after {
-  opacity: 0.90;
+  opacity: 0.62;
 }
 
 [data-kettu-region='composer']:focus-within .ui-ccc__write::after,
 .mx-tweak-stage .mx-tweak-mock__composer:hover::after {
-  opacity: 0.94;
+  opacity: 0.80;
   animation-duration: calc(${focusDur}s * var(--ca-motion));
 }
 

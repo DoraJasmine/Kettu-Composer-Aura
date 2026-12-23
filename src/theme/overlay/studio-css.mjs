@@ -191,12 +191,17 @@ function buildDynamicBorderBeamsCss() {
 }
 
 @container ${conicCondition} {
+  [data-kettu-region='composer'] .ui-ccc__write,
+  .mx-tweak-stage .mx-tweak-mock__composer {
+    border-color: transparent;
+  }
+
   [data-kettu-region='composer'] .ui-ccc__write::after,
   .mx-tweak-stage .mx-tweak-mock__composer::after {
     content: '';
     position: absolute;
     inset: 0;
-    padding: 2px;
+    padding: 1.5px;
     border-radius: var(--composer-radius, 18px);
     pointer-events: none;
     z-index: 5;
@@ -209,34 +214,34 @@ function buildDynamicBorderBeamsCss() {
       linear-gradient(#ffffff 0 0) content-box,
       linear-gradient(#ffffff 0 0);
     mask-composite: exclude;
-    /* STATE 1 — IDLE: gentle calm orbit */
-    opacity: 0.80;
+    /* STATE 1 — IDLE: whisper-soft calm orbit */
+    opacity: 0.50;
     animation: ca-beam-spin calc(var(--ca-beam-idle, 11.2s) * var(--ca-motion)) linear infinite;
     transition: opacity var(--ca-t-smooth) var(--ca-ease);
   }
 
   html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write::after,
   .mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer::after {
-    opacity: 0.88;
+    opacity: 0.62;
   }
 
   /* STATE 2 — TYPING / FOCUSED: wakes up & accelerates */
   [data-kettu-region='composer']:focus-within .ui-ccc__write::after,
   .mx-tweak-stage .mx-tweak-mock__composer:hover::after {
-    opacity: 0.94;
+    opacity: 0.78;
     animation-duration: calc(var(--ca-beam-focus, 7.2s) * var(--ca-motion));
   }
 
   /* STATE 3 — READY TO SEND: crisp luminous readiness */
   [data-kettu-region='composer']:focus-within:has([data-kettu-slot='composer-send']:not([disabled]):not([data-stop])) .ui-ccc__write::after {
-    opacity: 0.98;
+    opacity: 0.90;
     animation-duration: calc(var(--ca-beam-ready, 5.2s) * var(--ca-motion));
   }
 
   /* STATE 4 — WORKING / STREAMING: energetic streaming speed */
   [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc__write::after,
   [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc__write::after {
-    opacity: 1;
+    opacity: 0.98;
     animation-duration: calc(var(--ca-beam-work, 3.0s) * var(--ca-motion));
   }
 }
@@ -323,6 +328,31 @@ export function generateStudioThemeCss(options = {}) {
   padding: 10px 10px 9px 14px;
 }`;
 
+  const backdropBlocks = Array.isArray(options.backdropEntries)
+    ? [
+        `/* === Layer 1: Live Switchable Static Backdrops (via @container style(--composer-bg), zero Theme Home contrast warnings) === */`,
+        ...options.backdropEntries
+          .filter((b) => b.lightSrc && b.darkSrc)
+          .map(
+            (b) => `/* Backdrop: ${b.value} */
+@container style(--composer-bg: ${b.lightBgToken}) {
+  [data-kettu-region='composer'] .ui-ccc__write,
+  .mx-tweak-stage .mx-tweak-mock__composer {
+    --ca-l1-img: url('${b.lightSrc}');
+    --ca-l1-pos: ${b.position || 'center'};
+  }
+}
+@container style(--composer-bg: ${b.darkBgToken}) {
+  [data-kettu-region='composer'] .ui-ccc__write,
+  .mx-tweak-stage .mx-tweak-mock__composer {
+    --ca-l1-img: url('${b.darkSrc}');
+    --ca-l1-pos: ${b.position || 'center'};
+  }
+}`
+          )
+      ].join('\n\n')
+    : '';
+
   const ambientBlocks = [
     `/* === Layer 2: Live Switchable Inner Animated Background Effects (via @container style(--composer-shadow)) === */`,
     buildInnerAmbientKeyframesCss(),
@@ -353,10 +383,13 @@ export function generateStudioThemeCss(options = {}) {
     coreBase,
     passthrough,
     previewStagePolish,
+    backdropBlocks,
     ambientBlocks,
     borderBlocks,
     companionBlocks,
     perimeterBlocks,
     buildA11yGuardCss()
-  ].join('\n\n') + '\n';
+  ]
+    .filter(Boolean)
+    .join('\n\n') + '\n';
 }

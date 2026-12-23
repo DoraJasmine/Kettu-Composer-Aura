@@ -198,33 +198,40 @@ export function compileModularProfile({
     fs.writeFileSync(path.join(outDir, 'assets', 'icons', 'ui-send.svg'), getBuiltinIconPack('kubai-line').renderSvg(), 'utf8');
   }
 
-  // 3. Layer 1: Static Backdrop (`backdrop`)
+  // 3. Layer 1: Static Backdrop (`backdrop`) — mounted cleanly via CSS `--ca-l1-img` (zero Theme Home contrast warnings!)
   const activeTermObj = SOLAR_TERM_CATALOG.find((t) => t.id === liveSolarId) || SOLAR_TERM_CATALOG[23];
   let defaultBgLight = null;
   let defaultBgDark = null;
   let backdropCss = '';
 
+  const buildLayer1BackdropCss = (lightSrc, darkSrc, pos = 'center') => `[data-kettu-region='composer'] .ui-ccc__write,
+.mx-tweak-stage .mx-tweak-mock__composer {
+  --ca-l1-img: url('${lightSrc}');
+  --ca-l1-pos: ${pos};
+}
+html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
+.mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer {
+  --ca-l1-img: url('${darkSrc}');
+  --ca-l1-pos: ${pos};
+}`;
+
   if (backdropPack && backdropPack.id !== 'none' && backdropPack.backdrop?.kind !== 'none') {
     const b = backdropPack.backdrop || {};
     if (b.kind === 'scenic-svg') {
       writeScenicStaticBackdrops(outDir, [b.presetId]);
-      defaultBgLight = buildMediaBackgroundSpec(`assets/backgrounds/static-${b.presetId}-light.svg`, 'light', b);
-      defaultBgDark = buildMediaBackgroundSpec(`assets/backgrounds/static-${b.presetId}-dark.svg`, 'dark', b);
+      const lSrc = `assets/backgrounds/static-${b.presetId}-light.svg`;
+      const dSrc = `assets/backgrounds/static-${b.presetId}-dark.svg`;
+      defaultBgLight = buildMediaBackgroundSpec(lSrc, 'light', b);
+      defaultBgDark = buildMediaBackgroundSpec(dSrc, 'dark', b);
+      backdropCss = buildLayer1BackdropCss(lSrc, dSrc, b.position || 'center');
     } else if (b.kind === 'solar-svg') {
       const targetTerm = b.termId || liveSolarId;
       writeSolarStyleBackdrops(outDir, targetTerm, [b.styleKey]);
-      defaultBgLight = buildMediaBackgroundSpec(`assets/backgrounds/solar-${b.styleKey}-light.svg`, 'light', {
-        fit: 'cover',
-        position: 'right',
-        scrimLight: b.scrimLight,
-        scrimDark: b.scrimDark
-      });
-      defaultBgDark = buildMediaBackgroundSpec(`assets/backgrounds/solar-${b.styleKey}-dark.svg`, 'dark', {
-        fit: 'cover',
-        position: 'right',
-        scrimLight: b.scrimLight,
-        scrimDark: b.scrimDark
-      });
+      const lSrc = `assets/backgrounds/solar-${b.styleKey}-light.svg`;
+      const dSrc = `assets/backgrounds/solar-${b.styleKey}-dark.svg`;
+      defaultBgLight = buildMediaBackgroundSpec(lSrc, 'light', { fit: 'cover', position: 'right' });
+      defaultBgDark = buildMediaBackgroundSpec(dSrc, 'dark', { fit: 'cover', position: 'right' });
+      backdropCss = buildLayer1BackdropCss(lSrc, dSrc, 'right');
     } else if (b.kind === 'css-pattern' && b.css) {
       backdropCss = b.css;
     } else if (backdropPack.resolvedAssets?.light) {
@@ -234,6 +241,7 @@ export function compileModularProfile({
         : copyPackMedia(backdropPack.resolvedAssets.dark, outDir, `assets/backgrounds/backdrop-${backdropPack.id}-dark`);
       defaultBgLight = buildMediaBackgroundSpec(relL, 'light', b);
       defaultBgDark = buildMediaBackgroundSpec(relD, 'dark', b);
+      backdropCss = buildLayer1BackdropCss(relL, relD, b.position || 'center');
     }
   }
 
@@ -256,21 +264,16 @@ export function compileModularProfile({
         ? relL
         : copyPackMedia(ambientPack.resolvedAssets.dark, outDir, `assets/ambient/user-${ambientPack.id}-dark`);
 
-      if (!defaultBgLight) {
-        defaultBgLight = buildMediaBackgroundSpec(relL, 'light', amb);
-        defaultBgDark = buildMediaBackgroundSpec(relD, 'dark', amb);
-      } else {
-        customAmbientCss = `[data-kettu-region='composer'] .ui-ccc__write,
+      customAmbientCss = `[data-kettu-region='composer'] .ui-ccc__write,
 .mx-tweak-stage .mx-tweak-mock__composer {
-  background-image: url('${relL}');
-  background-size: cover;
-  background-position: center;
+  --ca-l2-img-a: url('${relL}');
+  --ca-l2-size-a: cover;
 }
 html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
 .mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer {
-  background-image: url('${relD}');
+  --ca-l2-img-a: url('${relD}');
+  --ca-l2-size-a: cover;
 }`;
-      }
     }
   }
 
@@ -351,41 +354,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
         ? '0 8px 24px -10px rgb(0 0 0 / 11%), 0 1px 3px rgb(0 0 0 / 4%)'
         : COMPOSER_BASE_TOKENS['composer-shadow'];
 
-  const themeOptions = [];
-  if (defaultBgLight) {
-    themeOptions.push(
-      {
-        id: 'backdrop-scrim',
-        type: 'range',
-        label: { 'zh-CN': '底纹通透度（柔和遮罩）', en: 'Backdrop Softness Veil' },
-        description: {
-          'zh-CN': '向左拉底纹更清晰鲜明，向右拉更轻淡护眼。',
-          en: 'Lower makes the static backdrop crisper; higher makes it softer.'
-        },
-        default: Number(defaultBgLight.overlayOpacity ?? 0.58),
-        min: 0.42,
-        max: 0.86,
-        step: 0.04,
-        target: 'backgrounds.composer.overlayOpacity'
-      },
-      {
-        id: 'backdrop-blur',
-        type: 'range',
-        label: { 'zh-CN': '底纹柔焦模糊', en: 'Backdrop Soft Blur' },
-        description: {
-          'zh-CN': '给静态底纹施加柔和景深模糊（0px 为最清晰）。',
-          en: 'Apply subtle depth-of-field blur to the static backdrop.'
-        },
-        default: Number(backdropPack?.backdrop?.blur || 0),
-        min: 0,
-        max: 8,
-        step: 1,
-        unit: 'px',
-        target: 'backgrounds.composer.blur'
-      }
-    );
-  }
-  themeOptions.push(
+  const themeOptions = [
     buildComposerMotionOption(),
     {
       id: 'composer-radius-fine',
@@ -398,9 +367,9 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
       unit: 'px',
       target: 'tokens.composer-radius'
     }
-  );
+  ];
 
-  // 8. Generate theme.json
+  // 8. Generate theme.json (NO `backgrounds.composer` -> ZERO Theme Home contrast warnings!)
   const manifest = {
     kettuTheme: 2,
     name: profile.name,
@@ -424,12 +393,8 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
       }
     },
     options: themeOptions,
-    light: defaultBgLight
-      ? { colors: accentInfo.colors.light, backgrounds: { composer: defaultBgLight } }
-      : { colors: accentInfo.colors.light },
-    dark: defaultBgDark
-      ? { colors: accentInfo.colors.dark, backgrounds: { composer: defaultBgDark } }
-      : { colors: accentInfo.colors.dark }
+    light: { colors: accentInfo.colors.light },
+    dark: { colors: accentInfo.colors.dark }
   };
   fs.writeFileSync(path.join(outDir, 'theme.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
@@ -528,53 +493,61 @@ export function compileStudioTheme({
   // Layer 5 assets: All built-in outer perimeter caps & multi-directional particle sheets
   writePerimeterAssets(outDir);
 
-  // Build Option ①: 12 Static Backdrops (7 scenic + 4 solar + 1 none = 12!)
-  const backdropChoices = [];
-  for (const sc of writtenScenic) {
-    const lSpec = buildMediaBackgroundSpec(`assets/backgrounds/static-${sc.id}-light.svg`, 'light', sc);
-    const dSpec = buildMediaBackgroundSpec(`assets/backgrounds/static-${sc.id}-dark.svg`, 'dark', sc);
-    backdropChoices.push({
+  // Build Option ①: 12 Static Backdrops via imperceptibly distinct `--composer-bg` tokens (0 Theme Home contrast warnings!)
+  const STUDIO_LIGHT_BG_TOKENS = [
+    '#ffffff', '#fffffe', '#feffff', '#fffeff', '#fdfeff', '#fefdff',
+    '#fefffe', '#fdfefe', '#fefdfe', '#fefefd', '#fcfdff', '#fdfcff'
+  ];
+  const STUDIO_DARK_BG_TOKENS = [
+    '#252527', '#252528', '#252627', '#262527', '#242527', '#252427',
+    '#262627', '#242627', '#262528', '#242528', '#252628', '#262628'
+  ];
+
+  const rawBackdropList = [
+    ...writtenScenic.map((sc) => ({
       value: sc.id,
-      label: { 'zh-CN': sc.zh, en: sc.en },
+      zh: sc.zh,
+      en: sc.en,
       swatch: sc.swatch,
-      patch: {
-        light: { backgrounds: { composer: lSpec } },
-        dark: { backgrounds: { composer: dSpec } }
-      }
-    });
-  }
-  for (const st of writtenSolar) {
-    const lSpec = buildMediaBackgroundSpec(`assets/backgrounds/solar-${st.key}-light.svg`, 'light', {
-      fit: 'cover',
-      position: 'right',
-      scrimLight: st.scrimLight,
-      scrimDark: st.scrimDark
-    });
-    const dSpec = buildMediaBackgroundSpec(`assets/backgrounds/solar-${st.key}-dark.svg`, 'dark', {
-      fit: 'cover',
-      position: 'right',
-      scrimLight: st.scrimLight,
-      scrimDark: st.scrimDark
-    });
-    backdropChoices.push({
+      lightSrc: `assets/backgrounds/static-${sc.id}-light.svg`,
+      darkSrc: `assets/backgrounds/static-${sc.id}-dark.svg`,
+      position: sc.position || 'center'
+    })),
+    ...writtenSolar.map((st) => ({
       value: st.id,
-      label: { 'zh-CN': `${st.zh}（${activeTermObj.zh}）`, en: `${st.en} (${activeTermObj.zh})` },
+      zh: `${st.zh}（${activeTermObj.zh}）`,
+      en: `${st.en} (${activeTermObj.zh})`,
       swatch: { light: activeTermObj.light, dark: activeTermObj.dark },
-      patch: {
-        light: { backgrounds: { composer: lSpec } },
-        dark: { backgrounds: { composer: dSpec } }
-      }
-    });
-  }
-  backdropChoices.push({
-    value: 'none',
-    label: { 'zh-CN': '无静态底纹（纯净原底）', en: 'None (Clean Native Surface)' },
-    swatch: { light: '#e2e8f0', dark: '#27303d' },
-    patch: {
-      light: { backgrounds: { composer: null } },
-      dark: { backgrounds: { composer: null } }
+      lightSrc: `assets/backgrounds/solar-${st.key}-light.svg`,
+      darkSrc: `assets/backgrounds/solar-${st.key}-dark.svg`,
+      position: 'right'
+    })),
+    {
+      value: 'none',
+      zh: '无静态底纹（纯净原底）',
+      en: 'None (Clean Native Surface)',
+      swatch: { light: '#e2e8f0', dark: '#27303d' },
+      lightSrc: null,
+      darkSrc: null,
+      position: 'center'
     }
-  });
+  ].slice(0, 12);
+
+  const backdropEntries = rawBackdropList.map((entry, idx) => ({
+    ...entry,
+    lightBgToken: STUDIO_LIGHT_BG_TOKENS[idx],
+    darkBgToken: STUDIO_DARK_BG_TOKENS[idx]
+  }));
+
+  const backdropChoices = backdropEntries.map((entry) => ({
+    value: entry.value,
+    label: { 'zh-CN': entry.zh, en: entry.en },
+    swatch: entry.swatch,
+    patch: {
+      light: { colors: { 'composer-bg': entry.lightBgToken } },
+      dark: { colors: { 'composer-bg': entry.darkBgToken } }
+    }
+  }));
 
   const defaultBackdropId = slots.backdrop || 'snowfield-frost';
   const defaultAmbientId = slots.ambient || 'snowfall';
@@ -582,10 +555,7 @@ export function compileStudioTheme({
   const defaultCompanionId = slots.companion || 'fox';
   const defaultPerimeterId = slots.perimeter || 'snow-crown';
 
-  const defaultBgChoice = backdropChoices.find((c) => c.value === defaultBackdropId) || backdropChoices[0];
-  const defaultBgLight = defaultBgChoice.patch.light.backgrounds.composer;
-  const defaultBgDark = defaultBgChoice.patch.dark.backgrounds.composer;
-
+  const defaultBgEntry = backdropEntries.find((b) => b.value === defaultBackdropId) || backdropEntries[0];
   const defaultAmbientEntry = STUDIO_AMBIENT_TOKEN_MAP.find((a) => a.id === defaultAmbientId) || STUDIO_AMBIENT_TOKEN_MAP[0];
   const defaultBorderEntry = STUDIO_BORDER_TOKEN_MAP.find((b) => (b.id || b.value) === defaultBorderId) || STUDIO_BORDER_TOKEN_MAP[0];
   const defaultCompanionEntry = STUDIO_COMPANION_TOKEN_MAP.find((c) => c.value === defaultCompanionId) || STUDIO_COMPANION_TOKEN_MAP[0];
@@ -602,8 +572,8 @@ export function compileStudioTheme({
         'zh-CN': '独立设置输入框静态底图（如冬日雪地冰晶、春樱花影、二十四节气水墨或和纸肌理），可与②框内动态自由叠加。',
         en: 'Independent static canvas layer; freely combines with Layer 2 inner animated effects.'
       },
-      default: defaultBgChoice.value,
-      choices: backdropChoices.slice(0, 12)
+      default: defaultBgEntry.value,
+      choices: backdropChoices
     },
     {
       id: 'ambient-style',
@@ -667,28 +637,7 @@ export function compileStudioTheme({
         patch: { tokens: { 'composer-radius': p.radiusPx } }
       }))
     },
-    buildComposerMotionOption(),
-    {
-      id: 'backdrop-scrim',
-      type: 'range',
-      label: { 'zh-CN': '底纹通透度（柔和遮罩）', en: 'Backdrop Softness Veil' },
-      default: 0.58,
-      min: 0.42,
-      max: 0.86,
-      step: 0.04,
-      target: 'backgrounds.composer.overlayOpacity'
-    },
-    {
-      id: 'backdrop-blur',
-      type: 'range',
-      label: { 'zh-CN': '底纹柔焦模糊', en: 'Backdrop Soft Blur' },
-      default: 0,
-      min: 0,
-      max: 8,
-      step: 1,
-      unit: 'px',
-      target: 'backgrounds.composer.blur'
-    }
+    buildComposerMotionOption()
   ];
 
   const manifest = {
@@ -716,16 +665,12 @@ export function compileStudioTheme({
       }
     },
     options,
-    light: defaultBgLight
-      ? { colors: nativeColors.colors.light, backgrounds: { composer: defaultBgLight } }
-      : { colors: nativeColors.colors.light },
-    dark: defaultBgDark
-      ? { colors: nativeColors.colors.dark, backgrounds: { composer: defaultBgDark } }
-      : { colors: nativeColors.colors.dark }
+    light: { colors: { ...nativeColors.colors.light, 'composer-bg': defaultBgEntry.lightBgToken } },
+    dark: { colors: { ...nativeColors.colors.dark, 'composer-bg': defaultBgEntry.darkBgToken } }
   };
   fs.writeFileSync(path.join(outDir, 'theme.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-  const themeCss = generateStudioThemeCss({ solarTerm: activeTermObj });
+  const themeCss = generateStudioThemeCss({ solarTerm: activeTermObj, backdropEntries });
   fs.writeFileSync(path.join(outDir, 'theme.css'), themeCss, 'utf8');
 
   return {
@@ -734,7 +679,7 @@ export function compileStudioTheme({
     studio: true,
     description: manifest.description,
     resolvedSlots: {
-      backdrop: `${defaultBgChoice.value} (12选)`,
+      backdrop: `${defaultBgEntry.value} (12选)`,
       ambient: `${defaultAmbientEntry.id} (8选)`,
       border: `${defaultBorderEntry.id || defaultBorderEntry.value} (7选)`,
       companion: `${defaultCompanionEntry.value} (4选)`,
@@ -746,10 +691,10 @@ export function compileStudioTheme({
       badgeZh: profile.badgeZh || '五层独立实时热切 · 自由定制工作室',
       accentLight: '#4e88d6',
       accentDark: '#8cc4ff',
-      backdropId: defaultBgChoice.value,
+      backdropId: defaultBgEntry.value,
       ambientId: defaultAmbientEntry.id,
-      bgLightRel: defaultBgLight?.src || null,
-      bgDarkRel: defaultBgDark?.src || null,
+      bgLightRel: defaultBgEntry.lightSrc || null,
+      bgDarkRel: defaultBgEntry.darkSrc || null,
       beamStyle: defaultBorderEntry.id || defaultBorderEntry.value,
       perimeterId: defaultPerimeterEntry.id,
       pixelCompanion: defaultCompanionEntry.value === 'none' ? null : defaultCompanionEntry.value

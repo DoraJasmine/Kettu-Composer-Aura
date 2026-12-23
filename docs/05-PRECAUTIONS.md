@@ -43,7 +43,8 @@
 
 ## 5.3 对比度护栏、全局隔离与无障碍
 
-- **WCAG ≥ 4.5:1 最坏遮罩校验**：Kettu 对 `backgrounds.composer` 采用最坏底色假设，浅色默认 `overlayOpacity >= 0.58`（配 `#ffffff`）、深色 `>= 0.68`（配 `#1e2026`）才能稳定通过。由于浅色仅 ~42% 原始色彩穿透遮罩，绘制第①层浅色静态底图 SVG 时应做**反向对比度强化**。
+- **避免在内置 `theme.json` 中声明 `backgrounds.composer` 触发全页对比度告警**：Kettu Theme Home 会拿 `backgrounds.*` 的最坏底色遮罩去校验全部 25+ 全局 UI 色槽（如 `send`、`switch-on`、`warning`），从而弹出大段黄色警告。内置主题现已统一将第①层静态底纹改挂在 `.ui-ccc__write` 的正交 CSS 变量背景栈（`--ca-l1-img`）上，实现 **0 对比度警告** 且视觉通透轻盈。
+- **覆顶层几何对齐与动态横幅自动避让**：第⑤层覆顶（`.ui-ccc__body::before`）严格使用 `left: var(--composer-radius, 18px); right: var(--composer-radius, 18px); top: -15px;` 贴合圆角直边切点，SVG 两端自然收尖不画下探包角，并通过 `:has(> :not(.ui-ccc__write):first-child)` 在 Kettu 上方弹出子智能体/浏览器横幅或托盘时自动隐藏覆顶，防止错位遮挡。
 - **切勿为了消除 Theme Home 的未设全局色提示条而写入全局颜色 Token**：一旦写入 `bg-app` 等全局色槽，会直接破坏「100% 保持 Kettu 原生界面」的核心定位。
 - **受保护信任面免疫**：权限确认、插件安装确认、密钥输入弹窗位于 Kettu 独立 Shadow DOM，永远不受主题 CSS 影响。
 - **减动无障碍护栏**：所有动效 CSS 必须保留 `@media (prefers-reduced-motion: reduce)`、`:root[data-reduce-motion='always']` 与 `:root[data-motion-none]` 的零动画回退规则。

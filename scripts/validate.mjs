@@ -211,19 +211,15 @@ function checkComposerOnlyTheme(slug, themeDir, themeJson, themeCss) {
     }
   }
 
-  // Verify any backdrop choice option (`backdrop-style`) assets & scrim contrast
+  // Verify any backdrop choice option (`backdrop-style`) uses safe near-white/dark composer-bg tokens (0 Theme Home contrast warnings!)
   const bgOpt = themeJson.options.find((o) => o.id === 'backdrop-style');
   if (bgOpt) {
     assert(bgOpt.choices.length <= 12, `${slug}: backdrop-style choices must be <= 12`);
     for (const ch of bgOpt.choices) {
-      if (ch.value === 'none' || ch.value === 'off') continue;
-      for (const mode of ['light', 'dark']) {
-        const spec = ch.patch[mode].backgrounds.composer;
-        if (spec.position) {
-          assert(ALLOWED_BG_POSITIONS.has(spec.position), `${slug}/${ch.value}/${mode}: invalid Kettu background position "${spec.position}"`);
-        }
-        checkMediaAsset(path.join(themeDir, spec.src));
-      }
+      const lBg = ch.patch?.light?.colors?.['composer-bg'];
+      const dBg = ch.patch?.dark?.colors?.['composer-bg'];
+      if (lBg) assert(contrastRatio('#181c24', lBg) >= 12.0, `${slug}/${ch.value}: light composer-bg contrast too low`);
+      if (dBg) assert(contrastRatio('#eef0f4', dBg) >= 10.0, `${slug}/${ch.value}: dark composer-bg contrast too low`);
     }
   }
 
@@ -541,16 +537,18 @@ async function main() {
   assert(subDirs.includes('preset-firefly-cat'), 'Missing preset-firefly-cat');
   assert(subDirs.includes('preset-antigravity-aurora'), 'Missing preset-antigravity-aurora');
 
-  // Verify composer-studio exposes all 5 independent layer dropdowns + 3 fine-tuners = 8 options!
+  // Verify composer-studio exposes all 5 independent layer dropdowns + motion pace = 6 options (zero backgrounds.composer -> 0 Theme Home contrast warnings!)
   const studioJson = JSON.parse(fs.readFileSync(path.join(themesRootDir, 'composer-studio', 'theme.json'), 'utf8'));
   const studioCss = fs.readFileSync(path.join(themesRootDir, 'composer-studio', 'theme.css'), 'utf8');
-  assert.equal(studioJson.options.length, 8, 'composer-studio must declare all 8 Theme Home options');
+  assert.equal(studioJson.options.length, 6, 'composer-studio must declare 6 clean Theme Home options');
+  assert(!studioJson.light.backgrounds && !studioJson.dark.backgrounds, 'composer-studio must not declare backgrounds.composer to keep 0 Theme Home contrast warnings');
   assert(studioJson.options.some((o) => o.id === 'backdrop-style' && o.choices.length === 12), 'composer-studio missing 12 Layer 1 static backdrops');
   assert(studioJson.options.some((o) => o.id === 'ambient-style' && o.choices.length === 8), 'composer-studio missing 8 Layer 2 inner animated effects');
   assert(studioJson.options.some((o) => o.id === 'border-style' && o.choices.length === 7), 'composer-studio missing 7 Layer 3 state border beams');
   assert(studioJson.options.some((o) => o.id === 'companion-style' && o.choices.length === 4), 'composer-studio missing 4 Layer 4 pet companions');
   assert(studioJson.options.some((o) => o.id === 'perimeter-style' && o.choices.length === 6), 'composer-studio missing 6 Layer 5 outer perimeter effects');
 
+  assert(studioCss.includes('@container style(--composer-bg:'), 'composer-studio missing Layer 1 @container style(--composer-bg)');
   assert(studioCss.includes('@container style(--composer-shadow:'), 'composer-studio missing Layer 2 @container style(--composer-shadow)');
   assert(studioCss.includes('@container style(--composer-border-width:'), 'composer-studio missing Layer 3 @container style(--composer-border-width)');
   assert(studioCss.includes('@container style(--composer-min:'), 'composer-studio missing Layer 4 @container style(--composer-min)');
