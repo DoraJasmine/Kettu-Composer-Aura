@@ -7,7 +7,7 @@
  *     - `composer-studio` exposes all 5 independent layer options (`backdrop-style`, `ambient-style`,
  *       `border-style`, `companion-style`, `perimeter-style`) + 3 fine-tuners = 8/8 native options,
  *       with matching `@container style(...)` rules for `--composer-shadow`, `--composer-border-width`,
- *       `--composer-min`, and `--motion-easing`!
+ *       `--composer-min`, and `--composer-radius`!
  *     - Presets expose clean fine-tuning controls only (no bloated cross-theme switchers).
  *  3. Asset & Security Integrity across all 5 layers:
  *     - Dual Light & Dark 960x540 PNG previews
@@ -150,6 +150,17 @@ function checkComposerOnlyTheme(slug, themeDir, themeJson, themeCss) {
         const bw = ch.patch?.tokens?.['composer-border-width'];
         if (typeof bw === 'number') {
           assert(bw >= 0.5 && bw <= 4, `${slug}/${opt.id}/${ch.value}: composer-border-width (${bw}) must be in [0.5, 4]`);
+        }
+        const rad = ch.patch?.tokens?.['composer-radius'];
+        if (typeof rad === 'number') {
+          assert(Number.isInteger(rad) && rad >= 10 && rad <= 26, `${slug}/${opt.id}/${ch.value}: composer-radius (${rad}) must be integer in [10, 26]`);
+        }
+        const easing = ch.patch?.tokens?.['motion-easing'];
+        if (easing !== undefined) {
+          assert(
+            easing === 'cubic-bezier(0.22, 1, 0.36, 1)',
+            `${slug}/${opt.id}/${ch.value}: arbitrary motion-easing "${easing}" is rejected by Kettu theme schema`
+          );
         }
       }
     }
@@ -543,7 +554,7 @@ async function main() {
   assert(studioCss.includes('@container style(--composer-shadow:'), 'composer-studio missing Layer 2 @container style(--composer-shadow)');
   assert(studioCss.includes('@container style(--composer-border-width:'), 'composer-studio missing Layer 3 @container style(--composer-border-width)');
   assert(studioCss.includes('@container style(--composer-min:'), 'composer-studio missing Layer 4 @container style(--composer-min)');
-  assert(studioCss.includes('@container style(--motion-easing:'), 'composer-studio missing Layer 5 @container style(--motion-easing)');
+  assert(studioCss.includes('@container style(--composer-radius:'), 'composer-studio missing Layer 5 @container style(--composer-radius)');
 
   let pairs = 0;
   let backdrops = 0;

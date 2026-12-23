@@ -17,7 +17,7 @@
      - `② ambient`（输入框内部动态背景，挂载于 `.ui-ccc__write` 透明动态层，通过 `@container style(--composer-shadow: ...)` 独立叠加）
      - `③ border`（四态边框流光，挂载于 `.ui-ccc__write::after`，通过 `@container style(--composer-border-width: ...)` 热切）
      - `④ companion`（四态精灵宠物，挂载于 `.ui-ccc__write::before`，通过 `@container style(--composer-min: ...)` 热切，自动避让输入文字）
-     - `⑤ perimeter`（全新第 5 层：输入框外围覆盖与外围粒子，挂载于 `.ui-ccc__body::before` + `.ui-ccc::before/::after`，通过 `@container style(--motion-easing: ...)` 热切，支持 `snow-crown`、`sakura-eave`、`firefly-surround`、`rain-eave`、`stardust-orbit`、`none`）
+     - `⑤ perimeter`（全新第 5 层：输入框外围覆盖与外围粒子，挂载于 `.ui-ccc__body::before` + `.ui-ccc::before/::after`，通过 `@container style(--composer-radius: ...)` 热切，支持 `snow-crown`、`sakura-eave`、`firefly-surround`、`rain-eave`、`stardust-orbit`、`none`）
   2. **收敛为全新 `1 + 5` 精品主题矩阵**（[aura.config.json](../aura.config.json)）：
      - **1 个全能主主题**：`composer-studio`（`灵框 · 自由定制（五层混搭）`），8/8 原生 Theme Home 选项实现 5 层独立零重载热切 + 动效节奏 + 底纹通透度 + 底纹柔焦模糊。
      - **5 个开箱即用精品场景预制**：`preset-winter-snow`、`preset-sakura-cloud`、`preset-rainy-fox`、`preset-firefly-cat`、`preset-antigravity-aurora`，定制页仅保留纯净微调项（通透度、模糊、动效节奏、圆角）。

@@ -8,7 +8,7 @@
  *   Layer 2 (`ambient`)   : `@container style(--composer-shadow: ...)` -> `.ui-ccc__write` inner animated effects (8 choices)
  *   Layer 3 (`border`)    : `@container style(--composer-border-width: ...)` -> `.ui-ccc__write::after` 4-state border beams (7 choices)
  *   Layer 4 (`companion`) : `@container style(--composer-min: ...)` -> `.ui-ccc__write::before` 4-state pixel pets (4 choices)
- *   Layer 5 (`perimeter`) : `@container style(--motion-easing: ...)` -> `.ui-ccc__body::before` + `.ui-ccc::before/::after` outer snow cap & perimeter particles (6 choices)
+ *   Layer 5 (`perimeter`) : `@container style(--composer-radius: ...)` -> `.ui-ccc__body::before` + `.ui-ccc::before/::after` outer snow cap & perimeter particles (6 choices)
  *
  * 100% compliant with Kettu's `theme-css.ts` security allowlist.
  */
@@ -288,7 +288,7 @@ export function generateStudioThemeCss(options = {}) {
      ② 输入框动态背景 (@container style(--composer-shadow) -> .ui-ccc__write)
      ③ 边框状态流光 (@container style(--composer-border-width) -> .ui-ccc__write::after)
      ④ 四态精灵宠物 (@container style(--composer-min) -> .ui-ccc__write::before)
-     ⑤ 外围覆盖与粒子 (@container style(--motion-easing) -> .ui-ccc__body::before & .ui-ccc::before/::after)
+     ⑤ 外围覆盖与粒子 (@container style(--composer-radius) -> .ui-ccc__body::before & .ui-ccc::before/::after)
    ========================================================================== */`;
 
   const coreBase = buildFiveStateCss({
@@ -341,10 +341,10 @@ export function generateStudioThemeCss(options = {}) {
   ].join('\n\n');
 
   const perimeterBlocks = [
-    `/* === Layer 5: Live Switchable Outer Coverage & Multi-Side Perimeter Particles (via @container style(--motion-easing)) === */`,
+    `/* === Layer 5: Live Switchable Outer Coverage & Multi-Side Perimeter Particles (via @container style(--composer-radius)) === */`,
     buildPerimeterKeyframesCss(),
     ...STUDIO_PERIMETER_TOKEN_MAP.filter((p) => p.id !== 'none').map(
-      (p) => `@container style(--motion-easing: ${p.easingToken}) {\n${indentBlock(buildPerimeterCss(p.id, true), 2)}\n}`
+      (p) => `@container style(--composer-radius: ${p.radiusPx}px) {\n${indentBlock(buildPerimeterCss(p.id, true), 2)}\n}`
     )
   ].join('\n\n');
 

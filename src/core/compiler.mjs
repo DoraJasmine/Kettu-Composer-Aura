@@ -493,7 +493,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
  *   2. ② 输入框动态背景 (8 choices -> tokens.composer-shadow)
  *   3. ③ 边框状态流光 (7 choices -> tokens.composer-border-width)
  *   4. ④ 四态精灵宠物 (4 choices -> tokens.composer-min)
- *   5. ⑤ 外围覆盖与粒子 (6 choices -> tokens.motion-easing)
+ *   5. ⑤ 外围覆盖与粒子 (6 choices -> tokens.composer-radius)
  *   6. ⑥ 动效节奏与开关 (4 choices -> tokens.motion-scale / motion-none)
  *   7. ⑦ 底纹通透度（柔和遮罩） (range -> backgrounds.composer.overlayOpacity)
  *   8. ⑧ 底纹柔焦模糊 (range -> backgrounds.composer.blur)
@@ -664,7 +664,7 @@ export function compileStudioTheme({
         value: p.id,
         label: { 'zh-CN': p.zh, en: p.en },
         swatch: p.swatch,
-        patch: { tokens: { 'motion-easing': p.easingToken } }
+        patch: { tokens: { 'composer-radius': p.radiusPx } }
       }))
     },
     buildComposerMotionOption(),
@@ -708,8 +708,7 @@ export function compileStudioTheme({
       'composer-shadow': defaultAmbientEntry.shadowToken,
       'composer-border-width': defaultBorderEntry.width,
       'composer-min': defaultCompanionEntry.minHeight,
-      'motion-easing': defaultPerimeterEntry.easingToken,
-      'composer-radius': 18
+      'composer-radius': defaultPerimeterEntry.radiusPx
     },
     icons: {
       ui: {

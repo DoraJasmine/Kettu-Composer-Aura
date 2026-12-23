@@ -67,7 +67,7 @@
 | **②** | `ambient` | `.ui-ccc__write` 透明动态层 | `ambient-style`（8 选）→ `@container style(--composer-shadow: ...)` |
 | **③** | `border` | `.ui-ccc__write::after`（`inset: 0; padding: 2px;`） | `border-style`（7 选）→ `@container style(--composer-border-width: ...)` |
 | **④** | `companion` | `.ui-ccc__write::before`（自动给 `.ui-ccc__field` 留安全边距） | `companion-style`（4 选）→ `@container style(--composer-min: ...)` |
-| **⑤** | `perimeter` | `.ui-ccc__body::before`（立体覆顶/肩角）+ `.ui-ccc::before`（上方粒子）+ `.ui-ccc::after`（两侧/360° 粒子环） | `perimeter-style`（6 选）→ `@container style(--motion-easing: ...)` |
+| **⑤** | `perimeter` | `.ui-ccc__body::before`（立体覆顶/肩角）+ `.ui-ccc::before`（上方粒子）+ `.ui-ccc::after`（两侧/360° 粒子环） | `perimeter-style`（6 选）→ `@container style(--composer-radius: ...)` |
 
 ### ① `backdrop`（底纹静态背景，内置 15 项可见注册素材）
 源码见 [src/theme/backdrop-presets.mjs](../src/theme/backdrop-presets.mjs) 与 [src/theme/solar-backdrop-builder.mjs](../src/theme/solar-backdrop-builder.mjs)：
@@ -165,6 +165,7 @@
 - **`backgrounds.<region>.position` 仅允许 9 个固定枚举值**：`'center' | 'top' | 'bottom' | 'left' | 'right' | 'top left' | 'top right' | 'bottom left' | 'bottom right'`。严禁写 `'right center'` 等非标双关键字，否则 Kettu 真机会直接跳过该主题（[scripts/validate.mjs](../scripts/validate.mjs) 已设 `ALLOWED_BG_POSITIONS` 强校验）。
 - **`options` 最多 8 项，单个 `choice` 选项最多 12 个 `choices`**。`composer-studio` 恰好使用 8/8 选项且 `backdrop-style` 精确控制在 12 选以内。
 - **`tokens.composer-border-width` 必须 ≥ `0.5`**（允许区间 `[0.5, 4]`）：低于 `0.5`（例如 `0.45`）会导致 Kettu 主题加载器静默跳过该主题（[scripts/validate.mjs](../scripts/validate.mjs) 已加入范围强校验）。
+- **`tokens.motion-easing` 仅接受 Kettu 内置预设枚举**：严禁在 `options[].choices[].patch.tokens.motion-easing` 中写入自定义参数 `cubic-bezier(...)`，否则会被 Kettu 跳过；第⑤层 `perimeter` 统一使用整数型 `tokens.composer-radius`（`16–21px`）驱动 `@container style(--composer-radius: ...)`。
 
 ### ③ `plugin.json` 清单与图标白名单限制
 - Kettu 插件视图/动作的 `icon` **不支持 `'book'`**；请只使用白名单图标：`sparkles`、`star`、`settings`、`code`、`globe`、`reload`、`check`、`tool`。

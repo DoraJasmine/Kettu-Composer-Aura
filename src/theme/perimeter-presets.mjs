@@ -24,7 +24,7 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
   {
     id: 'snow-crown',
     value: 'snow-crown',
-    easingToken: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    radiusPx: 18,
     hasCap: true,
     surround360: false,
     zh: '冬日覆雪落雪（立体厚雪覆顶 + 上方与两侧飘雪）',
@@ -34,7 +34,7 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
   {
     id: 'sakura-eave',
     value: 'sakura-eave',
-    easingToken: 'cubic-bezier(0.22, 1, 0.35, 1)',
+    radiusPx: 19,
     hasCap: true,
     surround360: false,
     zh: '春樱覆檐飘瓣（框顶柔粉积瓣 + 上方与两侧飘樱）',
@@ -44,7 +44,7 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
   {
     id: 'firefly-surround',
     value: 'firefly-surround',
-    easingToken: 'cubic-bezier(0.22, 1, 0.37, 1)',
+    radiusPx: 20,
     hasCap: false,
     surround360: true,
     zh: '夏夜四周流萤（框外上左右下 360° 萤火游弋）',
@@ -54,7 +54,7 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
   {
     id: 'rain-eave',
     value: 'rain-eave',
-    easingToken: 'cubic-bezier(0.21, 1, 0.36, 1)',
+    radiusPx: 17,
     hasCap: true,
     surround360: false,
     zh: '雨夜檐露滴落（框顶晶莹水珠 + 檐外雨滴滑落）',
@@ -64,7 +64,7 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
   {
     id: 'stardust-orbit',
     value: 'stardust-orbit',
-    easingToken: 'cubic-bezier(0.23, 1, 0.36, 1)',
+    radiusPx: 21,
     hasCap: false,
     surround360: true,
     zh: '星尘光晕环绕（框外四周星芒轻盈悬浮闪烁）',
@@ -74,7 +74,7 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
   {
     id: 'none',
     value: 'none',
-    easingToken: 'cubic-bezier(0.24, 1, 0.36, 1)',
+    radiusPx: 16,
     hasCap: false,
     surround360: false,
     zh: '关闭外围覆盖与粒子（收敛于框内）',
