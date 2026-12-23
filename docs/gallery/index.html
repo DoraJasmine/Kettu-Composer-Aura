@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark" data-state="working">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>灵框 v5.0 · 六插槽全量单件可视化图鉴</title>
+<style>
+  @property --ca-beam-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @keyframes ca-beam-spin { to { --ca-beam-angle: 360deg; } }
+  @keyframes ca-work-rail {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  @keyframes ca-ready-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 38%, transparent); }
+    70% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 0%, transparent); }
+    100% { box-shadow: 0 0 0 0 transparent; }
+  }
+
+  :root {
+    --bg-page: #f5f6f9;
+    --bg-card: #ffffff;
+    --bg-subtle: #eef0f5;
+    --bg-composer: #ffffff;
+    --bg-tray: #f4f5f7;
+    --text-1: #181c24;
+    --text-2: #5d6675;
+    --text-3: #8a93a2;
+    --border-1: rgba(15, 23, 42, 0.09);
+    --border-2: rgba(15, 23, 42, 0.16);
+    --scrim-rgb: 255 255 255;
+    --accent: #325d73;
+    --send-fg: #ffffff;
+    --shadow-card: 0 2px 10px -4px rgba(0, 0, 0, 0.06);
+  }
+  html[data-theme='dark'] {
+    --bg-page: #141518;
+    --bg-card: #1d1f24;
+    --bg-subtle: #252830;
+    --bg-composer: #252527;
+    --bg-tray: #1f2023;
+    --text-1: #edf0f5;
+    --text-2: #a0a8b6;
+    --text-3: #6e7685;
+    --border-1: rgba(255, 255, 255, 0.09);
+    --border-2: rgba(255, 255, 255, 0.18);
+    --scrim-rgb: 30 32 38;
+    --accent: #7db8d1;
+    --send-fg: #14171c;
+    --shadow-card: 0 6px 20px -8px rgba(0, 0, 0, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg-page);
+    color: var(--text-1);
+    line-height: 1.5;
+    padding-bottom: 64px;
+    transition: background 240ms ease, color 240ms ease;
+  }
+
+  /* Sticky Top Bar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg-page) 86%, transparent);
+    border-bottom: 1px solid var(--border-1);
+    padding: 12px 24px;
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid var(--border-1);
+    gap: 2px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 160ms ease;
+  }
+  .seg button.active {
+    background: var(--bg-card);
+    color: var(--text-1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  }
+
+  .nav-pills {
+    max-width: 1180px;
+    margin: 10px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .nav-pills a {
+    font-size: 12px;
+    color: var(--text-2);
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-1);
+    transition: all 150ms ease;
+  }
+  .nav-pills a:hover {
+    color: var(--text-1);
+    border-color: var(--accent);
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 20px 24px 0;
+  }
+
+  /* Live Workbench */
+  .workbench {
+    background: var(--bg-card);
+    border: 1px solid var(--border-1);
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 28px;
+  }
+  .wb-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .wb-title { font-size: 14px; font-weight: 700; }
+  .wb-sub { font-size: 12px; color: var(--text-2); }
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .preset-chip {
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border-1);
+    background: var(--bg-subtle);
+    color: var(--text-2);
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+  .preset-chip:hover, .preset-chip.active {
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg-card));
+    border-color: var(--accent);
+    color: var(--text-1);
+  }
+
+  .stage-wrap {
+    background: var(--bg-page);
+    border: 1px solid var(--border-1);
+    border-radius: 14px;
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Live Kettu Composer Replica */
+  .live-composer {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    max-width: 720px;
+    border-radius: 18px;
+    overflow: visible;
+  }
+  .live-bg-clip {
+    position: absolute;
+    inset: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .live-bg-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+  }
+  .live-bg-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(var(--scrim-rgb) / 68%);
+    display: none;
+  }
+  .live-write {
+    position: relative;
+    border-radius: 18px;
+    min-height: 92px;
+    padding: 14px 16px 12px;
+    background-color: color-mix(in srgb, var(--bg-composer) 36%, transparent);
+    border: 1px solid var(--border-1);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    transition: all 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .live-write.no-bg {
+    background-color: var(--bg-composer);
+  }
+  .live-field {
+    font-size: 13.5px;
+    color: var(--text-1);
+    line-height: 1.55;
+    padding-right: 54px;
+  }
+  .live-field small {
+    display: block;
+    font-size: 11.5px;
+    color: var(--text-2);
+    margin-top: 2px;
+  }
+  .live-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .live-pills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .live-pills span {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg-tray) 84%, transparent);
+    border: 1px solid var(--border-1);
+    color: var(--text-2);
+  }
+  .live-send {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 0;
+    background: var(--live-accent, var(--accent));
+    color: var(--live-send-fg, var(--send-fg));
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    transition: transform 150ms ease;
+  }
+  .live-send svg { width: 16px; height: 16px; }
+  html[data-state='ready'] .live-send { animation: ca-ready-pulse 2.6s ease-out infinite; }
+  html[data-state='working'] .live-send { animation: ca-ready-pulse 2.2s ease-out infinite; }
+
+  .live-sprite {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    width: 44px;
+    height: 33px;
+    image-rendering: pixelated;
+    object-fit: contain;
+    z-index: 4;
+    pointer-events: none;
+    display: none;
+  }
+
+  /* Border Beam Shared Engine (for both workbench and border showcase cards) */
+  .beam-host {
+    position: relative;
+  }
+  .beam-host::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+  .beam-host[data-beam='antigravity'],
+  .beam-host[data-beam='comet-dual'],
+  .beam-host[data-beam='silk'],
+  .beam-host[data-beam='cool'] {
+    --beam-dur: 11s;
+  }
+  html[data-state='typing'] .beam-host,
+  html[data-state='ready'] .beam-host { --beam-dur: 8s; }
+  html[data-state='working'] .beam-host { --beam-dur: 3.8s; }
+
+  .beam-host[data-beam='antigravity']::after,
+  .beam-host[data-beam='comet-dual']::after,
+  .beam-host[data-beam='silk']::after,
+  .beam-host[data-beam='cool']::after {
+    background: var(--beam-grad);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    opacity: 0.56;
+    animation: ca-beam-spin var(--beam-dur) linear infinite;
+  }
+  html[data-state='typing'] .beam-host[data-beam='antigravity']::after,
+  html[data-state='typing'] .beam-host[data-beam='comet-dual']::after,
+  html[data-state='typing'] .beam-host[data-beam='silk']::after,
+  html[data-state='typing'] .beam-host[data-beam='cool']::after,
+  html[data-state='ready'] .beam-host[data-beam='antigravity']::after,
+  html[data-state='ready'] .beam-host[data-beam='comet-dual']::after,
+  html[data-state='ready'] .beam-host[data-beam='silk']::after,
+  html[data-state='ready'] .beam-host[data-beam='cool']::after { opacity: 0.78; }
+  html[data-state='working'] .beam-host[data-beam='antigravity']::after,
+  html[data-state='working'] .beam-host[data-beam='comet-dual']::after,
+  html[data-state='working'] .beam-host[data-beam='silk']::after,
+  html[data-state='working'] .beam-host[data-beam='cool']::after { opacity: 0.96; }
+
+  .beam-host[data-beam='antigravity'] {
+    --beam-grad: conic-gradient(from var(--ca-beam-angle), rgb(92 152 238 / 82%) 0deg, rgb(228 130 162 / 74%) 90deg, rgb(236 184 86 / 78%) 180deg, rgb(82 184 146 / 76%) 270deg, rgb(92 152 238 / 82%) 360deg);
+  }
+  html[data-theme='dark'] .beam-host[data-beam='antigravity'] {
+    --beam-grad: conic-gradient(from var(--ca-beam-angle), rgb(122 182 255 / 90%) 0deg, rgb(236 146 184 / 82%) 90deg, rgb(246 200 112 / 86%) 180deg, rgb(112 212 174 / 86%) 270deg, rgb(122 182 255 / 90%) 360deg);
+  }
+  .beam-host[data-beam='comet-dual'] {
+    --beam-grad: conic-gradient(from var(--ca-beam-angle), transparent 0deg, rgb(96 158 238 / 84%) 24deg, rgb(168 156 236 / 58%) 52deg, transparent 82deg, transparent 180deg, rgb(226 146 178 / 78%) 204deg, rgb(238 192 124 / 56%) 232deg, transparent 262deg, transparent 360deg);
+  }
+  html[data-theme='dark'] .beam-host[data-beam='comet-dual'] {
+    --beam-grad: conic-gradient(from var(--ca-beam-angle), transparent 0deg, rgb(128 190 255 / 92%) 24deg, rgb(190 174 250 / 68%) 52deg, transparent 82deg, transparent 180deg, rgb(244 160 198 / 84%) 204deg, rgb(248 206 134 / 66%) 232deg, transparent 262deg, transparent 360deg);
+  }
+  .beam-host[data-beam='silk'] {
+    --beam-grad: conic-gradient(from var(--ca-beam-angle), rgb(154 188 224 / 78%) 0deg, rgb(198 176 226 / 72%) 115deg, rgb(232 192 176 / 70%) 230deg, rgb(142 192 184 / 74%) 310deg, rgb(154 188 224 / 78%) 360deg);
+  }
+  html[data-theme='dark'] .beam-host[data-beam='silk'] {
+    --beam-grad: conic-gradient(from var(--ca-beam-angle), rgb(148 194 238 / 82%) 0deg, rgb(198 176 238 / 76%) 115deg, rgb(236 196 176 / 72%) 230deg, rgb(138 206 198 / 78%) 310deg, rgb(148 194 238 / 82%) 360deg);
+  }
+  .beam-host[data-beam='cool'] {
+    --beam-grad: conic-gradient(from var(--ca-beam-angle), rgb(88 148 192 / 78%) 0deg, rgb(120 184 188 / 72%) 120deg, rgb(142 158 214 / 72%) 240deg, rgb(88 148 192 / 78%) 360deg);
+  }
+  html[data-theme='dark'] .beam-host[data-beam='cool'] {
+    --beam-grad: conic-gradient(from var(--ca-beam-angle), rgb(126 190 232 / 86%) 0deg, rgb(132 210 212 / 78%) 120deg, rgb(168 182 238 / 80%) 240deg, rgb(126 190 232 / 86%) 360deg);
+  }
+  .beam-host[data-beam='rail']::after {
+    inset: auto;
+    top: 0;
+    left: 22px;
+    right: 22px;
+    height: 2.5px;
+    padding: 0;
+    border-radius: 999px;
+    background-image: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--live-accent, var(--accent)) 36%, transparent) 24%, color-mix(in srgb, var(--live-accent, var(--accent)) 92%, #fff) 50%, color-mix(in srgb, var(--live-accent, var(--accent)) 36%, transparent) 76%, transparent 100%);
+    background-size: 220% 100%;
+    opacity: 0.25;
+    animation: ca-work-rail 3.2s ease-in-out infinite;
+  }
+  html[data-state='working'] .beam-host[data-beam='rail']::after { opacity: 1; }
+  .beam-host[data-beam='hairline'] {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--live-accent, var(--accent)) 38%, transparent), 0 0 0 4px color-mix(in srgb, var(--live-accent, var(--accent)) 10%, transparent);
+  }
+
+  /* Static Backdrop Patterns */
+  .pat-dot-matrix {
+    background-image: radial-gradient(color-mix(in srgb, var(--text-1) 14%, transparent) 1px, transparent 1px) !important;
+    background-size: 14px 14px !important;
+  }
+  .pat-soft-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in srgb, var(--text-1) 8%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in srgb, var(--text-1) 8%, transparent) 1px, transparent 1px) !important;
+    background-size: 18px 18px !important;
+  }
+  .pat-washi-linen {
+    background-image:
+      repeating-linear-gradient(45deg, color-mix(in srgb, var(--text-1) 5.5%, transparent) 0 1px, transparent 1px 11px),
+      repeating-linear-gradient(-45deg, color-mix(in srgb, var(--text-1) 4%, transparent) 0 1px, transparent 1px 11px) !important;
+  }
+
+  .wb-sliders {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .wb-sliders label { display: flex; align-items: center; gap: 8px; }
+  .wb-sliders input[type='range'] { width: 110px; accent-color: var(--accent); }
+  .cmd-box {
+    width: 100%;
+    max-width: 720px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cmd-box code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 11.5px;
+    color: var(--text-1);
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .copy-btn {
+    border: 1px solid var(--border-2);
+    background: var(--bg-card);
+    color: var(--text-1);
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .copy-btn:hover { border-color: var(--accent); }
+
+  /* Section Headings & Grids */
+  section { margin-bottom: 34px; scroll-margin-top: 108px; }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border-1);
+  }
+  .sec-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .sec-tag {
+    font-size: 11px;
+    font-family: ui-monospace, Consolas, monospace;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    color: var(--text-2);
+  }
+  .sec-desc { font-size: 12px; color: var(--text-2); }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; }
+  .grid-accent { display: grid; grid-template-columns: repeat(auto-fill, minmax(156px, 1fr)); gap: 9px; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-1);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 150ms ease, border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--border-2); }
+  .card.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .card-name { font-size: 13px; font-weight: 600; }
+  .card-id {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 10.5px;
+    color: var(--text-3);
+    background: var(--bg-subtle);
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+  .card-note { font-size: 11.5px; color: var(--text-2); }
+
+  /* Preview Boxes */
+  .box-backdrop {
+    height: 76px;
+    border-radius: 12px;
+    background-color: var(--bg-composer);
+    border: 1px solid var(--border-1);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .box-ambient {
+    position: relative;
+    height: 92px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--bg-composer);
+    border: 1px solid var(--border-1);
+  }
+  .box-ambient img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .box-ambient .scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(var(--scrim-rgb) / 56%);
+  }
+  .box-ambient .sample-txt {
+    position: relative;
+    z-index: 2;
+    padding: 12px 14px;
+    font-size: 12px;
+    color: var(--text-1);
+  }
+
+  .box-border {
+    height: 76px;
+    border-radius: 14px;
+    background: var(--bg-composer);
+    border: 1px solid var(--border-1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .sprite-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .sprite-cell {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-1);
+    border-radius: 10px;
+    padding: 8px 4px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .sprite-cell img {
+    width: 56px;
+    height: 42px;
+    image-rendering: pixelated;
+    object-fit: contain;
+  }
+  .sprite-cell span {
+    font-size: 10.5px;
+    color: var(--text-2);
+  }
+  .sprite-cell.active-state {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-subtle));
+  }
+
+  .accent-card {
+    padding: 9px 10px;
+    gap: 7px;
+  }
+  .swatch-pair {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .swatches { display: flex; gap: 5px; align-items: center; }
+  .sw-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    border: 1px solid rgba(128, 128, 128, 0.25);
+  }
+  .mini-send {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+  }
+  .mini-send svg { width: 13px; height: 13px; }
+
+  .icon-preview {
+    height: 76px;
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+  .icon-btn-demo {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: var(--live-accent, var(--accent));
+    color: var(--live-send-fg, var(--send-fg));
+    display: grid;
+    place-items: center;
+  }
+  .icon-btn-demo svg { width: 20px; height: 20px; }
+  .icon-zoom {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--bg-composer);
+    border: 1px dashed var(--border-2);
+    display: grid;
+    place-items: center;
+    color: var(--text-1);
+  }
+  .icon-zoom svg { width: 26px; height: 26px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-title">灵框 v5.0 · 六插槽全量单件可视化图鉴</span>
+      <span class="brand-pill">56 个内置单件 · 点击即可试穿</span>
+    </div>
+    <div class="controls">
+      <div class="seg" id="theme-seg">
+        <button data-val="light">浅色 Light</button>
+        <button data-val="dark" class="active">深色 Dark</button>
+      </div>
+      <div class="seg" id="state-seg">
+        <button data-val="idle">空闲 Idle</button>
+        <button data-val="typing">输入 Typing</button>
+        <button data-val="ready">待发 Ready</button>
+        <button data-val="working" class="active">工作 Working</button>
+      </div>
+    </div>
+  </div>
+  <nav class="nav-pills">
+    <a href="#sec-wb">实时混搭试衣间</a>
+    <a href="#sec-backdrop">1. 静态底纹 (4)</a>
+    <a href="#sec-ambient">2. 背景动态效果 (13)</a>
+    <a href="#sec-border">3. 边框流光 (7)</a>
+    <a href="#sec-companion">4. 四态精灵 (4)</a>
+    <a href="#sec-accent">5. 配色色韵 (25)</a>
+    <a href="#sec-icon">6. 发送图标 (3)</a>
+  </nav>
+</header>
+
+<main class="container">
+  <!-- Live 6-Slot Workbench -->
+  <section class="workbench" id="sec-wb">
+    <div class="wb-head">
+      <div>
+        <div class="wb-title">实时六插槽混搭试衣间（点击下方任意单件即可实时叠加）</div>
+        <div class="wb-sub">切换右上角「浅色/深色」与「空闲/输入/待发/工作」可实时观察边框增速、精灵切态与明暗适配</div>
+      </div>
+    </div>
+
+    <div class="preset-bar" id="preset-bar"></div>
+
+    <div class="stage-wrap">
+      <div class="live-composer">
+        <div class="live-bg-clip">
+          <img id="live-bg-img" class="live-bg-img" alt="ambient" />
+          <div id="live-bg-scrim" class="live-bg-scrim"></div>
+        </div>
+        <div id="live-write" class="live-write beam-host" data-beam="comet-dual">
+          <img id="live-sprite" class="live-sprite" alt="companion" />
+          <div class="live-field" id="live-field">
+            <span id="live-prompt-text">Agent 正在为你编排六插槽输入框效果……</span>
+            <small id="live-slot-summary"></small>
+          </div>
+          <div class="live-foot">
+            <div class="live-pills" id="live-pills"></div>
+            <button class="live-send" id="live-send" aria-label="send"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wb-sliders">
+        <label>柔和遮罩 <input type="range" id="sl-scrim" min="48" max="88" step="2" value="66" /><span id="val-scrim">0.66</span></label>
+        <label>微模糊 Blur <input type="range" id="sl-blur" min="0" max="8" step="1" value="0" /><span id="val-blur">0px</span></label>
+      </div>
+
+      <div class="cmd-box">
+        <code id="compose-cmd"></code>
+        <button class="copy-btn" id="copy-cmd">复制混搭命令</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slot 1: Backdrop -->
+  <section id="sec-backdrop">
+    <div class="sec-head">
+      <div class="sec-title">1. 静态背景 / 底纹 <span class="sec-tag">slot: backdrop · 4 件</span></div>
+      <div class="sec-desc">可叠加在透明画布上，也支持通过 aura import 导入任意 PNG / JPG / WebP / SVG / Lively 壁纸包</div>
+    </div>
+    <div class="grid-4" id="grid-backdrop"></div>
+  </section>
+
+  <!-- Slot 2: Ambient -->
+  <section id="sec-ambient">
+    <div class="sec-head">
+      <div class="sec-title">2. 背景动态效果 <span class="sec-tag">slot: ambient · 13 件</span></div>
+      <div class="sec-desc">全部为 4.5s–6.1s 超慢柔和无缝循环 GIF89a，自动随浅色/深色模式切换专属明暗调色板</div>
+    </div>
+    <div class="grid-3" id="grid-ambient"></div>
+  </section>
+
+  <!-- Slot 3: Border -->
+  <section id="sec-border">
+    <div class="sec-head">
+      <div class="sec-title">3. 边框流光与边缘微效 <span class="sec-tag">slot: border · 7 件</span></div>
+      <div class="sec-desc">基于 CSS Houdini @property 1.5px 精准镂空环，空闲慢转 · 聚焦提亮 · 工作加速</div>
+    </div>
+    <div class="grid-3" id="grid-border"></div>
+  </section>
+
+  <!-- Slot 4: Companion -->
+  <section id="sec-companion">
+    <div class="sec-head">
+      <div class="sec-title">4. 四态像素精灵 <span class="sec-tag">slot: companion · 4 件</span></div>
+      <div class="sec-desc">纯 CSS 自动联动 Kettu 输入框四态（空闲打盹 / 输入竖耳 / 待发冒星 / 工作敲代码），零 JS 开销</div>
+    </div>
+    <div class="grid-2" id="grid-companion"></div>
+  </section>
+
+  <!-- Slot 5: Accent -->
+  <section id="sec-accent">
+    <div class="sec-head">
+      <div class="sec-title">5. 配色与二十四节气色韵 <span class="sec-tag">slot: accent · 25 件</span></div>
+      <div class="sec-desc">仅作用于输入框与发送键，全量通过 WCAG ≥ 4.5:1 明暗对比度校验</div>
+    </div>
+    <div class="grid-accent" id="grid-accent"></div>
+  </section>
+
+  <!-- Slot 6: Icon -->
+  <section id="sec-icon">
+    <div class="sec-head">
+      <div class="sec-title">6. 发送按钮图标 <span class="sec-tag">slot: icon · 3 件</span></div>
+      <div class="sec-desc">24×24 矢量 SVG，支持通过 aura import 直接导入 Pixelarticons 等外部开源图标</div>
+    </div>
+    <div class="grid-3" id="grid-icon"></div>
+  </section>
+</main>
+
+<script>
+const FLAGSHIP_PRESETS = [
+  { name: 'Antigravity 四色流光', slots: { backdrop: 'none', ambient: 'aurora-soft', border: 'antigravity', companion: 'none', accent: 'kettu-native', icon: 'sparkle-arrow' } },
+  { name: '像素狐狸（双彗星）', slots: { backdrop: 'none', ambient: 'pixel-rain', border: 'comet-dual', companion: 'fox', accent: 'kettu-native', icon: 'pixel-arrow' } },
+  { name: '像素三花猫（星夜）', slots: { backdrop: 'none', ambient: 'pixel-star', border: 'silk', companion: 'cat', accent: 'kettu-native', icon: 'pixel-arrow' } },
+  { name: '像素云宝（落樱）', slots: { backdrop: 'none', ambient: 'pixel-sakura', border: 'silk', companion: 'cloud', accent: 'kettu-native', icon: 'pixel-arrow' } },
+  { name: '莫兰迪丝雨', slots: { backdrop: 'none', ambient: 'rain', border: 'silk', companion: 'none', accent: 'qingming', icon: 'kubai-line' } },
+  { name: '实时天象（定位+狐狸）', slots: { backdrop: 'none', ambient: 'cloudy', border: 'cool', companion: 'fox', accent: 'dongzhi', icon: 'kubai-line' } }
+];
+
+const BACKDROPS = [
+  { id: 'none', name: '透明底板', desc: '无静态纹理，直接通透呈现动态效果层', cls: '' },
+  { id: 'dot-matrix', name: '极简微点阵纸纹', desc: '14px 超淡细点阵画布质感', cls: 'pat-dot-matrix' },
+  { id: 'soft-grid', name: '工程微网格底纹', desc: '18px 低对比细方格，适合代码与像素风', cls: 'pat-soft-grid' },
+  { id: 'washi-linen', name: '温润和纸亚麻纹', desc: 'packs/builtin 声明式示例包 · 斜向交织细纸纹', cls: 'pat-washi-linen' }
+];
+
+const AMBIENTS = [
+  { id: 'off', name: '纯净关闭', desc: '无动态底纹，仅保留边框流光与精灵' },
+  { id: 'aurora-soft', name: 'Antigravity 柔光极光雾', desc: '四色超慢呼吸柔光星云' },
+  { id: 'rain', name: '丝雨轻雾', desc: '5s 慢速细腻微雨，护眼舒缓' },
+  { id: 'snow', name: '慢飘初雪', desc: '6s 柔和散景慢雪飘落' },
+  { id: 'clear', name: '暖曦浮光', desc: '6s 晨光暖雾轻缓微息' },
+  { id: 'firefly', name: '静夜流萤', desc: '6s 暖金与雾青萤火缓漂' },
+  { id: 'cloudy', name: '云霭轻岚', desc: '6s 柔和淡彩云层轻移' },
+  { id: 'pixel-rain', name: '像素雨夜窗景', desc: 'Lo-Fi 复古像素慢落细雨' },
+  { id: 'pixel-star', name: '像素星夜微风', desc: '复古像素星辰微闪' },
+  { id: 'pixel-sakura', name: '像素落樱微风', desc: '柔和粉瓣慢速飘落' },
+  { id: 'minimal', name: '霜序极简', desc: '极简微光细格扫光' },
+  { id: 'mist', name: '烟岚墨雾', desc: '水墨清浅烟岚流动' },
+  { id: 'storm', name: '暮色微雷', desc: '低饱和暮紫柔和微闪' }
+];
+
+const BORDERS = [
+  { id: 'antigravity', name: 'Antigravity 四色柔光环', desc: '蓝 / 粉 / 琥珀 / 青 360° 1.5px 柔和全环' },
+  { id: 'comet-dual', name: '双彗星微光弧', desc: '大面积留白 + 对角双彗星柔光尾迹，极致克制' },
+  { id: 'silk', name: '莫兰迪丝带柔光环', desc: '雾蓝 / 薰衣草 / 柔桃 / 雾青低饱和丝带' },
+  { id: 'cool', name: '北欧冷调冰岚环', desc: '冰蓝 / 松青 / 灰紫冷静专注' },
+  { id: 'rail', name: '顶缘工作极光细轨', desc: '平时完全静谧，仅工作态在顶缘亮起 2px 柔光轨' },
+  { id: 'hairline', name: '极简聚焦细晕', desc: '零旋转动画，仅聚焦与工作态呈现细腻边缘泛光' },
+  { id: 'none', name: '关闭边框流光', desc: '100% 保持 Kettu 原生边框' }
+];
+
+const COMPANIONS = [
+  { id: 'none', name: '无精灵（纯净输入框）', desc: '不占用输入框右上角空间，最简纯粹' },
+  { id: 'fox', name: '像素小狐狸 (Kettu Fox)', desc: '空闲打盹 Zzz · 输入竖耳 · 待发冒星 · 工作敲代码' },
+  { id: 'cat', name: '像素三花猫 (Calico Cat)', desc: '致敬 Clawd 风格 · 空闲蜷睡 · 输入眨眼 · 工作踩键盘' },
+  { id: 'cloud', name: '像素小云宝 (Cloudling)', desc: '软萌漂浮打盹 · 醒来微笑 · 绽放光芒 · 灵感火花' }
+];
+
+const ACCENTS = [
+  { id: 'kettu-native', zh: 'Kettu 原生', colorName: '中性', light: '#1f2328', dark: '#e6e8ec' },
+  { id: 'lichun', zh: '立春', colorName: '春辰', light: '#396b45', dark: '#87c995' },
+  { id: 'yushui', zh: '雨水', colorName: '天青', light: '#2d6278', dark: '#80bed6' },
+  { id: 'jingzhe', zh: '惊蛰', colorName: '竹青', light: '#2f6b55', dark: '#79c9a9' },
+  { id: 'chunfen', zh: '春分', colorName: '藕荷', light: '#6f4e7c', dark: '#c7a4d6' },
+  { id: 'qingming', zh: '清明', colorName: '青瓷', light: '#2d6668', dark: '#7ec4c7' },
+  { id: 'guyu', zh: '谷雨', colorName: '翠微', light: '#356b49', dark: '#82c79a' },
+  { id: 'lixia', zh: '立夏', colorName: '青梅', light: '#3b6d41', dark: '#8cc992' },
+  { id: 'xiaoman', zh: '小满', colorName: '缃黄', light: '#825d15', dark: '#e3be6b' },
+  { id: 'mangzhong', zh: '芒种', colorName: '葱倩', light: '#34694a', dark: '#7fc79d' },
+  { id: 'xiazhi', zh: '夏至', colorName: '碧荷', light: '#1d6b6e', dark: '#72c9cc' },
+  { id: 'xiaoshu', zh: '小暑', colorName: '靛青', light: '#2c5482', dark: '#82aee0' },
+  { id: 'dashu', zh: '大暑', colorName: '绀青', light: '#344b85', dark: '#8fa8e6' },
+  { id: 'liqiu', zh: '立秋', colorName: '梧桐', light: '#825624', dark: '#e0b079' },
+  { id: 'chushu', zh: '处暑', colorName: '驼沙', light: '#73583a', dark: '#d4b592' },
+  { id: 'bailu', zh: '白露', colorName: '苍葭', light: '#3d636e', dark: '#8cb8c4' },
+  { id: 'qiufen', zh: '秋分', colorName: '桂橙', light: '#8f521e', dark: '#eba96c' },
+  { id: 'hanlu', zh: '寒露', colorName: '黄栌', light: '#8c4a2b', dark: '#e39e7d' },
+  { id: 'shuangjiang', zh: '霜降', colorName: '丹枫', light: '#993d3d', dark: '#eb8f8f' },
+  { id: 'lidong', zh: '立冬', colorName: '玄青', light: '#3b4f66', dark: '#94adc9' },
+  { id: 'xiaoxue', zh: '小雪', colorName: '藕灰', light: '#5c5273', dark: '#b5a9cf' },
+  { id: 'daxue', zh: '大雪', colorName: '冰青', light: '#2b5e7a', dark: '#7cb8d9' },
+  { id: 'dongzhi', zh: '冬至', colorName: '绛青', light: '#325d73', dark: '#7db8d1' },
+  { id: 'xiaohan', zh: '小寒', colorName: '黛蓝', light: '#314e72', dark: '#88add8' },
+  { id: 'dahan', zh: '大寒', colorName: '胭脂', light: '#8a3548', dark: '#e38fa0' }
+];
+
+const ICONS = [
+  {
+    id: 'kubai-line',
+    name: '线性圆角发送标',
+    desc: 'Kubai Line 24px 等宽圆角线条，极简现代',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5"/><path d="M6.5 11L12 5.5L17.5 11"/></svg>`
+  },
+  {
+    id: 'pixel-arrow',
+    name: '像素风发送箭头',
+    desc: 'Pixelarticons 风格锐利像素格，与像素精灵绝配',
+    svg: `<svg viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges"><rect x="11" y="4" width="2" height="2"/><rect x="9" y="6" width="6" height="2"/><rect x="7" y="8" width="4" height="2"/><rect x="13" y="8" width="4" height="2"/><rect x="5" y="10" width="3" height="2"/><rect x="16" y="10" width="3" height="2"/><rect x="11" y="8" width="2" height="12"/></svg>`
+  },
+  {
+    id: 'sparkle-arrow',
+    name: '星芒发送标',
+    desc: 'Antigravity 韵味线性上箭头 + 四角小星芒',
+    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6.2"/><path d="M7.2 10.8L12 6l4.8 4.8"/><path d="M18.2 4.8l.45 1.35 1.35.45-1.35.45-.45 1.35-.45-1.35-1.35-.45 1.35-.45z" fill="currentColor" stroke="none"/></svg>`
+  }
+];
+
+const STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>`;
+
+const state = {
+  theme: 'dark',
+  composerState: 'working',
+  scrim: 66,
+  blur: 0,
+  slots: { ...FLAGSHIP_PRESETS[1].slots }
+};
+
+const STATE_TEXT = {
+  idle: '输入你的想法、代码问题或文件需求……（当前：空闲态）',
+  typing: '正在输入中，边框微光轻亮，精灵已竖起耳朵注视光标……',
+  ready: '内容已就绪！发送键微脉动，精灵冒出期待小星芒。',
+  working: 'Agent 正在生成回复，边框流光丝滑加速，精灵专注敲代码！'
+};
+
+function renderPresets() {
+  const bar = document.getElementById('preset-bar');
+  bar.innerHTML = '';
+  FLAGSHIP_PRESETS.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-chip';
+    const isMatch = Object.keys(p.slots).every((k) => state.slots[k] === p.slots[k]);
+    if (isMatch) btn.classList.add('active');
+    btn.textContent = p.name;
+    btn.onclick = () => {
+      state.slots = { ...p.slots };
+      syncAll();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function renderGrids() {
+  const isDark = state.theme === 'dark';
+
+  // 1. Backdrops
+  const gB = document.getElementById('grid-backdrop');
+  gB.innerHTML = '';
+  BACKDROPS.forEach((b) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (state.slots.backdrop === b.id ? ' selected' : '');
+    el.innerHTML = `
+      <div class="box-backdrop ${b.cls}">底纹质感预览 · ${b.name}</div>
+      <div class="card-meta"><span class="card-name">${b.name}</span><span class="card-id">${b.id}</span></div>
+      <div class="card-note">${b.desc}</div>
+    `;
+    el.onclick = () => { state.slots.backdrop = b.id; syncAll(); };
+    gB.appendChild(el);
+  });
+
+  // 2. Ambients
+  const gA = document.getElementById('grid-ambient');
+  gA.innerHTML = '';
+  AMBIENTS.forEach((a) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (state.slots.ambient === a.id ? ' selected' : '');
+    const mediaHtml = a.id === 'off'
+      ? `<div class="sample-txt" style="opacity:.6">纯净空白（无动态背景）</div>`
+      : `<img src="bg/${a.id}-${state.theme}.gif" alt="${a.id}" /><div class="scrim"></div><div class="sample-txt">输入框文字清晰度参考 · ${a.name}</div>`;
+    el.innerHTML = `
+      <div class="box-ambient">${mediaHtml}</div>
+      <div class="card-meta"><span class="card-name">${a.name}</span><span class="card-id">${a.id}</span></div>
+      <div class="card-note">${a.desc}</div>
+    `;
+    el.onclick = () => { state.slots.ambient = a.id; syncAll(); };
+    gA.appendChild(el);
+  });
+
+  // 3. Borders
+  const gBr = document.getElementById('grid-border');
+  gBr.innerHTML = '';
+  BORDERS.forEach((br) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (state.slots.border === br.id ? ' selected' : '');
+    el.innerHTML = `
+      <div class="box-border beam-host" data-beam="${br.id}">
+        <span>${br.name}</span>
+        <span style="font-size:11px;opacity:.65">${state.composerState.toUpperCase()}</span>
+      </div>
+      <div class="card-meta"><span class="card-name">${br.name}</span><span class="card-id">${br.id}</span></div>
+      <div class="card-note">${br.desc}</div>
+    `;
+    el.onclick = () => { state.slots.border = br.id; syncAll(); };
+    gBr.appendChild(el);
+  });
+
+  // 4. Companions
+  const gC = document.getElementById('grid-companion');
+  gC.innerHTML = '';
+  const stateLabels = [
+    ['idle', '空闲 Idle'],
+    ['typing', '输入 Typing'],
+    ['ready', '待发 Ready'],
+    ['working', '工作 Working']
+  ];
+  COMPANIONS.forEach((c) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (state.slots.companion === c.id ? ' selected' : '');
+    const bodyHtml = c.id === 'none'
+      ? `<div class="box-backdrop" style="justify-content:center;opacity:.65">不放置右上角精灵 · 保持极致简洁</div>`
+      : `<div class="sprite-row">${stateLabels.map(([k, lbl]) => `
+          <div class="sprite-cell ${state.composerState === k ? 'active-state' : ''}">
+            <img src="sp/${c.id}-${k}.gif" alt="${c.id}-${k}" />
+            <span>${lbl}</span>
+          </div>`).join('')}</div>`;
+    el.innerHTML = `
+      ${bodyHtml}
+      <div class="card-meta"><span class="card-name">${c.name}</span><span class="card-id">${c.id}</span></div>
+      <div class="card-note">${c.desc}</div>
+    `;
+    el.onclick = () => { state.slots.companion = c.id; syncAll(); };
+    gC.appendChild(el);
+  });
+
+  // 5. Accents
+  const gAc = document.getElementById('grid-accent');
+  gAc.innerHTML = '';
+  const curIconSvg = (ICONS.find((i) => i.id === state.slots.icon) || ICONS[0]).svg;
+  ACCENTS.forEach((ac) => {
+    const activeCol = isDark ? ac.dark : ac.light;
+    const fgCol = isDark ? '#14171c' : '#ffffff';
+    const el = document.createElement('div');
+    el.className = 'card accent-card' + (state.slots.accent === ac.id ? ' selected' : '');
+    el.innerHTML = `
+      <div class="swatch-pair">
+        <div class="swatches">
+          <span class="sw-dot" style="background:${ac.light}" title="浅色 ${ac.light}"></span>
+          <span class="sw-dot" style="background:${ac.dark}" title="深色 ${ac.dark}"></span>
+        </div>
+        <span class="mini-send" style="background:${activeCol};color:${fgCol}">${curIconSvg}</span>
+      </div>
+      <div class="card-meta"><span class="card-name">${ac.zh} · ${ac.colorName}</span></div>
+      <span class="card-id">${ac.id}</span>
+    `;
+    el.onclick = () => { state.slots.accent = ac.id; syncAll(); };
+    gAc.appendChild(el);
+  });
+
+  // 6. Icons
+  const gI = document.getElementById('grid-icon');
+  gI.innerHTML = '';
+  ICONS.forEach((ic) => {
+    const el = document.createElement('div');
+    el.className = 'card' + (state.slots.icon === ic.id ? ' selected' : '');
+    el.innerHTML = `
+      <div class="icon-preview">
+        <div class="icon-btn-demo">${ic.svg}</div>
+        <div class="icon-zoom">${ic.svg}</div>
+      </div>
+      <div class="card-meta"><span class="card-name">${ic.name}</span><span class="card-id">${ic.id}</span></div>
+      <div class="card-note">${ic.desc}</div>
+    `;
+    el.onclick = () => { state.slots.icon = ic.id; syncAll(); };
+    gI.appendChild(el);
+  });
+}
+
+function updateWorkbench() {
+  const isDark = state.theme === 'dark';
+  const ac = ACCENTS.find((x) => x.id === state.slots.accent) || ACCENTS[0];
+  const activeCol = isDark ? ac.dark : ac.light;
+  const fgCol = isDark ? '#14171c' : '#ffffff';
+  document.documentElement.style.setProperty('--live-accent', activeCol);
+  document.documentElement.style.setProperty('--live-send-fg', fgCol);
+
+  const bgImg = document.getElementById('live-bg-img');
+  const bgScrim = document.getElementById('live-bg-scrim');
+  const writeEl = document.getElementById('live-write');
+
+  // Reset backdrop pattern classes
+  writeEl.classList.remove('pat-dot-matrix', 'pat-soft-grid', 'pat-washi-linen', 'no-bg');
+  const bp = BACKDROPS.find((b) => b.id === state.slots.backdrop);
+  if (bp && bp.cls) writeEl.classList.add(bp.cls);
+
+  if (state.slots.ambient && state.slots.ambient !== 'off') {
+    bgImg.src = `bg/${state.slots.ambient}-${state.theme}.gif`;
+    bgImg.style.display = 'block';
+    bgImg.style.filter = state.blur > 0 ? `blur(${state.blur}px)` : 'none';
+    bgScrim.style.display = 'block';
+    bgScrim.style.background = `rgb(var(--scrim-rgb) / ${state.scrim}%)`;
+  } else {
+    bgImg.style.display = 'none';
+    bgScrim.style.display = 'none';
+    writeEl.classList.add('no-bg');
+  }
+
+  writeEl.setAttribute('data-beam', state.slots.border);
+
+  const spriteEl = document.getElementById('live-sprite');
+  const fieldEl = document.getElementById('live-field');
+  if (state.slots.companion && state.slots.companion !== 'none') {
+    spriteEl.src = `sp/${state.slots.companion}-${state.composerState}.gif`;
+    spriteEl.style.display = 'block';
+    fieldEl.style.paddingRight = '56px';
+  } else {
+    spriteEl.style.display = 'none';
+    fieldEl.style.paddingRight = '0px';
+  }
+
+  const iconObj = ICONS.find((i) => i.id === state.slots.icon) || ICONS[0];
+  document.getElementById('live-send').innerHTML = state.composerState === 'working' ? STOP_SVG : iconObj.svg;
+
+  document.getElementById('live-prompt-text').textContent = STATE_TEXT[state.composerState];
+  document.getElementById('live-slot-summary').textContent =
+    `当前组合：底纹=${state.slots.backdrop} · 动态=${state.slots.ambient} · 边框=${state.slots.border} · 精灵=${state.slots.companion} · 色韵=${ac.zh}(${ac.colorName}) · 图标=${state.slots.icon}`;
+
+  const pills = document.getElementById('live-pills');
+  pills.innerHTML = `<span>+ 附件</span><span>${ac.zh} · ${ac.colorName}</span><span>${state.slots.border}</span>`;
+
+  document.getElementById('compose-cmd').textContent =
+    `node src/cli/aura.mjs compose my-custom --name="灵框 · 我的混搭" --backdrop=${state.slots.backdrop} --ambient=${state.slots.ambient} --border=${state.slots.border} --companion=${state.slots.companion} --accent=${state.slots.accent} --icon=${state.slots.icon}`;
+}
+
+function syncAll() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.documentElement.setAttribute('data-state', state.composerState);
+  renderPresets();
+  updateWorkbench();
+  renderGrids();
+}
+
+document.querySelectorAll('#theme-seg button').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('#theme-seg button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.theme = btn.dataset.val;
+    syncAll();
+  };
+});
+
+document.querySelectorAll('#state-seg button').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('#state-seg button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.composerState = btn.dataset.val;
+    syncAll();
+  };
+});
+
+document.getElementById('sl-scrim').oninput = (e) => {
+  state.scrim = Number(e.target.value);
+  document.getElementById('val-scrim').textContent = (state.scrim / 100).toFixed(2);
+  updateWorkbench();
+};
+document.getElementById('sl-blur').oninput = (e) => {
+  state.blur = Number(e.target.value);
+  document.getElementById('val-blur').textContent = `${state.blur}px`;
+  updateWorkbench();
+};
+document.getElementById('copy-cmd').onclick = async () => {
+  const txt = document.getElementById('compose-cmd').textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+    const btn = document.getElementById('copy-cmd');
+    btn.textContent = '已复制';
+    setTimeout(() => (btn.textContent = '复制混搭命令'), 1400);
+  } catch {}
+};
+
+syncAll();
+</script>
+</body>
+</html>

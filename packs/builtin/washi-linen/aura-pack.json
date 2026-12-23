@@ -1,0 +1,21 @@
+{
+  "auraPack": 1,
+  "id": "washi-linen",
+  "slot": "backdrop",
+  "name": {
+    "zh-CN": "温润和纸亚麻纹（示例声明式包）",
+    "en": "Warm Washi Linen Grain"
+  },
+  "description": "极细斜向交织纸纹，演示无需写代码即可通过 aura-pack.json 扩展新插槽素材。",
+  "author": "Si-Shi Aura Studio",
+  "license": "MIT",
+  "tags": ["paper", "minimal", "static"],
+  "backdrop": {
+    "kind": "css-pattern",
+    "swatch": {
+      "light": "#d8cfbe",
+      "dark": "#3e3b35"
+    },
+    "css": "[data-kettu-region='composer'] .ui-ccc__write {\n  background-image:\n    repeating-linear-gradient(45deg, color-mix(in srgb, var(--composer-fg, #181c24) 3.5%, transparent) 0 1px, transparent 1px 11px),\n    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--composer-fg, #181c24) 2.5%, transparent) 0 1px, transparent 1px 11px);\n}"
+  }
+}

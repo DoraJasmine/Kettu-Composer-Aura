@@ -1,0 +1,35 @@
+{
+  "name": "kettu-composer-aura",
+  "version": "6.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DoraJasmine/Kettu-Composer-Aura.git"
+  },
+  "description": "5-layer orthogonal composer beautification studio for Kettu with decoupled plugin services and open-source asset importers",
+  "keywords": [
+    "kettu",
+    "kettu-plugin",
+    "kettu-theme",
+    "composer",
+    "pixel-pet",
+    "solar-terms",
+    "css-effects"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "aura": "node src/cli/aura.mjs",
+    "packs": "node src/cli/aura.mjs list",
+    "profiles": "node src/cli/aura.mjs profiles",
+    "sync": "node src/sync/sync-theme.mjs",
+    "overlay": "node src/overlay/apply-overlay.mjs",
+    "validate": "node scripts/validate.mjs",
+    "verify-visual": "node scripts/verify-dom-visual.mjs",
+    "check": "node src/sync/sync-theme.mjs && node scripts/validate.mjs && node scripts/verify-dom-visual.mjs"
+  }
+}

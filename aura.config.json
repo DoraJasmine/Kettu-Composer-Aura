@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "defaults": {
+    "motionTempo": "serene",
+    "intensity": "balanced",
+    "scrimLight": 0.58,
+    "scrimDark": 0.68
+  },
+  "profiles": [
+    {
+      "slug": "composer-studio",
+      "name": "灵框 · 自由定制（五层混搭）",
+      "description": "五层独立实时热切：①底纹静态背景 × ②框内动态效果 × ③状态边框流光 × ④四态精灵 × ⑤外围积雪与粒子！",
+      "badgeZh": "五层独立热切 · 底纹/动态/流光/精灵/外围粒子",
+      "studio": true,
+      "slots": {
+        "backdrop": "snowfield-frost",
+        "ambient": "snowfall",
+        "border": "ice-crystal",
+        "companion": "fox",
+        "perimeter": "snow-crown",
+        "accent": "kettu-native",
+        "icon": "sparkle-arrow"
+      },
+      "options": {
+        "shape": "balanced"
+      }
+    },
+    {
+      "slug": "preset-winter-snow",
+      "name": "灵框 · 冬日覆雪初霜",
+      "description": "雪地冰晶霜花底纹 + 框内漫天慢雪 + 冰晶状态流光 + 框顶立体厚雪覆盖与外围六角雪花飘落。",
+      "badgeZh": "精品预制 · 立体覆雪 + 双层雪境 + 冰晶流光",
+      "preset": true,
+      "slots": {
+        "backdrop": "snowfield-frost",
+        "ambient": "snowfall",
+        "border": "ice-crystal",
+        "companion": "none",
+        "perimeter": "snow-crown",
+        "accent": "xiaoxue",
+        "icon": "sparkle-arrow"
+      },
+      "options": {
+        "shape": "balanced"
+      }
+    },
+    {
+      "slug": "preset-sakura-cloud",
+      "name": "灵框 · 春樱微风小云宝",
+      "description": "春樱粉雾花影静底 + 框内落樱微风 + 莫兰迪丝带状态流光 + 四态像素小云宝 + 框顶积瓣与外围飘樱。",
+      "badgeZh": "精品预制 · 春樱覆檐 + 落樱微风 + 四态云宝",
+      "preset": true,
+      "slots": {
+        "backdrop": "sakura-mist",
+        "ambient": "sakura-fall",
+        "border": "silk",
+        "companion": "cloud",
+        "perimeter": "sakura-eave",
+        "accent": "chunfen",
+        "icon": "kubai-line"
+      },
+      "options": {
+        "shape": "capsule",
+        "companionPosition": "top-right",
+        "companionScale": 1
+      }
+    },
+    {
+      "slug": "preset-rainy-fox",
+      "name": "灵框 · 雨夜窗景像素狐",
+      "description": "深夜雨窗散景静底 + 框内细雨慢落 + 双彗星状态流光弧 + 四态像素小狐狸 + 框顶晶莹檐露滴落。",
+      "badgeZh": "精品预制 · 深夜雨窗 + 檐露滑落 + 四态狐狸",
+      "preset": true,
+      "slots": {
+        "backdrop": "rainy-window",
+        "ambient": "pixel-rain",
+        "border": "comet-dual",
+        "companion": "fox",
+        "perimeter": "rain-eave",
+        "accent": "yushui",
+        "icon": "pixel-arrow"
+      },
+      "options": {
+        "shape": "balanced",
+        "companionPosition": "top-right",
+        "companionScale": 1
+      }
+    },
+    {
+      "slug": "preset-firefly-cat",
+      "name": "灵框 · 夏夜流萤三花猫",
+      "description": "夏夜草木微岚静底 + 框内暖金浮光 + 流萤暖金呼吸流光 + 四态像素三花猫 + 框外四周 360° 萤火游弋。",
+      "badgeZh": "精品预制 · 四周流萤 + 夏夜草影 + 四态三花猫",
+      "preset": true,
+      "slots": {
+        "backdrop": "firefly-meadow",
+        "ambient": "firefly-glow",
+        "border": "firefly-amber",
+        "companion": "cat",
+        "perimeter": "firefly-surround",
+        "accent": "xiazhi",
+        "icon": "pixel-arrow"
+      },
+      "options": {
+        "shape": "capsule",
+        "companionPosition": "top-right",
+        "companionScale": 1
+      }
+    },
+    {
+      "slug": "preset-antigravity-aurora",
+      "name": "灵框 · Antigravity 极光流光",
+      "description": "极光柔雾磨砂静底 + 框内极光流雾呼吸 + 360° 四色状态加速流光环 + 框外四周星尘微光悬浮。",
+      "badgeZh": "精品预制 · 四色流光 + 极光流雾 + 星尘环绕",
+      "preset": true,
+      "slots": {
+        "backdrop": "aurora-frost-glass",
+        "ambient": "aurora-flow",
+        "border": "antigravity",
+        "companion": "none",
+        "perimeter": "stardust-orbit",
+        "accent": "kettu-native",
+        "icon": "sparkle-arrow"
+      },
+      "options": {
+        "shape": "balanced"
+      }
+    }
+  ]
+}

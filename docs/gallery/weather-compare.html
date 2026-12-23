@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>实时天气 · 输入框动态效果 6 大风格实景对比</title>
+<style>
+  @property --ca-beam-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+  @keyframes ca-beam-spin { to { --ca-beam-angle: 360deg; } }
+  @keyframes rain-fall {
+    0% { transform: translate(0, -18px); opacity: 0; }
+    20% { opacity: 0.78; }
+    85% { opacity: 0.65; }
+    100% { transform: translate(-10px, 92px); opacity: 0; }
+  }
+  @keyframes snow-drift {
+    0% { transform: translate(0, -10px); opacity: 0; }
+    20% { opacity: 0.85; }
+    50% { transform: translate(9px, 42px); }
+    85% { opacity: 0.7; }
+    100% { transform: translate(-4px, 96px); opacity: 0; }
+  }
+  @keyframes mist-glide {
+    0%, 100% { transform: translateX(-14px); opacity: 0.55; }
+    50% { transform: translateX(18px); opacity: 0.85; }
+  }
+  @keyframes sun-breathe {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.55; }
+    50% { transform: scale(1.08) rotate(8deg); opacity: 0.9; }
+  }
+  @keyframes ripple-ring {
+    0% { transform: scale(0.45); opacity: 0.75; }
+    100% { transform: scale(1.35); opacity: 0; }
+  }
+  @keyframes storm-pulse {
+    0%, 82%, 100% { opacity: 0.14; }
+    86% { opacity: 0.72; }
+    90% { opacity: 0.22; }
+    93% { opacity: 0.52; }
+  }
+  @keyframes orb-float {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-14px, 8px) scale(1.08); }
+  }
+  @keyframes pixel-step {
+    0% { transform: translateY(-12px); opacity: 0; }
+    20% { opacity: 0.9; }
+    85% { opacity: 0.85; }
+    100% { transform: translateY(90px); opacity: 0; }
+  }
+
+  :root {
+    --bg-page: #f5f6f9;
+    --bg-card: #ffffff;
+    --bg-subtle: #eef0f5;
+    --bg-composer: #ffffff;
+    --bg-tray: #f4f5f7;
+    --text-1: #181c24;
+    --text-2: #5d6675;
+    --text-3: #8c95a4;
+    --border-1: rgba(15, 23, 42, 0.09);
+    --border-2: rgba(15, 23, 42, 0.16);
+    --scrim-rgb: 255 255 255;
+    --w-col: #4486b0;
+    --shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.06);
+  }
+  html[data-theme='dark'] {
+    --bg-page: #131518;
+    --bg-card: #1c1e23;
+    --bg-subtle: #24272f;
+    --bg-composer: #252527;
+    --bg-tray: #1f2023;
+    --text-1: #eef0f5;
+    --text-2: #a0a8b6;
+    --text-3: #6c7483;
+    --border-1: rgba(255, 255, 255, 0.09);
+    --border-2: rgba(255, 255, 255, 0.18);
+    --scrim-rgb: 30 32 38;
+    --w-col: #7abce4;
+    --shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.48);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg-page);
+    color: var(--text-1);
+    line-height: 1.5;
+    padding-bottom: 60px;
+    transition: background 220ms ease, color 220ms ease;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg-page) 88%, transparent);
+    border-bottom: 1px solid var(--border-1);
+    padding: 12px 22px;
+  }
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .top-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .title-grp { display: flex; align-items: center; gap: 10px; }
+  .title-grp h1 { font-size: 15.5px; font-weight: 700; }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--w-col) 16%, transparent);
+    color: var(--w-col);
+    border: 1px solid color-mix(in srgb, var(--w-col) 34%, transparent);
+  }
+  .ctrl-grp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex;
+    background: var(--bg-subtle);
+    padding: 3px;
+    border-radius: 9px;
+    border: 1px solid var(--border-1);
+    gap: 2px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--text-2);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 150ms ease;
+  }
+  .seg button.active {
+    background: var(--bg-card);
+    color: var(--text-1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+  }
+  .toggle-chip {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-1);
+    background: var(--bg-card);
+    color: var(--text-2);
+    cursor: pointer;
+  }
+  .toggle-chip.on {
+    border-color: var(--w-col);
+    color: var(--text-1);
+    background: color-mix(in srgb, var(--w-col) 14%, var(--bg-card));
+  }
+  .slider-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--text-2);
+    background: var(--bg-card);
+    border: 1px solid var(--border-1);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .slider-inline input { width: 76px; accent-color: var(--w-col); }
+
+  .weather-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .w-btn {
+    border: 1px solid var(--border-1);
+    background: var(--bg-card);
+    color: var(--text-2);
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 140ms ease;
+  }
+  .w-btn .dot { width: 7px; height: 7px; border-radius: 999px; }
+  .w-btn:hover { border-color: var(--border-2); color: var(--text-1); }
+  .w-btn.active {
+    background: color-mix(in srgb, var(--w-col) 16%, var(--bg-card));
+    border-color: var(--w-col);
+    color: var(--text-1);
+    font-weight: 600;
+  }
+
+  .container { max-width: 1200px; margin: 0 auto; padding: 20px 22px 0; }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(520px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+
+  .style-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-1);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sc-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .sc-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    color: var(--text-2);
+  }
+  .sc-tag.rec {
+    background: color-mix(in srgb, var(--w-col) 16%, transparent);
+    color: var(--w-col);
+  }
+  .sc-src { font-size: 11px; color: var(--text-3); font-family: ui-monospace, Consolas, monospace; margin-top: 2px; }
+  .sc-desc { font-size: 12px; color: var(--text-2); }
+
+  .mock-stage {
+    background: var(--bg-page);
+    border: 1px solid var(--border-1);
+    border-radius: 13px;
+    padding: 18px 16px;
+  }
+  .composer-wrap { position: relative; border-radius: 18px; }
+  .show-beam .composer-wrap::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: 19px;
+    padding: 1.5px;
+    pointer-events: none;
+    z-index: 6;
+    background: conic-gradient(
+      from var(--ca-beam-angle),
+      transparent 0deg,
+      rgb(104 166 244 / 78%) 24deg,
+      rgb(176 160 242 / 54%) 54deg,
+      transparent 84deg,
+      transparent 180deg,
+      rgb(232 150 184 / 72%) 204deg,
+      rgb(242 198 128 / 52%) 234deg,
+      transparent 264deg,
+      transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: ca-beam-spin 8.5s linear infinite;
+  }
+
+  .composer-box {
+    position: relative;
+    isolation: isolate;
+    border-radius: 18px;
+    background: var(--bg-composer);
+    border: 1px solid var(--border-1);
+    min-height: 98px;
+    padding: 13px 15px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .bg-gif {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+  .bg-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgb(var(--scrim-rgb) / 64%);
+    z-index: 1;
+  }
+  .art-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .art-layer svg { width: 100%; height: 100%; display: block; }
+
+  .comp-text {
+    position: relative;
+    z-index: 3;
+    font-size: 13px;
+    color: var(--text-1);
+    line-height: 1.55;
+    max-width: 82%;
+  }
+  .comp-text small { display: block; font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
+  .comp-foot {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .comp-pills { display: flex; gap: 6px; }
+  .comp-pills span {
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bg-tray) 84%, transparent);
+    border: 1px solid var(--border-1);
+    color: var(--text-2);
+  }
+  .comp-send {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--text-1);
+    color: var(--bg-composer);
+    display: grid;
+    place-items: center;
+  }
+  .comp-send svg { width: 15px; height: 15px; }
+
+  .fox-overlay {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    width: 40px;
+    height: 30px;
+    image-rendering: pixelated;
+    z-index: 5;
+    pointer-events: none;
+    display: none;
+  }
+  .show-fox .fox-overlay { display: block; }
+
+  .pros-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pro-pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    color: var(--text-2);
+  }
+
+  .table-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-1);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+  .table-card h2 { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border-1); }
+  th { font-size: 11.5px; color: var(--text-2); background: var(--bg-subtle); }
+  tr:last-child td { border-bottom: 0; }
+  .stars { color: #d99b26; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="top-row">
+      <div class="title-grp">
+        <h1>实时天气 · 输入框动态效果 6 大风格实景对比</h1>
+        <span class="badge" id="cur-w-badge">细雨 · Rain</span>
+      </div>
+      <div class="ctrl-grp">
+        <div class="seg" id="theme-seg">
+          <button data-val="light">浅色 Light</button>
+          <button data-val="dark" class="active">深色 Dark</button>
+        </div>
+        <button class="toggle-chip" id="btn-beam">叠加双彗星流光</button>
+        <button class="toggle-chip" id="btn-fox">叠加像素小狐狸</button>
+        <label class="slider-inline">动效强度 <input type="range" id="sl-op" min="35" max="100" step="5" value="80" /><span id="val-op">80%</span></label>
+        <label class="slider-inline">微模糊 <input type="range" id="sl-blur" min="0" max="6" step="1" value="0" /><span id="val-blur">0px</span></label>
+      </div>
+    </div>
+    <div class="weather-bar" id="weather-bar"></div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="compare-grid" id="compare-grid"></div>
+
+  <div class="table-card">
+    <h2>六大天气渲染方案工程与体验对比</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>天气风格方案</th>
+          <th>实现技术</th>
+          <th>护眼柔度</th>
+          <th>与 24 节气叠搭</th>
+          <th>插件体积开销</th>
+          <th>推荐人群</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. 柔光丝雾 GIF（现行内置）</strong></td>
+          <td>程序化 32 帧慢速 GIF89a</td>
+          <td><span class="stars">★★★★☆</span></td>
+          <td>独立背景（可 Mix 混搭）</td>
+          <td>~600 KB / 6 种天气</td>
+          <td>喜欢全幅氛围动画、可直接复用 Kettu 混搭</td>
+        </tr>
+        <tr>
+          <td><strong>2. Lo-Fi 像素窗景风</strong></td>
+          <td>像素 GIF / 阶梯步进 CSS</td>
+          <td><span class="stars">★★★★☆</span></td>
+          <td>与像素精灵绝配</td>
+          <td>~320 KB / 6 种天气</td>
+          <td>喜欢像素狐狸 / 三花猫 / 复古桌面陪伴感</td>
+        </tr>
+        <tr>
+          <td><strong>3. 东方水墨气象留白风</strong></td>
+          <td>纯矢量 SVG + CSS 极缓动</td>
+          <td><span class="stars">★★★★★</span></td>
+          <td><span class="stars">★★★★★</span> 完美融合水墨节气</td>
+          <td>~25 KB（极轻）</td>
+          <td>追求水墨意境、中间大面积纯留白</td>
+        </tr>
+        <tr>
+          <td><strong>4. 极简几何细线气象风</strong></td>
+          <td>1px 细线 SVG + CSS</td>
+          <td><span class="stars">★★★★★</span></td>
+          <td><span class="stars">★★★★★</span> 可直叠静态底图</td>
+          <td>~18 KB（极轻）</td>
+          <td>偏爱 Linear / Spotkit 极客极简克制质感</td>
+        </tr>
+        <tr>
+          <td><strong>5. 玻璃拟态柔焦色温光</strong></td>
+          <td>纯 CSS 弥散光团 + Blur</td>
+          <td><span class="stars">★★★★★</span></td>
+          <td><span class="stars">★★★★★</span> 零图形冲突</td>
+          <td>~3 KB（纯 CSS）</td>
+          <td>不想看任何颗粒线条，只要情绪光影氛围</td>
+        </tr>
+        <tr>
+          <td><strong>6. 顶部微气候窗檐带</strong></td>
+          <td>仅边缘 20px 气象遮罩带</td>
+          <td><span class="stars">★★★★★</span></td>
+          <td><span class="stars">★★★★★</span> 100% 避让输入文字</td>
+          <td>~15 KB（极轻）</td>
+          <td>极致专注写代码，只要顶部一抹天气提示</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const WEATHERS = [
+  { id: 'clear', zh: '晴光', en: 'Clear', temp: '18°C', light: '#d49448', dark: '#f0c274', sec: '#e8a866', note: '晨曦微暖，轻光浮尘' },
+  { id: 'cloudy', zh: '云霭', en: 'Cloudy', temp: '12°C', light: '#6886a6', dark: '#8fb2d4', sec: '#8aa4b8', note: '浅云缓渡，静谧柔岚' },
+  { id: 'rain', zh: '细雨', en: 'Rain', temp: '9°C', light: '#4486b0', dark: '#7abce4', sec: '#5da6b8', note: '丝雨轻落，水波微涟' },
+  { id: 'snow', zh: '初雪', en: 'Snow', temp: '-1°C', light: '#5288ba', dark: '#a8d4f5', sec: '#9cc2e4', note: '慢飘散雪，清冽安静' },
+  { id: 'mist', zh: '轻雾', en: 'Mist', temp: '6°C', light: '#588886', dark: '#88bebc', sec: '#7aa29c', note: '烟岚如纱，轻雾流动' },
+  { id: 'storm', zh: '暮雷', en: 'Storm', temp: '14°C', light: '#7262b0', dark: '#a896ec', sec: '#7a8cd6', note: '低饱和暮紫，极柔远闪' }
+];
+
+const SEND_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5"/><path d="M6.5 11L12 5.5L17.5 11"/></svg>`;
+
+function renderPixelSvg(w, col, sec) {
+  if (w.id === 'rain' || w.id === 'storm') {
+    const drops = [[460,12,4.4],[502,4,5.1],[540,18,4.0],[578,8,4.8],[612,16,4.2],[484,26,5.4],[560,24,4.6]];
+    return `<svg viewBox="0 0 640 110" shape-rendering="crispEdges">
+      ${w.id === 'storm' ? `<rect x="440" y="0" width="200" height="110" fill="${col}" style="animation:storm-pulse 5.8s ease-in-out infinite"/>` : ''}
+      ${drops.map(([x,y,d],i) => `<g style="animation:pixel-step ${d}s steps(10) ${(i*0.55).toFixed(2)}s infinite"><rect x="${x}" y="${y}" width="2" height="10" fill="${col}" opacity="0.65"/><rect x="${x-2}" y="${y+10}" width="2" height="6" fill="${sec}" opacity="0.45"/></g>`).join('')}
+      <rect x="470" y="94" width="12" height="2" fill="${col}" opacity="0.35"/>
+      <rect x="556" y="98" width="14" height="2" fill="${col}" opacity="0.4"/>
+    </svg>`;
+  }
+  if (w.id === 'snow') {
+    const pts = [[462,10,6.2],[506,20,7.0],[544,6,5.8],[584,18,6.6],[618,12,7.2],[524,30,6.4]];
+    return `<svg viewBox="0 0 640 110" shape-rendering="crispEdges">
+      ${pts.map(([x,y,d],i) => `<g style="animation:pixel-step ${d}s steps(12) ${(i*0.7).toFixed(2)}s infinite"><rect x="${x}" y="${y}" width="4" height="4" fill="${col}" opacity="0.72"/><rect x="${x+2}" y="${y-2}" width="2" height="2" fill="${sec}" opacity="0.5"/></g>`).join('')}
+    </svg>`;
+  }
+  if (w.id === 'clear') {
+    return `<svg viewBox="0 0 640 110" shape-rendering="crispEdges">
+      <g style="transform-origin:590px 26px;animation:sun-breathe 6.5s ease-in-out infinite">
+        <rect x="580" y="16" width="20" height="20" fill="${col}" opacity="0.45"/>
+        <rect x="584" y="20" width="12" height="12" fill="${col}" opacity="0.7"/>
+        <rect x="588" y="6" width="4" height="6" fill="${sec}" opacity="0.55"/>
+        <rect x="568" y="24" width="6" height="4" fill="${sec}" opacity="0.55"/>
+        <rect x="606" y="24" width="6" height="4" fill="${sec}" opacity="0.55"/>
+        <rect x="588" y="40" width="4" height="6" fill="${sec}" opacity="0.55"/>
+      </g>
+      <rect x="518" y="44" width="4" height="4" fill="${col}" opacity="0.55" style="animation:mist-glide 6s ease-in-out infinite"/>
+      <rect x="546" y="72" width="4" height="4" fill="${sec}" opacity="0.45" style="animation:mist-glide 7s ease-in-out infinite"/>
+    </svg>`;
+  }
+  // cloudy / mist
+  return `<svg viewBox="0 0 640 110" shape-rendering="crispEdges">
+    <g style="animation:mist-glide 8s ease-in-out infinite" fill="${col}" opacity="0.34">
+      <rect x="492" y="24" width="56" height="12"/>
+      <rect x="504" y="16" width="32" height="8"/>
+      <rect x="556" y="54" width="68" height="12" opacity="0.7"/>
+      <rect x="568" y="46" width="40" height="8" opacity="0.7"/>
+    </g>
+  </svg>`;
+}
+
+function renderInkSvg(w, col, sec, ink) {
+  const baseMountain = `<path d="M402 112 Q470 72 536 86 T646 64 L646 112 Z" fill="${ink}" opacity="0.11"/>`;
+  if (w.id === 'rain' || w.id === 'storm') {
+    const lines = [[496,8,4.6],[534,14,5.2],[572,6,4.4],[606,16,5.0],[552,22,4.8]];
+    return `<svg viewBox="0 0 640 110">
+      ${baseMountain}
+      ${lines.map(([x,y,d],i) => `<line x1="${x}" y1="${y}" x2="${x-8}" y2="${y+24}" stroke="${col}" stroke-width="1.15" stroke-linecap="round" style="animation:rain-fall ${d}s linear ${(i*0.6).toFixed(2)}s infinite"/>`).join('')}
+      <ellipse cx="548" cy="92" rx="22" ry="5" fill="none" stroke="${col}" stroke-width="1" style="transform-origin:548px 92px;animation:ripple-ring 4.6s ease-out infinite"/>
+      <ellipse cx="598" cy="96" rx="16" ry="3.8" fill="none" stroke="${sec}" stroke-width="0.9" style="transform-origin:598px 96px;animation:ripple-ring 5.4s ease-out 1.8s infinite"/>
+    </svg>`;
+  }
+  if (w.id === 'snow') {
+    const flakes = [[488,12,6.8],[530,22,7.4],[566,8,6.2],[604,18,7.0],[624,10,6.5]];
+    return `<svg viewBox="0 0 640 110">
+      ${baseMountain}
+      ${flakes.map(([x,y,d],i) => `<circle cx="${x}" cy="${y}" r="${2.2 + (i%2)}" fill="${col}" style="animation:snow-drift ${d}s ease-in-out ${(i*0.9).toFixed(2)}s infinite"/>`).join('')}
+    </svg>`;
+  }
+  if (w.id === 'clear') {
+    return `<svg viewBox="0 0 640 110">
+      ${baseMountain}
+      <circle cx="586" cy="34" r="20" fill="${col}" opacity="0.22" style="transform-origin:586px 34px;animation:sun-breathe 7s ease-in-out infinite"/>
+      <circle cx="586" cy="34" r="11" fill="${col}" opacity="0.42"/>
+      <path d="M510 82 Q554 72 604 80" fill="none" stroke="${sec}" stroke-width="1.2" opacity="0.45" style="animation:mist-glide 8s ease-in-out infinite"/>
+    </svg>`;
+  }
+  // cloudy / mist
+  return `<svg viewBox="0 0 640 110">
+    ${baseMountain}
+    <path d="M446 72 Q502 52 562 66 T648 56 L648 86 Q572 94 498 84 Z" fill="${col}" opacity="0.16" style="animation:mist-glide 9s ease-in-out infinite"/>
+    <path d="M482 92 Q548 76 616 88 L648 84 L648 106 L482 106 Z" fill="${sec}" opacity="0.14" style="animation:mist-glide 11s ease-in-out 2s infinite"/>
+  </svg>`;
+}
+
+function renderLinearSvg(w, col, sec) {
+  if (w.id === 'rain' || w.id === 'storm') {
+    const ls = [[470,6,4.2],[510,12,4.8],[548,4,4.0],[586,10,4.6],[618,16,4.4]];
+    return `<svg viewBox="0 0 640 110">
+      <path d="M460 16 L632 16" stroke="${col}" stroke-width="0.6" stroke-dasharray="2 6" opacity="0.35"/>
+      ${ls.map(([x,y,d],i) => `<line x1="${x}" y1="${y}" x2="${x-6}" y2="${y+18}" stroke="${col}" stroke-width="1" stroke-linecap="round" style="animation:rain-fall ${d}s linear ${(i*0.55).toFixed(2)}s infinite"/>`).join('')}
+      ${w.id === 'storm' ? `<path d="M578 24 L570 42 L578 42 L572 58" fill="none" stroke="${sec}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" style="animation:storm-pulse 4.8s ease-in-out infinite"/>` : ''}
+    </svg>`;
+  }
+  if (w.id === 'snow') {
+    return `<svg viewBox="0 0 640 110">
+      ${[[512,24,6.4],[568,14,7.2],[610,28,6.8]].map(([x,y,d],i) => `<g style="animation:snow-drift ${d}s ease-in-out ${(i*1.1).toFixed(2)}s infinite" stroke="${col}" stroke-width="1" stroke-linecap="round"><line x1="${x}" y1="${y-6}" x2="${x}" y2="${y+6}"/><line x1="${x-5.2}" y1="${y-3}" x2="${x+5.2}" y2="${y+3}"/><line x1="${x-5.2}" y1="${y+3}" x2="${x+5.2}" y2="${y-3}"/></g>`).join('')}
+    </svg>`;
+  }
+  if (w.id === 'clear') {
+    return `<svg viewBox="0 0 640 110">
+      <g transform="translate(588 46)" stroke="${col}" stroke-width="1.1" fill="none" style="animation:sun-breathe 8s ease-in-out infinite">
+        <circle cx="0" cy="0" r="14" opacity="0.65"/>
+        <circle cx="0" cy="0" r="24" stroke-dasharray="2 6" opacity="0.4"/>
+      </g>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 640 110">
+    <g stroke="${col}" stroke-width="1.05" fill="none" stroke-linecap="round" style="animation:mist-glide 8.5s ease-in-out infinite">
+      <line x1="484" y1="36" x2="584" y2="36" opacity="0.45"/>
+      <line x1="518" y1="54" x2="624" y2="54" opacity="0.58"/>
+      <line x1="496" y1="72" x2="600" y2="72" opacity="0.38"/>
+    </g>
+  </svg>`;
+}
+
+function renderGlassAmbientHtml(w, col, sec, isDark) {
+  const a1 = isDark ? 0.28 : 0.22;
+  const a2 = isDark ? 0.22 : 0.16;
+  return `<div style="position:absolute;inset:0;overflow:hidden;">
+    <div style="position:absolute;top:-26px;right:10px;width:230px;height:130px;border-radius:999px;background:radial-gradient(circle, ${col} 0%, transparent 72%);opacity:${a1};filter:blur(18px);animation:orb-float 9s ease-in-out infinite;"></div>
+    <div style="position:absolute;bottom:-32px;left:18%;width:210px;height:110px;border-radius:999px;background:radial-gradient(circle, ${sec} 0%, transparent 74%);opacity:${a2};filter:blur(22px);animation:orb-float 11s ease-in-out 2s infinite reverse;"></div>
+  </div>`;
+}
+
+function renderEaveStripHtml(w, col, sec) {
+  return `<div style="position:absolute;top:0;left:0;right:0;height:22px;overflow:hidden;mask-image:linear-gradient(to bottom, #000 35%, transparent 100%);-webkit-mask-image:linear-gradient(to bottom, #000 35%, transparent 100%);">
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg, transparent 5%, color-mix(in srgb, ${col} 24%, transparent) 45%, color-mix(in srgb, ${sec} 22%, transparent) 78%, transparent 100%);"></div>
+    <svg viewBox="0 0 640 26" style="width:100%;height:100%">
+      ${w.id === 'rain' || w.id === 'storm'
+        ? [80,170,255,340,430,520,590].map((x,i)=>`<line x1="${x}" y1="0" x2="${x-4}" y2="16" stroke="${col}" stroke-width="1.15" opacity="0.65" style="animation:rain-fall ${3.2+(i%3)*0.6}s linear ${(i*0.4).toFixed(2)}s infinite"/>`).join('')
+        : w.id === 'snow'
+          ? [90,190,295,410,515,595].map((x,i)=>`<circle cx="${x}" cy="6" r="2.2" fill="${col}" opacity="0.75" style="animation:snow-drift ${4.8+(i%3)*0.7}s ease-in-out ${(i*0.5).toFixed(2)}s infinite"/>`).join('')
+          : `<path d="M0 10 Q160 2 320 10 T640 10" fill="none" stroke="${col}" stroke-width="1.5" opacity="0.5" style="animation:mist-glide 7s ease-in-out infinite"/>`}
+    </svg>
+  </div>`;
+}
+
+const STYLES = [
+  {
+    key: 'gif-silk',
+    title: '1. 柔光丝雾慢速 GIF（现行 v5.0 内置）',
+    tag: '基准方案 · 已内置',
+    rec: false,
+    src: 'src/theme/gif-builder.mjs (32帧 5–6s 无缝循环)',
+    desc: '全幅超慢速柔和天象动画，配合护眼遮罩，氛围感完整，且可直接供 Kettu Mix 混搭给第三方主题。',
+    pros: ['真动画全幅氛围', '支持 Kettu 混搭', '已全量内置 6 种天气']
+  },
+  {
+    key: 'pixel-lofi',
+    title: '2. Lo-Fi 像素窗景风',
+    tag: '像素伴侣绝配',
+    rec: true,
+    src: '像素风步进动效 (steps / crispEdges)',
+    desc: '锐利像素雨丝、像素雪花、像素日光与像素云块，与像素小狐狸/三花猫/像素箭头浑然一体。',
+    pros: ['风格高度统一', '仅落点在右侧留白', '复古温暖治愈']
+  },
+  {
+    key: 'ink-weather',
+    title: '3. 东方水墨气象留白风',
+    tag: '配 24 节气绝佳',
+    rec: true,
+    src: '纯矢量 SVG + CSS 极缓动 (~25KB)',
+    desc: '右侧远山淡墨叠轻雨涟漪、慢雪或流岚，左侧 80% 完全纯净留白，与水墨 24 节气无缝联动。',
+    pros: ['极轻体积 ~25KB', '绝不遮挡文字', '与水墨节气一套美学']
+  },
+  {
+    key: 'linear-geo',
+    title: '4. 极简几何细线气象风',
+    tag: '极客克制推荐',
+    rec: true,
+    src: '1px 细线矢量微动 (~18KB)',
+    desc: '借鉴 Linear / Spotkit 极简语言：超细雨线、几何六棱雪晶、虚线日轨与轻水平雾线，冷静利落。',
+    pros: ['开发工具高级感', '深浅模式同样干净', '可叠在任意底纹上']
+  },
+  {
+    key: 'glass-aura',
+    title: '5. 玻璃拟态柔焦色温光',
+    tag: '零颗粒最护眼',
+    rec: false,
+    src: '纯 CSS 弥散光团 + Blur (~3KB)',
+    desc: '完全不画具象雨雪颗粒，仅以随天气色温慢速呼吸的柔焦弥散光团表达晴/云/雨/雪/雷氛围。',
+    pros: ['纯 CSS 仅 3KB', '零视觉噪音', '与任何字体/精灵百搭']
+  },
+  {
+    key: 'top-eave',
+    title: '6. 顶部微气候窗檐带',
+    tag: '极致专注留白',
+    rec: false,
+    src: '顶缘 22px 渐变遮罩气象条 (~15KB)',
+    desc: '输入框主体 100% 保持纯净原色，只在顶部 22px 窄窗檐呈现一丝微雨/雪点/岚线，彻底零打扰。',
+    pros: ['文字区 100% 纯净', '极度克制耐看', '与静态底图零冲突']
+  }
+];
+
+const state = {
+  theme: 'dark',
+  weatherId: 'rain',
+  showBeam: false,
+  showFox: false,
+  opacity: 0.8,
+  blur: 0
+};
+
+function renderWeatherBar() {
+  const bar = document.getElementById('weather-bar');
+  bar.innerHTML = '';
+  const isDark = state.theme === 'dark';
+  WEATHERS.forEach((w) => {
+    const col = isDark ? w.dark : w.light;
+    const btn = document.createElement('button');
+    btn.className = 'w-btn' + (w.id === state.weatherId ? ' active' : '');
+    btn.innerHTML = `<span class="dot" style="background:${col}"></span>${w.zh} ${w.en} <span style="opacity:.65;font-size:11px">${w.temp}</span>`;
+    btn.onclick = () => { state.weatherId = w.id; renderAll(); };
+    bar.appendChild(btn);
+  });
+}
+
+function renderAll() {
+  const isDark = state.theme === 'dark';
+  const w = WEATHERS.find((x) => x.id === state.weatherId) || WEATHERS[2];
+  const col = isDark ? w.dark : w.light;
+  const ink = isDark ? '#cfd8e3' : '#2c3440';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.documentElement.style.setProperty('--w-col', col);
+  document.getElementById('cur-w-badge').textContent = `${w.zh} ${w.temp} · ${w.note}`;
+
+  renderWeatherBar();
+
+  const grid = document.getElementById('compare-grid');
+  grid.className = 'compare-grid' + (state.showBeam ? ' show-beam' : '') + (state.showFox ? ' show-fox' : '');
+  grid.innerHTML = '';
+
+  const filterCss = state.blur > 0 ? `blur(${state.blur}px)` : 'none';
+
+  STYLES.forEach((st) => {
+    let mediaHtml = '';
+    if (st.key === 'gif-silk') {
+      mediaHtml = `
+        <img class="bg-gif" src="bg/${w.id}-${state.theme}.gif" alt="${w.id}" style="filter:${filterCss};opacity:${state.opacity};" />
+        <div class="bg-scrim"></div>`;
+    } else if (st.key === 'pixel-lofi') {
+      mediaHtml = `<div class="art-layer" style="opacity:${state.opacity};filter:${filterCss};">${renderPixelSvg(w, col, w.sec)}</div>`;
+    } else if (st.key === 'ink-weather') {
+      mediaHtml = `<div class="art-layer" style="opacity:${state.opacity};filter:${filterCss};">${renderInkSvg(w, col, w.sec, ink)}</div>`;
+    } else if (st.key === 'linear-geo') {
+      mediaHtml = `<div class="art-layer" style="opacity:${state.opacity};filter:${filterCss};">${renderLinearSvg(w, col, w.sec)}</div>`;
+    } else if (st.key === 'glass-aura') {
+      mediaHtml = `<div class="art-layer" style="opacity:${state.opacity};">${renderGlassAmbientHtml(w, col, w.sec, isDark)}</div>`;
+    } else {
+      mediaHtml = `<div class="art-layer" style="opacity:${state.opacity};filter:${filterCss};">${renderEaveStripHtml(w, col, w.sec)}</div>`;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'style-card';
+    card.innerHTML = `
+      <div>
+        <div class="sc-title">${st.title} <span class="sc-tag ${st.rec ? 'rec' : ''}">${st.tag}</span></div>
+        <div class="sc-src">${st.src}</div>
+      </div>
+      <div class="sc-desc">${st.desc}</div>
+      <div class="mock-stage">
+        <div class="composer-wrap">
+          <div class="composer-box">
+            ${mediaHtml}
+            <img class="fox-overlay" src="sp/fox-working.gif" alt="fox" />
+            <div class="comp-text">
+              当前实时天气：${w.zh} ${w.temp}（${w.note}），保持输入框打字清晰护眼。
+              <small>可叠加双彗星边框流光或四态像素精灵实时预览兼容性</small>
+            </div>
+            <div class="comp-foot">
+              <div class="comp-pills"><span>+ 附件</span><span>${w.zh} · ${w.temp}</span></div>
+              <div class="comp-send">${SEND_ICON}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="pros-row">${st.pros.map((p) => `<span class="pro-pill">✓ ${p}</span>`).join('')}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll('#theme-seg button').forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll('#theme-seg button').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    state.theme = btn.dataset.val;
+    renderAll();
+  };
+});
+document.getElementById('btn-beam').onclick = (e) => {
+  state.showBeam = !state.showBeam;
+  e.target.classList.toggle('on', state.showBeam);
+  renderAll();
+};
+document.getElementById('btn-fox').onclick = (e) => {
+  state.showFox = !state.showFox;
+  e.target.classList.toggle('on', state.showFox);
+  renderAll();
+};
+document.getElementById('sl-op').oninput = (e) => {
+  state.opacity = Number(e.target.value) / 100;
+  document.getElementById('val-op').textContent = `${e.target.value}%`;
+  renderAll();
+};
+document.getElementById('sl-blur').oninput = (e) => {
+  state.blur = Number(e.target.value);
+  document.getElementById('val-blur').textContent = `${state.blur}px`;
+  renderAll();
+};
+
+renderAll();
+</script>
+</body>
+</html>
