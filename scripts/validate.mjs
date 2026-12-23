@@ -1,27 +1,21 @@
 /**
- * Comprehensive v0.1.0 5-Layer Composer Studio Validation Suite (`validate.mjs`)
+ * Comprehensive v0.1.0 Composer Aura Validation Suite (`validate.mjs`)
  *
  * Verifies:
- *  1. STRICT COMPOSER-ONLY GUARANTEE: zero global UI color/font keys in any theme.json
- *  2. 1 Custom Studio (`composer-studio`) + 5 Flagship Presets (`preset-*`) structure:
- *     - `composer-studio` exposes all 5 independent layer options (`backdrop-style`, `ambient-style`,
- *       `border-style`, `companion-style`, `perimeter-style`) + 3 fine-tuners = 8/8 native options,
- *       with matching `@container style(...)` rules for `--composer-shadow`, `--composer-border-width`,
- *       `--composer-min`, and `--composer-radius`!
- *     - Presets expose clean fine-tuning controls only (no bloated cross-theme switchers).
- *  3. Asset & Security Integrity across all 5 layers:
- *     - Dual Light & Dark 960x540 PNG previews
- *     - Safe SVGs across `assets/backgrounds/`, `assets/ambient/`, `assets/perimeter/`, `assets/icons/`
- *     - Valid animated GIF89a across `assets/sprites/*.gif`
- *     - Kettu `theme-css.ts` CSS allowlist across all themes & `dist/overlays-css/*.css`
- *  4. WCAG 2.1 Contrast Guardrails:
- *     - Direct composer text >= 7.0:1 & send button >= 4.5:1
- *     - Worst-case background scrim contrast over `backgrounds.composer` >= 4.5:1
- *  5. All 8 Open-Source Asset Importers + 5-Layer Hybrid Compiler roundtrip test
- *  6. Lossless Theme Overlay CLI test on mock Wisteria Mist theme
- *  7. Isolated QuickJS VM sandbox test of the decoupled v0.1.0 Plugin Runtime (`aura-pane`,
- *     `aura-guide-view`, `aura-export-form` -> `aura-css-view`, `aura-city-form`, and offline fallback,
- *     verifying zero dead visual settings forms!)
+ *  1. ZERO-PERMISSION OFFLINE PLUGIN GUARANTEE:
+ *     - Plugin ID `composer-aura`, 0 permissions, 0 session events, 0 dead settings,
+ *       0 pinned sidebar panes (`pane: true`), 0 hardcoded-path slash commands in dist.
+ *  2. STRICT COMPOSER-ONLY GUARANTEE:
+ *     - Zero global UI color/font keys, zero `backgrounds.composer` (0 Theme Home contrast warnings).
+ *  3. 1 Studio (8/8 options) + 5 Flagship Presets (4/4 options):
+ *     - Studio uses 1-bit subpixel color channels (`--composer-bg`, `--composer-fg`, `--composer-tray-bg`)
+ *       + `--composer-shadow` + `--composer-border-width`, freeing `--composer-min` & `--composer-radius`
+ *       with ZERO geometry jitter and evergreen Four-Seasons backdrops (no build-date freeze!).
+ *     - Presets expose 4 clean toggles (4-State Companion, Outer Perimeter Toggle, Motion Pace, Radius).
+ *  4. Asset, Security & WCAG 2.1 Contrast Integrity across all 5 layers & all 8 Studio accent palettes.
+ *  5. All 8 Open-Source Asset Importers + 5-Layer Hybrid Compiler + Automatic User Studio roundtrip.
+ *  6. Rewritten 5-Layer Lossless Theme Overlay CLI test on mock Wisteria Mist theme.
+ *  7. Strict Zero-Permission Offline QuickJS VM sandbox test of `sh.kettu/main.js`.
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -35,11 +29,11 @@ import { encodeRgbaFramesToGif, inspectGif, retimeGifLossless } from '../src/cor
 import { createZipBuffer, extractZipBuffer } from '../src/core/codecs/zip-codec.mjs';
 import { importAssetPack } from '../src/importers/index.mjs';
 import { createSlotRegistry } from '../src/core/registry.mjs';
-import { compileModularProfile } from '../src/core/compiler.mjs';
+import { compileModularProfile, compileUserStudioTheme } from '../src/core/compiler.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
-const pluginDir = path.join(projectRoot, 'dist', 'si-shi-aura');
+const pluginDir = path.join(projectRoot, 'dist', 'composer-aura');
 const themesRootDir = path.join(pluginDir, 'sh.kettu', 'themes');
 const overlaysCssDir = path.join(projectRoot, 'dist', 'overlays-css');
 
@@ -54,18 +48,6 @@ const FORBIDDEN_GLOBAL_COLOR_KEYS = new Set([
   'message-agent-bg',
   'code-block-border',
   'sidebar-item-fg'
-]);
-
-const ALLOWED_BG_POSITIONS = new Set([
-  'center',
-  'top',
-  'bottom',
-  'left',
-  'right',
-  'top left',
-  'top right',
-  'bottom left',
-  'bottom right'
 ]);
 
 function parseHex(hex) {
@@ -90,9 +72,6 @@ function contrastRatioRgb(rgbA, rgbB) {
 }
 function contrastRatio(hexA, hexB) {
   return contrastRatioRgb(parseHex(hexA), parseHex(hexB));
-}
-function compositeOver(fgRgb, alpha, bgRgb) {
-  return [0, 1, 2].map((i) => Math.round(fgRgb[i] * alpha + bgRgb[i] * (1 - alpha)));
 }
 
 function checkPngHeader(filePath) {
@@ -140,6 +119,8 @@ function checkComposerOnlyTheme(slug, themeDir, themeJson, themeCss) {
   assert.equal(themeJson.kettuTheme, 2);
   assert(!themeJson.fonts, `${slug}: must not override global Kettu fonts`);
   assert(Array.isArray(themeJson.options) && themeJson.options.length <= 8, `${slug}: options must be <= 8`);
+  assert(!themeJson.light.backgrounds && !themeJson.dark.backgrounds, `${slug}: must omit backgrounds.composer to maintain 0 Theme Home contrast warnings`);
+
   if (themeJson.tokens && typeof themeJson.tokens['composer-border-width'] === 'number') {
     const bw = themeJson.tokens['composer-border-width'];
     assert(bw >= 0.5 && bw <= 4, `${slug}: tokens.composer-border-width (${bw}) must be in [0.5, 4]`);
@@ -150,10 +131,6 @@ function checkComposerOnlyTheme(slug, themeDir, themeJson, themeCss) {
         const bw = ch.patch?.tokens?.['composer-border-width'];
         if (typeof bw === 'number') {
           assert(bw >= 0.5 && bw <= 4, `${slug}/${opt.id}/${ch.value}: composer-border-width (${bw}) must be in [0.5, 4]`);
-        }
-        const rad = ch.patch?.tokens?.['composer-radius'];
-        if (typeof rad === 'number') {
-          assert(Number.isInteger(rad) && rad >= 10 && rad <= 26, `${slug}/${opt.id}/${ch.value}: composer-radius (${rad}) must be integer in [10, 26]`);
         }
         const easing = ch.patch?.tokens?.['motion-easing'];
         if (easing !== undefined) {
@@ -170,7 +147,6 @@ function checkComposerOnlyTheme(slug, themeDir, themeJson, themeCss) {
   checkPngHeader(path.join(themeDir, 'assets', 'preview-dark.png'));
   checkSafeSvg(path.join(themeDir, 'assets', 'icons', 'ui-send.svg'));
 
-  let backdropCount = 0;
   let checkedPairs = 0;
 
   for (const mode of ['light', 'dark']) {
@@ -185,33 +161,9 @@ function checkComposerOnlyTheme(slug, themeDir, themeJson, themeCss) {
     const sendRatio = contrastRatio(colors['composer-send-fg'], colors['composer-send-bg']);
     assert(sendRatio >= 4.5, `Composer send button contrast fail [${slug}/${mode}] = ${sendRatio.toFixed(2)}`);
     checkedPairs += 2;
-
-    const bgs = themeJson[mode].backgrounds || {};
-    const bgKeys = Object.keys(bgs);
-    if (bgKeys.length > 0) {
-      assert.deepEqual(bgKeys, ['composer'], `${slug}/${mode}: must define ONLY backgrounds.composer`);
-      const bgSpec = bgs.composer;
-      assert(bgSpec && /\.(gif|svg|png|webp|jpg)$/i.test(bgSpec.src), `${slug}/${mode}: composer background must be valid media`);
-      if (bgSpec.position) {
-        assert(ALLOWED_BG_POSITIONS.has(bgSpec.position), `${slug}/${mode}: invalid Kettu background position "${bgSpec.position}"`);
-      }
-      checkMediaAsset(path.join(themeDir, bgSpec.src));
-      backdropCount++;
-
-      // Exact Kettu worst-case contrast check over scrim overlay
-      const fgRgb = parseHex(colors['composer-fg']);
-      const ovRgb = parseHex(bgSpec.overlay);
-      const worstUnder = mode === 'light' ? [0, 0, 0] : [255, 255, 255];
-      const effectiveBg = compositeOver(ovRgb, bgSpec.overlayOpacity, worstUnder);
-      const scrimRatio = contrastRatioRgb(fgRgb, effectiveBg);
-      assert(
-        scrimRatio >= 4.5,
-        `${slug}/${mode}: worst-case scrim contrast ${scrimRatio.toFixed(2)} < 4.5 (overlayOpacity=${bgSpec.overlayOpacity})`
-      );
-    }
   }
 
-  // Verify any backdrop choice option (`backdrop-style`) uses safe near-white/dark composer-bg tokens (0 Theme Home contrast warnings!)
+  // Verify 1-bit color channel choices maintain ultra-high contrast
   const bgOpt = themeJson.options.find((o) => o.id === 'backdrop-style');
   if (bgOpt) {
     assert(bgOpt.choices.length <= 12, `${slug}: backdrop-style choices must be <= 12`);
@@ -223,18 +175,35 @@ function checkComposerOnlyTheme(slug, themeDir, themeJson, themeCss) {
     }
   }
 
+  const accOpt = themeJson.options.find((o) => o.id === 'accent-style');
+  if (accOpt) {
+    for (const ch of accOpt.choices) {
+      const lSend = ch.patch?.light?.colors?.['composer-send-bg'];
+      const lFg = ch.patch?.light?.colors?.['composer-send-fg'] || '#ffffff';
+      const dSend = ch.patch?.dark?.colors?.['composer-send-bg'];
+      const dFg = ch.patch?.dark?.colors?.['composer-send-fg'] || '#14171c';
+      if (lSend) {
+        assert(contrastRatio(lFg, lSend) >= 4.5, `${slug}/accent/${ch.value} light send contrast < 4.5`);
+        checkedPairs++;
+      }
+      if (dSend) {
+        assert(contrastRatio(dFg, dSend) >= 4.5, `${slug}/accent/${ch.value} dark send contrast < 4.5`);
+        checkedPairs++;
+      }
+    }
+  }
+
   checkSafeKettuCss(themeCss, `${slug}/theme.css`);
   assert(themeCss.includes('.ui-ccc__body'), `${slug}/theme.css: missing .ui-ccc__body Mix passthrough fix`);
   assert(themeCss.includes('.ui-ccc__write'), `${slug}/theme.css: missing .ui-ccc__write visible card rules`);
 
-  // Verify every local asset URL referenced in theme.css exists and passes safety validation!
   let cssAssetCount = 0;
   for (const m of themeCss.matchAll(/url\(['"](assets\/[^'"]+)['"]\)/g)) {
     checkMediaAsset(path.join(themeDir, m[1]));
     cssAssetCount++;
   }
 
-  return { checkedPairs, backdropCount, cssAssetCount };
+  return { checkedPairs, cssAssetCount };
 }
 
 function testLosslessThemeOverlayCli() {
@@ -263,7 +232,11 @@ function testLosslessThemeOverlayCli() {
     const outDir = path.join(tmpDir, 'out-wisteria');
     const res = applyComposerOverlayToTheme({
       themeSourcePath: mockDir,
-      effect: 'rain',
+      backdrop: 'snowfield-frost',
+      ambient: 'snowfall',
+      border: 'ice-crystal',
+      companion: 'fox',
+      perimeter: 'snow-crown',
       outDir
     });
     const outJson = JSON.parse(fs.readFileSync(path.join(res.targetDir, 'theme.json'), 'utf8'));
@@ -271,112 +244,83 @@ function testLosslessThemeOverlayCli() {
 
     assert.equal(outJson.light.colors['bg-app'], '#faf8ff', 'Overlay CLI must preserve original theme colors');
     assert.equal(outJson.dark.colors['primary-from'], '#b39ef0', 'Overlay CLI must preserve dark accent');
+    assert(!outJson.light.backgrounds && !outJson.dark.backgrounds, 'Overlay CLI must NOT inject backgrounds.composer (0 contrast warnings)');
     assert(outCss.includes('letter-spacing: 0.01em'), 'Overlay CLI must preserve original theme.css');
-    assert(outCss.includes('.ui-ccc__write'), 'Overlay CLI must append Composer Aura CSS');
-    console.log('[validate] Lossless Theme Overlay CLI test passed (preserved Wisteria Mist 100%).');
+    assert(outCss.includes('--ca-l1-img'), 'Overlay CLI must mount Layer 1 via --ca-l1-img');
+    assert(outCss.includes('inner-snowfall-light.svg'), 'Overlay CLI must mount Layer 2 inner ambient');
+    assert(outCss.includes('fox-working.gif'), 'Overlay CLI must mount Layer 4 companion');
+    assert(outCss.includes('cap-snow-crown-light.svg'), 'Overlay CLI must mount Layer 5 perimeter cap');
+    checkSafeKettuCss(outCss, 'overlay-cli:wisteria');
+    console.log('[validate] 5-Layer Lossless Theme Overlay CLI test passed (preserved Wisteria Mist 100%, 0 contrast warnings).');
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 
-async function testDecoupledSandboxRuntime() {
+async function testOfflineZeroPermissionToolkitRuntime() {
   const code = fs.readFileSync(path.join(pluginDir, 'sh.kettu', 'main.js'), 'utf8');
   const storage = new Map();
   const listeners = new Map();
-  let lastStatus = null;
-  let simulateOffline = false;
-
-  const mockSettings = {
-    city: 'auto',
-    statusLine: true,
-    statusStyle: 'minimal'
-  };
 
   const mockKettu = {
     on(event, fn) { listeners.set(event, fn); },
     async call(name, ...args) {
-      if (name === 'settings.get') return mockSettings[args[0]];
       if (name === 'storage.get') return storage.has(args[0]) ? structuredClone(storage.get(args[0])) : null;
       if (name === 'storage.set') { storage.set(args[0], structuredClone(args[1])); return null; }
       if (name === 'storage.delete') { storage.delete(args[0]); return null; }
-      if (name === 'status.set') { lastStatus = args[0]; return null; }
-      if (name === 'sessions.list') return { sessions: [{ id: 's1', state: 'running' }] };
-      if (name === 'network.fetch') {
-        if (simulateOffline) throw new Error('Offline');
-        const url = String(args[0]);
-        if (url.includes('get.geojs.io')) {
-          return {
-            status: 200,
-            headers: {},
-            body: JSON.stringify({ city: '杭州', region: '浙江', country: 'China', latitude: '30.2741', longitude: '120.1551' })
-          };
-        }
-        if (url.includes('api.open-meteo.com')) {
-          return {
-            status: 200,
-            headers: {},
-            body: JSON.stringify({
-              current: { temperature_2m: 5.2, apparent_temperature: 2.8, relative_humidity_2m: 58, weather_code: 71, wind_speed_10m: 8.4 }
-            })
-          };
-        }
-      }
-      throw new Error(`Unexpected call: ${name}`);
+      throw new Error(`Forbidden runtime call in zero-permission offline plugin: ${name}`);
     }
   };
 
   const sandbox = vm.createContext({
     kettu: mockKettu,
     console: { log() {}, warn() {}, error() {} },
-    setTimeout, clearTimeout, Date, Math, JSON, Map, Set, Array, Object, Number, String, Boolean, Error, encodeURIComponent
+    Date, Math, JSON, Map, Set, Array, Object, Number, String, Boolean, Error
   });
   vm.runInContext(code, sandbox, { filename: 'sh.kettu/main.js' });
 
-  // 1. Service Hub Pane (`aura-pane`) + Live Sky + 5-Layer Inventory
-  const pane = await listeners.get('view.data')({ view: 'aura-pane', params: {}, locale: 'zh-CN' });
-  assert(pane.fields.some((f) => f.value.includes('杭州')), 'Pane should show auto-located city');
-  assert(lastStatus && lastStatus.includes('飞雪'), 'Status line should reflect live weather code 71 (snow)');
+  // Verify no session events registered
+  assert(!listeners.has('session.toolFinished'), 'Must not listen to session.toolFinished');
+  assert(!listeners.has('session.turnEnded'), 'Must not listen to session.turnEnded');
+  assert(!listeners.has('session.needsUser'), 'Must not listen to session.needsUser');
 
-  // 2. Guide View (`aura-guide-view`)
-  const guide = await listeners.get('view.data')({ view: 'aura-guide-view', params: {}, locale: 'zh-CN' });
-  assert(guide.body.includes('自由定制') && guide.body.includes('aura-import'), 'Guide view must document v0.1.0 5-layer customization & imports');
-
-  // 3. Dedicated 3rd-Party CSS Exporter (`aura-export-form` -> `aura-css-view`)
-  const exportForm = await listeners.get('view.data')({ view: 'aura-export-form', params: {}, locale: 'zh-CN' });
-  assert(exportForm.fields.some((f) => f.key === 'innerAmbient'), 'Export form must expose Layer 2 innerAmbient');
-  assert(exportForm.fields.some((f) => f.key === 'borderStyle'), 'Export form must expose Layer 3 borderStyle');
-  assert(exportForm.fields.some((f) => f.key === 'perimeterStyle'), 'Export form must expose Layer 5 perimeterStyle');
+  // 1. Toolkit Export Form (`aura-toolkit-export`) — zero misleading companion field
+  const exportForm = await listeners.get('view.data')({ view: 'aura-toolkit-export', params: {}, locale: 'zh-CN' });
+  assert(exportForm.fields.some((f) => f.key === 'innerAmbient'), 'Toolkit form must expose Layer 2 innerAmbient');
+  assert(exportForm.fields.some((f) => f.key === 'borderStyle'), 'Toolkit form must expose Layer 3 borderStyle');
+  assert(exportForm.fields.some((f) => f.key === 'perimeterStyle'), 'Toolkit form must expose Layer 5 perimeterStyle');
+  assert(!exportForm.fields.some((f) => f.key === 'companionStyle'), 'Pure-CSS export form must NOT include non-exportable companionStyle');
 
   const submitRes = await listeners.get('view.action')({
-    view: 'aura-export-form',
+    view: 'aura-toolkit-export',
     action: 'export.submit',
     values: {
-      innerAmbient: 'snowfall',
-      borderStyle: 'ice-crystal',
-      perimeterStyle: 'snow-crown',
-      companionStyle: 'fox',
-      accentSource: 'theme',
+      innerAmbient: 'sakura-fall',
+      borderStyle: 'silk',
+      perimeterStyle: 'sakura-eave',
+      accentSource: 'sakura-mauve',
       motionTempo: 'serene',
       intensity: 'balanced'
     },
     locale: 'zh-CN'
   });
-  assert.equal(submitRes.open.view, 'aura-css-view', 'Export submit should jump directly to generated CSS view');
+  assert.equal(submitRes.open.view, 'aura-toolkit-css', 'Submit should jump directly to generated CSS & guide view');
 
-  const cssView = await listeners.get('view.data')({ view: 'aura-css-view', params: {}, locale: 'zh-CN' });
-  assert(cssView.body.includes('--perimeter=snow-crown'), 'CSS view should include 5-layer aura compose CLI command');
+  // 2. Generated CSS & Guide View (`aura-toolkit-css`)
+  const cssView = await listeners.get('view.data')({ view: 'aura-toolkit-css', params: {}, locale: 'zh-CN' });
+  assert(cssView.fields.some((f) => f.value.includes('apply-overlay.mjs')), 'CSS view must include unified apply-overlay.mjs CLI command');
   const cssMatch = /```css\n([\s\S]+?)\n```/.exec(cssView.body);
   assert(cssMatch, 'CSS view must include a fenced css block');
-  checkSafeKettuCss(cssMatch[1], 'runtime:aura-css-view');
+  checkSafeKettuCss(cssMatch[1], 'runtime:aura-toolkit-css');
   assert(cssMatch[1].includes('ca-pure-perim-drift'), 'Exported CSS must include Layer 5 pure-CSS outer perimeter particles');
 
-  // 4. Offline degradation
-  simulateOffline = true;
-  storage.delete('aura.weatherCache');
-  const offView = await listeners.get('view.data')({ view: 'aura-pane', params: { refresh: '1' }, locale: 'zh-CN' });
-  assert(offView.fields.some((f) => f.label === '今日节气'));
+  // 3. Command palette actions
+  const act1 = await listeners.get('action.run')({ action: 'open-aura-toolkit' });
+  assert.equal(act1.open.view, 'aura-toolkit-export');
+  const act2 = await listeners.get('action.run')({ action: 'open-aura-css' });
+  assert.equal(act2.open.view, 'aura-toolkit-css');
 
-  console.log('[validate] Decoupled v0.1.0 QuickJS runtime (Sky Hub + 5-Layer Guide + 3rd-Party CSS Exporter) passed.');
+  console.log('[validate] Zero-permission offline QuickJS toolkit runtime passed (0 network/session/status calls).');
 }
 
 function makeSolidPng(w, h, rgbaColor) {
@@ -479,7 +423,7 @@ function testModularImportersAnd5LayerCompiler() {
     const savedSvg = fs.readFileSync(path.join(svgRes.packDir, 'assets', 'ui-send.svg'), 'utf8');
     assert(!savedSvg.includes('<script') && !savedSvg.includes('onload='));
 
-    // Compile a full 5-Layer hybrid custom profile combining imported backdrop + inner snowfall + ice-crystal beam + imported pet + outer snow-crown!
+    // 1. Custom 5-Layer hybrid profile roundtrip
     const reg = createSlotRegistry(tmp);
     const customOutDir = path.join(tmp, 'compiled-5layer');
     const compiled = compileModularProfile({
@@ -498,25 +442,28 @@ function testModularImportersAnd5LayerCompiler() {
         options: { companionPosition: 'top-left', companionScale: 1.1 }
       },
       registry: reg,
-      outDir: customOutDir,
-      liveSolarId: 'dongzhi',
-      liveWeather: 'snow'
+      outDir: customOutDir
     });
     assert.equal(compiled.resolvedSlots.backdrop, 'lively-desk');
-    assert.equal(compiled.resolvedSlots.ambient, 'snowfall');
-    assert.equal(compiled.resolvedSlots.border, 'ice-crystal');
     assert.equal(compiled.resolvedSlots.companion, 'ase-hero');
-    assert.equal(compiled.resolvedSlots.perimeter, 'snow-crown');
 
     const compiledCss = fs.readFileSync(path.join(customOutDir, 'theme.css'), 'utf8');
     checkSafeKettuCss(compiledCss, 'compiled-5layer/theme.css');
     assert(compiledCss.includes('padding-left:'), 'top-left companion should apply safe padding-left');
-    assert(compiledCss.includes('inner-snowfall-light.svg'), 'Layer 2 inner snowfall SVG tile must overlay cleanly on top of Layer 1 static backdrop');
+    assert(compiledCss.includes('inner-snowfall-light.svg'), 'Layer 2 inner snowfall SVG tile must overlay cleanly');
     assert(compiledCss.includes('cap-snow-crown-light.svg'), 'Layer 5 outer 3D snow crown cap must be mounted');
-    assert(compiledCss.includes('particles-snow-crown-light.svg'), 'Layer 5 outer snowfall particles must be mounted');
     assert(fs.existsSync(path.join(customOutDir, 'assets', 'sprites', 'ase-hero-working.gif')));
 
-    console.log('[validate] All 8 open-source importers, codecs & 5-layer hybrid compiler roundtrip passed.');
+    // 2. Automatic Creator Studio (`composer-user-studio`) roundtrip
+    const userStudioOutDir = path.join(tmp, 'compiled-user-studio');
+    const userStudio = compileUserStudioTheme({ registry: reg, outDir: userStudioOutDir });
+    assert(userStudio && userStudio.slug === 'composer-user-studio', 'User Studio must auto-compile when user packs exist');
+    const uJson = JSON.parse(fs.readFileSync(path.join(userStudioOutDir, 'theme.json'), 'utf8'));
+    assert.equal(uJson.options.length, 8, 'User Studio must expose all 8 orthogonal Theme Home options');
+    assert(uJson.options.find((o) => o.id === 'backdrop-style').choices.some((c) => c.value === 'lively-desk'));
+    assert(uJson.options.find((o) => o.id === 'companion-style').choices.some((c) => c.value === 'ase-hero'));
+
+    console.log('[validate] All 8 open-source importers, 5-layer hybrid compiler & Creator User Studio roundtrip passed.');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -524,66 +471,85 @@ function testModularImportersAnd5LayerCompiler() {
 
 async function main() {
   const pluginJson = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
+  const ext = pluginJson.extensions['sh.kettu'];
+  assert.equal(pluginJson.name, 'composer-aura', 'Plugin ID must be unified to composer-aura');
   assert.equal(pluginJson.version, '0.1.0');
-  assert.equal(pluginJson.extensions['sh.kettu'].settings.length, 3, 'Plugin settings must strictly contain only the 3 live service settings');
-  assert(!pluginJson.extensions['sh.kettu'].views.some((v) => v.id === 'aura-settings-form'), 'Misleading fake aura-settings-form must be removed');
+  assert.equal(ext.permissions.length, 0, 'Plugin must request ZERO permissions');
+  assert.equal(ext.events.length, 0, 'Plugin must subscribe to ZERO session events');
+  assert.equal(ext.settings.length, 0, 'Plugin must expose ZERO dead/weather settings');
+  assert.equal(ext.views.length, 2, 'Plugin must expose exactly 2 on-demand toolkit views');
+  assert(ext.views.every((v) => !v.pane), 'Plugin must NOT claim a pinned sidebar pane');
+  assert(!fs.existsSync(path.join(pluginDir, 'sh.kettu', 'commands')), 'Distributable build must NOT ship machine-specific hardcoded slash commands');
 
   const subDirs = fs.readdirSync(themesRootDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
-  assert.equal(subDirs.length, 6, `Expected 6 themes (1 Studio + 5 Curated Presets), got ${subDirs.length}: ${subDirs.join(', ')}`);
-  assert(subDirs.includes('composer-studio'), 'Missing composer-studio 5-layer custom theme');
-  assert(subDirs.includes('preset-winter-snow'), 'Missing preset-winter-snow');
-  assert(subDirs.includes('preset-sakura-cloud'), 'Missing preset-sakura-cloud');
-  assert(subDirs.includes('preset-rainy-fox'), 'Missing preset-rainy-fox');
-  assert(subDirs.includes('preset-firefly-cat'), 'Missing preset-firefly-cat');
-  assert(subDirs.includes('preset-antigravity-aurora'), 'Missing preset-antigravity-aurora');
+  assert.equal(subDirs.length, 6, `Expected 6 themes (1 Studio + 5 Presets), got ${subDirs.length}: ${subDirs.join(', ')}`);
+  assert(subDirs.includes('composer-studio'));
+  assert(subDirs.includes('preset-winter-snow'));
+  assert(subDirs.includes('preset-sakura-cloud'));
+  assert(subDirs.includes('preset-rainy-fox'));
+  assert(subDirs.includes('preset-firefly-cat'));
+  assert(subDirs.includes('preset-antigravity-aurora'));
 
-  // Verify composer-studio exposes all 5 independent layer dropdowns + motion pace = 6 options (zero backgrounds.composer -> 0 Theme Home contrast warnings!)
+  // Verify composer-studio exposes 8/8 orthogonal options with ZERO geometry jitter
   const studioJson = JSON.parse(fs.readFileSync(path.join(themesRootDir, 'composer-studio', 'theme.json'), 'utf8'));
   const studioCss = fs.readFileSync(path.join(themesRootDir, 'composer-studio', 'theme.css'), 'utf8');
-  assert.equal(studioJson.options.length, 6, 'composer-studio must declare 6 clean Theme Home options');
-  assert(!studioJson.light.backgrounds && !studioJson.dark.backgrounds, 'composer-studio must not declare backgrounds.composer to keep 0 Theme Home contrast warnings');
-  assert(studioJson.options.some((o) => o.id === 'backdrop-style' && o.choices.length === 12), 'composer-studio missing 12 Layer 1 static backdrops');
-  assert(studioJson.options.some((o) => o.id === 'ambient-style' && o.choices.length === 8), 'composer-studio missing 8 Layer 2 inner animated effects');
-  assert(studioJson.options.some((o) => o.id === 'border-style' && o.choices.length === 7), 'composer-studio missing 7 Layer 3 state border beams');
-  assert(studioJson.options.some((o) => o.id === 'companion-style' && o.choices.length === 4), 'composer-studio missing 4 Layer 4 pet companions');
-  assert(studioJson.options.some((o) => o.id === 'perimeter-style' && o.choices.length === 6), 'composer-studio missing 6 Layer 5 outer perimeter effects');
+  assert.equal(studioJson.options.length, 8, 'composer-studio must declare all 8 orthogonal Theme Home options');
+  assert(studioJson.options.some((o) => o.id === 'backdrop-style' && o.choices.length === 12));
+  assert(studioJson.options.some((o) => o.id === 'ambient-style' && o.choices.length === 8));
+  assert(studioJson.options.some((o) => o.id === 'border-style' && o.choices.length === 7));
+  assert(studioJson.options.some((o) => o.id === 'companion-style' && o.choices.length === 4));
+  assert(studioJson.options.some((o) => o.id === 'perimeter-style' && o.choices.length === 6));
+  assert(studioJson.options.some((o) => o.id === 'accent-style' && o.choices.length === 8));
+  assert(studioJson.options.some((o) => o.id === 'motion-feel' && o.choices.length === 4));
+  assert(studioJson.options.some((o) => o.id === 'composer-radius-fine' && o.type === 'range'));
 
-  assert(studioCss.includes('@container style(--composer-bg:'), 'composer-studio missing Layer 1 @container style(--composer-bg)');
-  assert(studioCss.includes('@container style(--composer-shadow:'), 'composer-studio missing Layer 2 @container style(--composer-shadow)');
-  assert(studioCss.includes('@container style(--composer-border-width:'), 'composer-studio missing Layer 3 @container style(--composer-border-width)');
-  assert(studioCss.includes('@container style(--composer-min:'), 'composer-studio missing Layer 4 @container style(--composer-min)');
-  assert(studioCss.includes('@container style(--composer-radius:'), 'composer-studio missing Layer 5 @container style(--composer-radius)');
+  // Verify evergreen 4 seasons (no build-date freeze)
+  const bgChoiceIds = studioJson.options.find((o) => o.id === 'backdrop-style').choices.map((c) => c.value);
+  for (const sId of ['season-spring', 'season-summer', 'season-autumn', 'season-winter']) {
+    assert(bgChoiceIds.includes(sId), `composer-studio missing evergreen season backdrop: ${sId}`);
+  }
+
+  // Verify 1-bit signaling channels (zero --composer-min / --composer-radius jitter!)
+  assert(studioCss.includes('@container style(--composer-bg:'), 'Missing Layer 1 --composer-bg style query');
+  assert(studioCss.includes('@container style(--composer-shadow:'), 'Missing Layer 2 --composer-shadow style query');
+  assert(studioCss.includes('@container style(--composer-border-width:'), 'Missing Layer 3 --composer-border-width style query');
+  assert(studioCss.includes('@container style(--composer-fg:'), 'Missing Layer 4 --composer-fg style query');
+  assert(studioCss.includes('@container style(--composer-tray-bg:'), 'Missing Layer 5 --composer-tray-bg style query');
+  assert(!studioCss.includes('@container style(--composer-min:'), 'Layer 4 must not hijack --composer-min');
+  assert(!studioCss.includes('@container style(--composer-radius:'), 'Layer 5 must not hijack --composer-radius');
 
   let pairs = 0;
-  let backdrops = 0;
   let cssAssets = 0;
   for (const slug of subDirs) {
     const tDir = path.join(themesRootDir, slug);
     const tJson = JSON.parse(fs.readFileSync(path.join(tDir, 'theme.json'), 'utf8'));
     const tCss = fs.readFileSync(path.join(tDir, 'theme.css'), 'utf8');
     if (slug !== 'composer-studio') {
-      assert(!tJson.options.some((o) => o.id === 'composer-effect' || o.id === 'backdrop-style'), `${slug}: preset themes must stay clean without cross-theme switcher bloat`);
+      assert.equal(tJson.options.length, 4, `${slug}: curated presets must expose 4 thoughtful Theme Home controls`);
+      assert(tJson.options.some((o) => o.id === 'companion-style'), `${slug}: preset missing companion-style toggle`);
+      assert(tJson.options.some((o) => o.id === 'perimeter-toggle'), `${slug}: preset missing perimeter-toggle`);
+      assert(tCss.includes('@container style(--composer-fg:'), `${slug}: preset missing companion style query`);
+      assert(tCss.includes('@container style(--composer-tray-bg:'), `${slug}: preset missing perimeter toggle query`);
     }
     const r = checkComposerOnlyTheme(slug, tDir, tJson, tCss);
     pairs += r.checkedPairs;
-    backdrops += r.backdropCount;
     cssAssets += r.cssAssetCount;
   }
 
   const overlayFiles = fs.readdirSync(overlaysCssDir).filter((f) => f.endsWith('.css'));
-  assert(overlayFiles.length >= 6, 'Expected exported v0.1.0 5-layer overlays-css files');
+  assert(overlayFiles.length >= 6, 'Expected exported 5-layer overlays-css files');
   for (const f of overlayFiles) {
     checkSafeKettuCss(fs.readFileSync(path.join(overlaysCssDir, f), 'utf8'), `overlays-css/${f}`);
   }
 
   console.log(
-    `[validate] Verified ${subDirs.length} v0.1.0 themes (1 5-Layer Studio + 5 Curated Presets, 0 global overrides, ${backdrops} static backdrops, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
+    `[validate] Verified ${subDirs.length} composer-aura v0.1.0 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
   );
 
   testModularImportersAnd5LayerCompiler();
   testLosslessThemeOverlayCli();
-  await testDecoupledSandboxRuntime();
-  console.log('[validate] ALL v0.1.0 5-LAYER CHECKS PASSED.');
+  await testOfflineZeroPermissionToolkitRuntime();
+  console.log('[validate] ALL v0.1.0 COMPOSER AURA CHECKS PASSED.');
 }
 
 main().catch((err) => {

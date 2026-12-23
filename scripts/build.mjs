@@ -1,29 +1,34 @@
 /**
- * Zero-Dependency 5-Layer Composer Studio Build Pipeline (v0.1.0)
+ * Zero-Dependency 5-Layer Composer Aura Build Pipeline (v0.1.0)
  *
- * Compiles:
- *  - 1 All-in-One 5-Layer Live Custom Studio Theme (`composer-studio`)
- *  - 5 Curated Out-of-the-Box Flagship Preset Themes (+ any user `aura compose` profiles)
- *  - Decoupled QuickJS Runtime (`sh.kettu/main.js`) & Slash Commands
- *  - Ready-to-paste 5-Layer Pure-CSS Overlays (`dist/overlays-css/*.css`)
+ * Compiles into `dist/composer-aura/`:
+ *  - 1 All-in-One 8-Option Live Custom Studio Theme (`composer-studio`)
+ *  - 5 Curated 4-Option Flagship Preset Themes (+ any user `aura.user.json` profiles)
+ *  - Optional Automatic Creator Studio (`composer-user-studio`) when `packs/user/` has assets
+ *  - Zero-Permission Offline On-Demand Toolkit Runtime (`sh.kettu/main.js`)
+ *  - Ready-to-paste Pure-CSS Overlays (`dist/overlays-css/*.css`)
+ *
+ * Distributable builds do NOT emit machine-specific `/aura-*` slash commands.
+ * Pass `--dev-commands` only when generating local-only developer commands.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildPluginManifest } from '../src/manifest.mjs';
-import { SOLAR_TERM_CATALOG } from '../src/theme/palette/solar-terms.mjs';
 import { writePluginIcon } from '../src/theme/assets-builder.mjs';
 import { generateAdditiveComposerCss } from '../src/theme/overlay/additive-css.mjs';
 import { createSlotRegistry, loadAuraConfig } from '../src/core/registry.mjs';
-import { compileModularProfile, compileStudioTheme } from '../src/core/compiler.mjs';
+import {
+  compileModularProfile,
+  compileStudioTheme,
+  compileUserStudioTheme
+} from '../src/core/compiler.mjs';
 import { renderPresetPreviewImages } from './render-previews.mjs';
-import { resolveSolarTermInfo } from '../src/runtime/modules/solar-term.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
-const pluginOutDir = path.join(projectRoot, 'dist', 'si-shi-aura');
+const pluginOutDir = path.join(projectRoot, 'dist', 'composer-aura');
 const themesRootDir = path.join(pluginOutDir, 'sh.kettu', 'themes');
-const commandsOutDir = path.join(pluginOutDir, 'sh.kettu', 'commands');
 const overlaysCssDir = path.join(projectRoot, 'dist', 'overlays-css');
 
 function parseCliArgs(argv) {
@@ -31,6 +36,7 @@ function parseCliArgs(argv) {
   for (const arg of argv) {
     const m = /^--([a-z-]+)=(.+)$/.exec(arg);
     if (m) out[m[1]] = m[2].trim();
+    else if (/^--([a-z-]+)$/.test(arg)) out[arg.slice(2)] = true;
   }
   return out;
 }
@@ -38,10 +44,6 @@ function parseCliArgs(argv) {
 function bundleRuntimeToQuickJs(inventorySnapshot) {
   const orderedFiles = [
     'src/theme/overlay/additive-css.mjs',
-    'src/runtime/registry.mjs',
-    'src/runtime/modules/solar-term.mjs',
-    'src/runtime/modules/weather.mjs',
-    'src/runtime/modules/session-state.mjs',
     'src/runtime/modules/interaction.mjs',
     'src/runtime/index.mjs'
   ];
@@ -58,7 +60,7 @@ function bundleRuntimeToQuickJs(inventorySnapshot) {
 
   return [
     "'use strict';",
-    '/* Compiled single-file QuickJS runtime for Kettu plugin si-shi-aura v0.1.0 */',
+    '/* Compiled zero-permission offline QuickJS toolkit for Kettu plugin composer-aura v0.1.0 */',
     '(function () {',
     snapshotBanner,
     chunks.join('\n\n'),
@@ -67,23 +69,20 @@ function bundleRuntimeToQuickJs(inventorySnapshot) {
   ].join('\n');
 }
 
-function buildCommands(commandsDir) {
+function buildLocalDevCommands(commandsDir) {
+  fs.mkdirSync(commandsDir, { recursive: true });
   const auraCli = path.join(projectRoot, 'src', 'cli', 'aura.mjs').replace(/\\/g, '/');
-  const syncScript = path.join(projectRoot, 'src', 'sync', 'sync-theme.mjs').replace(/\\/g, '/');
   const overlayScript = path.join(projectRoot, 'src', 'overlay', 'apply-overlay.mjs').replace(/\\/g, '/');
 
   fs.writeFileSync(
     path.join(commandsDir, 'aura-import.md'),
     [
       '---',
-      'description: 导入外部素材包（Aseprite/SpriteSheet/VPet/VS Code Pets/Shimeji/Lively/GIF/PNG/SVG/ZIP）到灵框五层资产库',
+      'description: [本地创作者] 导入外部素材包到灵框五层资产库并写入 packs/user/',
       '---',
       '',
-      '请把用户提供的素材文件、目录或 ZIP 包导入「灵框 · 输入框动态微境」五层资产库：',
-      '',
       `1. 运行：\`node "${auraCli}" import $ARGUMENTS\``,
-      '2. 汇报识别到的素材格式、目标图层（backdrop/ambient/border/companion/perimeter/icon）与注册 ID。',
-      '3. 如用户希望直接应用，继续调用 `compose` 并重构建插件。',
+      '2. 如需直接在 Theme Home 使用，运行 `npm run build`（自动编译「灵框 · 我的素材」工作室）并提示用户在 Kettu 中重新加载插件。',
       ''
     ].join('\n'),
     'utf8'
@@ -93,41 +92,11 @@ function buildCommands(commandsDir) {
     path.join(commandsDir, 'aura-compose.md'),
     [
       '---',
-      'description: 自由混搭五大核心视觉图层（静态底纹/框内动态/边框状态流光/四态精灵/外围覆盖与粒子）并生成主题预设',
+      'description: [本地创作者] 混搭五大图层生成个人主题（写入 gitignored aura.user.json）并重构建',
       '---',
-      '',
-      '请按用户要求组合「灵框」五大独立图层并自动重构建插件：',
       '',
       `1. 运行：\`node "${auraCli}" compose $ARGUMENTS\``,
-      '2. 汇报生成的主题名称、五层配置明细（backdrop/ambient/border/companion/perimeter），并提醒用户在 Kettu 中重新加载插件生效。',
-      ''
-    ].join('\n'),
-    'utf8'
-  );
-
-  fs.writeFileSync(
-    path.join(commandsDir, 'aura-packs.md'),
-    [
-      '---',
-      'description: 查看当前已注册的五大核心视觉图层素材清单，以及内置自由定制与预制主题',
-      '---',
-      '',
-      `1. 运行：\`node "${auraCli}" list\` 与 \`node "${auraCli}" profiles\``,
-      '2. 以清晰表格向用户展示各图层（静态底纹/框内动态/边框流光/四态精灵/外围粒子）可用 ID 与当前主题矩阵。',
-      ''
-    ].join('\n'),
-    'utf8'
-  );
-
-  fs.writeFileSync(
-    path.join(commandsDir, 'aura-sync.md'),
-    [
-      '---',
-      'description: 按电脑当前位置同步今日二十四节气与实时天象并重构建灵框主题包',
-      '---',
-      '',
-      `1. 运行：\`node "${syncScript}" $ARGUMENTS\`（不传参数即按本机位置自动定位）。`,
-      '2. 汇报识别到的本机位置、实时天气温度、今日节气与物候。',
+      '2. 提醒用户在 Kettu 插件页点击「重新加载」，再前往「已安装 › 主题」启用新生成的主题。',
       ''
     ].join('\n'),
     'utf8'
@@ -137,11 +106,11 @@ function buildCommands(commandsDir) {
     path.join(commandsDir, 'aura-overlay.md'),
     [
       '---',
-      'description: 将灵框输入框五层美化效果无损叠加到任意已安装的第三方全局主题',
+      'description: [本地创作者] 将灵框五层美化无损叠加到任意第三方全局主题包',
       '---',
       '',
-      `1. 运行：\`node "${overlayScript}" $ARGUMENTS\`。`,
-      '2. 汇报生成的增强主题包路径。',
+      `1. 运行：\`node "${overlayScript}" $ARGUMENTS\``,
+      '2. 汇报生成的增强主题包路径，并提示用户在 Kettu 中本地安装该主题文件夹。',
       ''
     ].join('\n'),
     'utf8'
@@ -150,19 +119,20 @@ function buildCommands(commandsDir) {
 
 function buildDistReadme(profiles, summary) {
   const lines = [
-    '# 灵框 · 输入框动态微境 (`si-shi-aura` v0.1.0 5-Layer Modular Studio)',
+    '# 灵框 · 输入框动态微境 (`composer-aura` v0.1.0)',
     '',
-    '**100% 保持 Kettu 其余界面原貌，将输入框美化正交解耦为五大独立图层：静态底纹 · 框内动态 · 边框状态流光 · 四态精灵 · 外围积雪与粒子！**',
+    '**100% 仅美化底部输入框，保持 Kettu 其余界面原貌；零权限、纯离线、零对比度警告！**',
     '',
-    `- 已注册素材统计：backdrop=${summary.backdrop.total} / ambient=${summary.ambient.total} / border=${summary.border.total} / companion=${summary.companion.total} / perimeter=${summary.perimeter.total} / icon=${summary.icon.total}`,
-    '- 产品解耦设计：内置主题视觉配置 100% 收口至 Kettu「主题定制页」所见即所得实时切换；插件本体提供实时节气天象状态栏、素材导入管理与第三方主题 CSS 导出服务。',
+    `- 内置五层资产统计：底纹=${summary.backdrop.total} · 框内动态=${summary.ambient.total} · 边框流光=${summary.border.total} · 四态精灵=${summary.companion.total} · 外围装饰=${summary.perimeter.total} · 发送图标=${summary.icon.total}`,
+    '- **路径 A（原生界面用户）**：前往 `市场 › 已安装 › 主题`，启用「灵框 · 自由定制」（8 项零重载热切）或任意「5 套场景预制」（4 项轻量微调）。',
+    '- **路径 B（第三方全局主题用户）**：按需打开「灵框叠加工具箱」生成纯 CSS 粘贴至当前主主题的「自定义 CSS」，即可保留 Nord / Wisteria Mist 等全局主题。',
     '',
-    '## 内置主题矩阵（1 个自由定制 + 5 个精品预制）',
+    '## 内置主题矩阵',
     ''
   ];
   for (const p of profiles) {
     const s = p.resolvedSlots;
-    const tag = p.studio ? '【自由定制主主题】' : '【精品预制】';
+    const tag = p.studio ? '【自由定制工作室】' : '【场景预制】';
     lines.push(
       `- ${tag} **${p.name}** (\`${p.slug}\`): ①底纹=\`${s.backdrop}\` · ②动态=\`${s.ambient}\` · ③流光=\`${s.border}\` · ④精灵=\`${s.companion}\` · ⑤外围=\`${s.perimeter}\``
     );
@@ -171,7 +141,7 @@ function buildDistReadme(profiles, summary) {
   return lines.join('\n');
 }
 
-function exportReadyToPasteOverlays(liveTerm, liveWeather) {
+function exportReadyToPasteOverlays() {
   fs.rmSync(overlaysCssDir, { recursive: true, force: true });
   fs.mkdirSync(overlaysCssDir, { recursive: true });
 
@@ -210,9 +180,7 @@ function exportReadyToPasteOverlays(liveTerm, liveWeather) {
         intensity: 'balanced',
         stateEffects: true,
         accentSource: 'theme',
-        solarTerm: liveTerm,
-        motionTempo: 'serene',
-        liveWeather
+        motionTempo: 'serene'
       }),
       'utf8'
     );
@@ -243,17 +211,11 @@ function measurePackageFootprint(dir) {
 
 function main() {
   const args = parseCliArgs(process.argv.slice(2));
-  const autoSolar = resolveSolarTermInfo(new Date()).term.id;
-  const targetSolar = args.solar || autoSolar;
-  const targetWeather = args.weather || 'cloudy';
-  const liveTerm = SOLAR_TERM_CATALOG.find((t) => t.id === targetSolar) || SOLAR_TERM_CATALOG[23];
-
   const registry = createSlotRegistry(projectRoot);
   const config = loadAuraConfig(projectRoot);
 
   fs.rmSync(pluginOutDir, { recursive: true, force: true });
   fs.mkdirSync(themesRootDir, { recursive: true });
-  fs.mkdirSync(commandsOutDir, { recursive: true });
 
   fs.writeFileSync(path.join(pluginOutDir, 'plugin.json'), JSON.stringify(buildPluginManifest(), null, 2) + '\n', 'utf8');
   writePluginIcon(pluginOutDir);
@@ -265,15 +227,12 @@ function main() {
       ? compileStudioTheme({
           profile,
           outDir,
-          liveSolarId: targetSolar,
           pluginVersion: '0.1.0'
         })
       : compileModularProfile({
           profile,
           registry,
           outDir,
-          liveSolarId: targetSolar,
-          liveWeather: targetWeather,
           pluginVersion: '0.1.0'
         });
 
@@ -290,7 +249,28 @@ function main() {
     compiledProfiles.push(compiled);
   }
 
-  exportReadyToPasteOverlays(liveTerm, targetWeather);
+  // Optional automatic Creator Studio (`composer-user-studio`) when `packs/user/` contains backdrops or companions
+  const userStudioDir = path.join(themesRootDir, 'composer-user-studio');
+  const userStudioCompiled = compileUserStudioTheme({
+    registry,
+    outDir: userStudioDir,
+    pluginVersion: '0.1.0'
+  });
+  if (userStudioCompiled) {
+    renderPresetPreviewImages(
+      {
+        slug: userStudioCompiled.slug,
+        name: userStudioCompiled.name,
+        studio: true,
+        defaultShape: 'balanced',
+        previewMeta: userStudioCompiled.previewMeta
+      },
+      userStudioDir
+    );
+    compiledProfiles.push(userStudioCompiled);
+  }
+
+  exportReadyToPasteOverlays();
 
   const summary = registry.summary();
   fs.writeFileSync(path.join(pluginOutDir, 'README.md'), buildDistReadme(compiledProfiles, summary), 'utf8');
@@ -306,7 +286,9 @@ function main() {
   });
   fs.writeFileSync(path.join(pluginOutDir, 'sh.kettu', 'main.js'), mainJs, 'utf8');
 
-  buildCommands(commandsOutDir);
+  if (args['dev-commands']) {
+    buildLocalDevCommands(path.join(pluginOutDir, 'sh.kettu', 'commands'));
+  }
 
   const footprint = measurePackageFootprint(pluginOutDir);
   if (footprint.files > 395 || footprint.bytes > 9.8 * 1024 * 1024) {
@@ -316,7 +298,7 @@ function main() {
   }
 
   console.log(
-    `[build] Built v0.1.0 5-Layer Composer Studio (${compiledProfiles.length} themes: 1 Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, solar="${targetSolar}", weather="${targetWeather}").`
+    `[build] Built composer-aura v0.1.0 (${compiledProfiles.length} themes: ${compiledProfiles.filter((p) => p.studio).length} Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, zero-permission offline toolkit).`
   );
 }
 

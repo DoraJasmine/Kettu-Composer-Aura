@@ -318,6 +318,63 @@ ${renderMotifPath(kind, col, col, false)}
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 110" preserveAspectRatio="xMaxYMid slice">\n${body}\n</svg>\n`;
 }
 
+export const EVERGREEN_FOUR_SEASONS = [
+  {
+    id: 'season-spring',
+    styleKey: 'jieqi-watercolor',
+    termId: 'lichun',
+    zh: '春分 · 淡彩垂柳',
+    en: 'Spring · Willow Watercolor',
+    swatch: { light: '#4a8c74', dark: '#84ccb2' }
+  },
+  {
+    id: 'season-summer',
+    styleKey: 'shuimo',
+    termId: 'xiazhi',
+    zh: '夏至 · 留白荷墨',
+    en: 'Summer · Lotus Ink Wash',
+    swatch: { light: '#1d6b6e', dark: '#68c8cc' }
+  },
+  {
+    id: 'season-autumn',
+    styleKey: 'botanical',
+    termId: 'shuangjiang',
+    zh: '霜降 · 丹枫枝影',
+    en: 'Autumn · Maple Botanical',
+    swatch: { light: '#9a4c32', dark: '#e89c7e' }
+  },
+  {
+    id: 'season-winter',
+    styleKey: 'minimal-line',
+    termId: 'dongzhi',
+    zh: '冬至 · 寒梅细线',
+    en: 'Winter · Plum Hairline',
+    swatch: { light: '#325d73', dark: '#7db8d1' }
+  }
+];
+
+export function writeEvergreenFourSeasonsBackdrops(themeOutDir) {
+  const bgDir = path.join(themeOutDir, 'assets', 'backgrounds');
+  fs.mkdirSync(bgDir, { recursive: true });
+  const written = [];
+  for (const item of EVERGREEN_FOUR_SEASONS) {
+    for (const mode of ['light', 'dark']) {
+      const rel = `assets/backgrounds/${item.id}-${mode}.svg`;
+      fs.writeFileSync(
+        path.join(themeOutDir, rel),
+        renderSolarTermBackdropSvg(item.styleKey, item.termId, mode),
+        'utf8'
+      );
+    }
+    written.push({
+      ...item,
+      lightSrc: `assets/backgrounds/${item.id}-light.svg`,
+      darkSrc: `assets/backgrounds/${item.id}-dark.svg`
+    });
+  }
+  return written;
+}
+
 export function writeSolarStyleBackdrops(themeOutDir, termId, styleKeys = null) {
   const bgDir = path.join(themeOutDir, 'assets', 'backgrounds');
   fs.mkdirSync(bgDir, { recursive: true });

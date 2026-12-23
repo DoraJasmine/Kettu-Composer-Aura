@@ -16,57 +16,57 @@ export const STUDIO_AMBIENT_TOKEN_MAP = [
   {
     id: 'snowfall',
     shadowToken: '0 1px 1px rgb(0 0 0 / 1%)',
-    zh: '漫天飘雪（框内双层景深落雪）',
-    en: 'Inner Snowfall (Dual-Depth Flakes)',
+    zh: '漫天飘雪 · 框内落雪',
+    en: 'Snowfall · Dual Flakes',
     swatch: { light: '#6aa6e2', dark: '#9ad0ff' }
   },
   {
     id: 'sakura-fall',
     shadowToken: '0 1px 2px rgb(0 0 0 / 1%)',
-    zh: '落樱缤纷（框内柔粉花瓣缓飘）',
-    en: 'Inner Falling Sakura Petals',
+    zh: '落樱缤纷 · 框内花瓣',
+    en: 'Sakura · Falling Petals',
     swatch: { light: '#de82a0', dark: '#f4a6c0' }
   },
   {
     id: 'rain-drops',
     shadowToken: '0 1px 3px rgb(0 0 0 / 1%)',
-    zh: '细雨微澜（框内轻柔斜雨丝）',
-    en: 'Inner Gentle Rain Streaks',
+    zh: '细雨微澜 · 框内斜雨',
+    en: 'Rain · Soft Streaks',
     swatch: { light: '#4e8ab8', dark: '#7ec0ee' }
   },
   {
     id: 'firefly-glow',
     shadowToken: '0 1px 4px rgb(0 0 0 / 1%)',
-    zh: '夏夜流萤（框内暖金微光浮游）',
-    en: 'Inner Floating Fireflies',
+    zh: '夏夜流萤 · 框内浮光',
+    en: 'Firefly · Warm Glow',
     swatch: { light: '#d4a238', dark: '#f6d26a' }
   },
   {
     id: 'aurora-flow',
     shadowToken: '0 1px 5px rgb(0 0 0 / 1%)',
-    zh: '极光流雾（框内柔彩流光呼吸）',
-    en: 'Inner Aurora Mist Flow',
+    zh: '极光流雾 · 框内柔彩',
+    en: 'Aurora · Mist Flow',
     swatch: { light: '#6094ec', dark: '#86b6ff' }
   },
   {
     id: 'starlight',
     shadowToken: '0 1px 6px rgb(0 0 0 / 1%)',
-    zh: '星夜微闪（框内星芒轻盈闪烁）',
-    en: 'Inner Twinkling Starlight',
+    zh: '星夜微闪 · 框内星芒',
+    en: 'Starlight · Sparkle',
     swatch: { light: '#6c74c2', dark: '#a6b2f8' }
   },
   {
     id: 'pixel-rain',
     shadowToken: '0 1px 7px rgb(0 0 0 / 1%)',
-    zh: '像素细雨（框内复古像素雨点）',
-    en: 'Inner Cozy Pixel Rain',
+    zh: '像素细雨 · 复古雨点',
+    en: 'Pixel Rain · Lo-Fi',
     swatch: { light: '#4886b2', dark: '#7cbae8' }
   },
   {
     id: 'none',
     shadowToken: 'none',
-    zh: '关闭框内动态效果（仅保留静态底纹）',
-    en: 'Off (Static Backdrop Only)',
+    zh: '关闭动效 · 仅留底纹',
+    en: 'Off · Static Only',
     swatch: { light: '#cbd5e1', dark: '#334155' }
   }
 ];

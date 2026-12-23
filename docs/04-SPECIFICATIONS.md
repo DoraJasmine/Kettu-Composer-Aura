@@ -165,14 +165,16 @@
 
 ---
 
-## 4.4 `aura.config.json` 主题矩阵配置规范（`schemaVersion: 2`）
+## 4.4 `aura.config.json` 与 `aura.user.json` 主题配置规范（`schemaVersion: 2`）
 
-根目录 [aura.config.json](../aura.config.json) 声明待编译的主题列表：
-- `schemaVersion`：固定为 `2`；
-- `defaults`：全局默认 `motionTempo`、`intensity`、`scrimLight`（≥ `0.58`）、`scrimDark`（≥ `0.68`）；
-- `profiles[]`：
-  - `slug`：唯一主题目录名（小写字母、数字、`-`）；
-  - `studio: true`：编译为五层全能热切主主题（全库保留 1 个即可）；
-  - `preset: true`：编译为纯净 4 项微调的精品预制主题；
-  - `slots`：`backdrop` / `ambient` / `border` / `companion` / `perimeter` / `accent` / `icon`；
-  - `options`：`shape`（`balanced` / `crisp` / `capsule`）、`companionPosition`、`companionScale`。
+- 根目录 [aura.config.json](../aura.config.json) 声明受 Git 跟踪的内置 `1 + 5` 主题矩阵；
+- 个人通过 `aura compose` 生成的主题写入被 `.gitignore` 忽略的 `aura.user.json`，构建时由 [src/core/registry.mjs](../src/core/registry.mjs) 自动合并，不污染仓库配置；
+- 若 `packs/user/` 包含用户导入的底纹或精灵，构建管线还会自动编译 **「灵框 · 我的素材」**（`composer-user-studio`）。
+- 关键字段：
+  - `schemaVersion`：固定为 `2`；
+  - `profiles[]`：
+    - `slug`：唯一主题目录名（小写字母、数字、`-`）；
+    - `studio: true`：编译为 8 项零重载热切工作室主题；
+    - `preset: true`：编译为 4 项轻量微调场景预制主题；
+    - `slots`：`backdrop` / `ambient` / `border` / `companion` / `perimeter` / `accent` / `icon`；
+    - `options`：`shape`（`balanced` / `crisp` / `capsule`）、`companionPosition`、`companionScale`。

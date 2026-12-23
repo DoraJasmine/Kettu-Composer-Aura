@@ -5,8 +5,9 @@ dist/
 node_modules/
 .npm/
 
-# User-imported local/private asset packs & local scratch notes
+# User-imported local/private asset packs, personal config & local scratch notes
 packs/user/
+aura.user.json
 local/
 
 # Logs & temporary files
@@ -22,5 +23,3 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
-
-local/

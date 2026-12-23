@@ -1,184 +1,96 @@
 /**
- * Runtime Entrypoint v0.1.0 (compiled into single-file dist/si-shi-aura/sh.kettu/main.js)
+ * Offline Zero-Permission Runtime Entrypoint v0.1.0 (`dist/composer-aura/sh.kettu/main.js`)
  *
- * Clean Product Decoupling:
- *  - `aura-pane`: Live 24-Solar-Term & Weather Hub + 5-Layer Pack Inventory + Theme Home pointer
- *  - `aura-guide-view`: v0.1.0 5-Layer Customization, 5 Curated Presets, Asset Import & Overlay Guide
- *  - `aura-export-form`: Dedicated 3rd-Party Global Theme CSS Exporter (saves `aura.exportPrefs` -> `aura-css-view`)
- *  - `aura-css-view`: Generated Pure-CSS Overlay + 5-Layer CLI `compose` Command
- *  - `aura-city-form`: Live Location / City Override Form
+ * Strictly on-demand 2-view toolkit (`aura-toolkit-export`, `aura-toolkit-css`):
+ *  - ZERO network calls, ZERO geolocation, ZERO session telemetry, ZERO status-line pollution,
+ *    ZERO pinned sidebar pane (`pane: true` removed).
+ *  - Built-in theme users never need to open this toolkit — all 5 layers live in Theme Home.
+ *  - 3rd-party global theme users open it on demand to copy pure-CSS overlays or get the
+ *    matching full 5-layer enhanced theme pack CLI command.
  */
-import { createAuraRuntime } from './registry.mjs';
-import { createSolarTermModule } from './modules/solar-term.mjs';
-import { createWeatherModule } from './modules/weather.mjs';
-import { createSessionStateModule } from './modules/session-state.mjs';
 import {
-  createInteractionModule,
   readExportPreferences,
   buildExportedOverlayCss,
   findExportOptionMeta,
+  normalizeExportChoice,
   AURA_EXPORT_AMBIENT_OPTIONS,
   AURA_EXPORT_BORDER_OPTIONS,
   AURA_EXPORT_PERIMETER_OPTIONS,
-  AURA_EXPORT_COMPANION_OPTIONS,
   AURA_EXPORT_ACCENT_OPTIONS,
   AURA_EXPORT_TEMPO_OPTIONS,
   AURA_EXPORT_INTENSITY_OPTIONS
 } from './modules/interaction.mjs';
 
-function buildFiveLayerGuideBody(isEn) {
+function buildGuideSection(isEn) {
   if (isEn) {
     return [
-      '## 1. Five Curated Presets vs. One All-in-One 5-Layer Customizer',
-      'Open **Marketplace › Installed › Themes** — every Composer Aura theme styles ONLY the bottom composer while leaving Kettu’s workspace 100% untouched:',
-      '- **5 Curated Presets (Ready to Use)**:',
-      '  1. **Winter Frost** (`冬日覆雪初霜`): Snowfield static backdrop + inner falling snow + 4-state ice beam + 3D snow crown & outer snowfall.',
-      '  2. **Spring Sakura Cloud** (`春樱微风小云宝`): Sakura backdrop + drifting petals + soft beam + Pixel Cloudling + sakura eave.',
-      '  3. **Rainy Pixel Fox** (`雨夜窗景像素狐`): Rainy window backdrop + rain drops + luminous rim + Pixel Kettu Fox + rain eave.',
-      '  4. **Summer Firefly Cat** (`夏夜流萤三花猫`): Night meadow backdrop + firefly glow + amber beam + Pixel Calico Cat + firefly surround.',
-      '  5. **Antigravity Aurora** (`Antigravity 极光流光`): Minimalist backdrop + aurora flow + 4-color Antigravity beam + stardust orbit.',
-      '- **1 All-in-One Live Customizer (`灵框 · 自由定制`)**: Click it to open **Theme Home** and live-switch all **5 independent layers** with zero reload!',
+      '---',
       '',
-      '## 2. How the 5 Independent Layers Work Together',
-      '1. **Layer 1 · Static Backdrop (`① 底纹静态背景`)**: Crisp low-contrast canvas (e.g., snowfield, 24 solar-term ink wash, sakura paper, rainy glass) with WCAG-safe frosted scrim.',
-      '2. **Layer 2 · Inner Dynamic Ambient (`② 输入框动态背景`)**: Gentle inside-composer motion (falling snow, sakura drift, rain drops, fireflies, aurora flow, starlight).',
-      '3. **Layer 3 · 4-State Border Beam (`③ 边框状态流光`)**: Responds to Idle / Focus / Ready / Working states (Ice Crystal, Dual Comet, Antigravity 4-Color, Morandi Silk, Firefly Amber, Top Rail).',
-      '4. **Layer 4 · 4-State Pixel Companion (`④ 四态精灵宠物`)**: Pixel Fox, Calico Cat, or Cloudling reacting to typing and agent activity.',
-      '5. **Layer 5 · Outer Perimeter & Particles (`⑤ 外围覆盖与粒子`)**: 3D snow crown & outer snowfall, sakura eave, rain eave, firefly surround, or stardust orbit framing the composer.',
+      '### Path A · Built-in Themes (Default Kettu UI, Recommended)',
+      'Go to **Marketplace › Installed › Themes** to enable **Composer Aura · Custom Studio** (8 live Theme Home controls: 5 visual layers + accent + motion + radius) or any of the **5 curated presets** (Frost, Sakura, Rain, Firefly, Aurora — each with 4 clean toggles).',
       '',
-      '## 3. Importing External Packs & Custom Composing',
-      '- Run `/aura-packs` in chat to inspect all registered built-in and imported packs across the 5 layers.',
-      '- Run `/aura-import <path-or-zip>` to import Aseprite, SpriteSheet, VS Code Pets, Shimeji-ee, VPet, Lively Wallpaper, GIF, PNG, or SVG packs.',
-      '- Run `/aura-compose <slug> --backdrop=... --ambient=... --border=... --companion=... --perimeter=...` to bake your own native theme preset.',
-      '- Run `/aura-sync` to refresh today’s 24 solar term and live local weather.',
+      '### Path B · Lossless Overlay on 3rd-Party Global Themes',
+      '- **Pure CSS (above)**: Zero-asset overlay covering inner ambient, 4-state border beam, and outer perimeter particles. Once pasted into your theme’s **Custom CSS**, it lives inside that theme — you can even disable this toolkit plugin afterwards.',
+      '- **Full 5-Layer Enhanced Theme Pack (CLI)**: Want static backdrops + 4-state pixel pets on top of Nord / Wisteria Mist? Clone the repo and run the `apply-overlay.mjs` command shown above.',
       '',
-      '## 4. Exporting Overlay CSS for 3rd-Party Global Themes',
-      '- Using **Wisteria Mist**, **Nord**, or another 3rd-party global theme? Open **3rd-Party Theme CSS Exporter**, pick your desired layers, click **Generate Overlay CSS**, and paste the output into your active theme’s **Theme Home › Custom CSS › Apply**.'
+      '### Path C · Creator Asset Import (Local Node.js CLI)',
+      'Clone the repository and run `node src/cli/aura.mjs import <path-or-zip> --id=<id>` (supports Aura Pack, Aseprite JSON+PNG, VS Code Pets multi-GIF, Shimeji-ee, VPet PNG sequences, SpriteSheets, Lively Wallpaper, and single GIF/PNG/SVG/WebP files). Then run `compose` and `npm run build`.'
     ].join('\n');
   }
 
   return [
-    '## 一、`1 + 5` 内置主题与五层架构',
-    '前往 **市场 › 已安装 › 主题**，全部主题均 **100% 仅美化底部输入框**（零全局色槽覆写、零对比度警告）：',
-    '- **1 套全能自由定制**（`灵框 · 自由定制（五层混搭）`）：在 Theme Home 原地零重载热切 **①静态底纹 × ②框内动态 × ③四态流光 × ④四态精灵 × ⑤外围覆盖与粒子 × ⑥动效节奏**。',
-    '- **5 套精品场景预制**：',
-    '  1. **冬日覆雪初霜**：雪地冰晶 + 框内飘雪 + 冰晶流光 + 顶部 3D 覆雪与外围雪花；',
-    '  2. **春樱微风小云宝**：春樱粉雾 + 落樱微风 + 莫兰迪丝带 + 四态小云宝 + 春樱覆檐；',
-    '  3. **雨夜窗景像素狐**：深夜雨窗 + 像素细雨 + 双彗星弧 + 四态小狐狸 + 檐露滴落；',
-    '  4. **夏夜流萤三花猫**：夏夜草木 + 暖金浮光 + 琥珀流萤环 + 四态三花猫 + 360° 四周流萤；',
-    '  5. **Antigravity 极光流光**：极光磨砂 + 极光流雾 + 四色流光环 + 360° 星尘环绕。',
+    '---',
     '',
-    '## 二、支持导入的 8 种外部素材格式与规范',
-    '在聊天框输入 `/aura-import <文件、目录或ZIP路径> --id=<英文ID>`（或终端 `node src/cli/aura.mjs import ...`），导入器自动嗅探并落盘为标准 `packs/user/<id>/aura-pack.json`：',
+    '### 路径 A · 使用 Kettu 原生界面（80%+ 用户推荐）',
+    '直接前往 **市场 › 已安装 › 主题**，启用 **灵框 · 自由定制（五层混搭）**（Theme Home 内 8 项零重载热切：5 层视觉 + 色韵 + 节奏 + 圆角），或启用 **5 套场景预制**（初雪 / 春樱 / 雨夜 / 流萤 / 极光，均支持 4 项轻量微调）。',
     '',
-    '| 格式 | 自动识别特征 | 默认插槽 | 规范要点 |',
-    '| :--- | :--- | :---: | :--- |',
-    '| **Aura Pack** | 含 `aura-pack.json`（v1/v2） | 按清单 | `id` 仅限小写字母/数字/`-`/`_`，路径禁 `..` |',
-    '| **Aseprite JSON+PNG** | `.json` 含 `frames` + `meta.image` | `companion` | `frameTags` 自动映射四态，支持 `--slow` 降速 |',
-    '| **VS Code Pets / 多 GIF** | 目录含多个 `.gif` | `companion` | 按文件名关键词聚四态，`--slow=1.5` 无损降速 |',
-    '| **Shimeji-ee 桌宠包** | 含 `shime1.png`（目录/ZIP） | `companion` | 自动提取经典姿势生成四态透明 GIF |',
-    '| **VPet / PNG 序列帧** | 状态子目录或 `0_150.png` | `companion` | 自动合成透明防残影 GIF89a |',
-    '| **PNG 精灵表** | 单张 `.png` + `--cols=N` | `companion` | 按行列网格切片映射四态 |',
-    '| **Lively Wallpaper** | 含 `LivelyInfo.json` | `backdrop` | 自动提取媒体与标题作者信息 |',
-    '| **单文件媒体** | `.gif`/`.png`/`.jpg`/`.webp`/`.svg` | 自动推断 | SVG 自动剥离脚本与外链，安全合规 |',
+    '### 路径 B · 保留第三方全局主题（如 Wisteria Mist / Nord）',
+    '- **纯 CSS 无损叠加（上方代码）**：零外部资源，支持框内动态、四态边框流光与框外粒子。粘贴至主主题「自定义 CSS › 应用」后即永久归属于该主题，甚至可以停用本插件。',
+    '- **完整五层增强主题包（本地 CLI）**：如需在第三方主主题上同时叠加静态底纹与四态像素精灵，在本地仓库运行上方 `apply-overlay.mjs` 命令即可无损派生增强主题包。',
     '',
-    '- **四态关键词自动归类**：缺省状态会自动回退到 `idle`（`sleep/sit/rest`→`idle`，`walk/blink/talk`→`typing`，`happy/heart/sparkle`→`ready`，`work/code/run/study`→`working`）。',
-    '- **混搭固化命令**：`/aura-compose my-theme --backdrop=... --ambient=... --border=... --companion=... --perimeter=...`，完成后在插件页点一次 **重新加载** 即生效。',
+    '### 路径 C · 创作者外部素材导入（本地源码工具链）',
+    '克隆仓库后在项目目录通过 `node src/cli/aura.mjs import <文件/目录/ZIP> --id=<英文ID>` 导入素材（或直接让 Agent 使用仓库内置 `aura-creator` 技能自动完成导入、混搭与重构建）：',
     '',
-    '## 三、第三方全局主题无损叠加',
-    '- 使用 **Wisteria Mist / Nord** 等第三方全局主题时，点下方 **「第三方主题 CSS 导出器」** 生成纯 CSS，粘贴到当前主主题的 **主题主页 › 自定义 CSS › 应用** 即可。'
+    '| 格式 | 自动识别特征 | 默认图层 |',
+    '| :--- | :--- | :---: |',
+    '| **Aura Pack** | 含 `aura-pack.json`（v1/v2） | 按清单 |',
+    '| **Aseprite JSON+PNG** | `.json` 含 `frames` + `meta.image` | `companion` |',
+    '| **VS Code Pets / 多 GIF** | 目录含多个 `.gif`（支持 `--slow` 降速） | `companion` |',
+    '| **Shimeji-ee 桌宠包** | 含 `shime1.png`（目录或 ZIP） | `companion` |',
+    '| **VPet / PNG 序列帧** | 状态子目录或 `0_150.png` | `companion` |',
+    '| **PNG 精灵表** | 单张 `.png` + `--cols=N` | `companion` |',
+    '| **Lively Wallpaper** | 含 `LivelyInfo.json` | `backdrop` |',
+    '| **单文件媒体** | `.gif`/`.png`/`.jpg`/`.webp`/`.svg` | 自动推断 |'
   ].join('\n');
 }
 
-function formatPackInventoryField(summary, isEn) {
-  const count = (slot) => (slot && typeof slot.total === 'number' ? slot.total : 0);
-  const backdrop = count(summary.backdrop);
-  const ambient = count(summary.ambient);
-  const border = count(summary.border);
-  const companion = count(summary.companion);
-  const perimeter = count(summary.perimeter);
-  const icon = count(summary.icon);
-
-  return {
-    label: isEn ? '5-Layer Pack Inventory' : '五层素材库资产统计',
-    value: isEn
-      ? `backdrop ${backdrop} · ambient ${ambient} · border ${border} · companion ${companion} · perimeter ${perimeter} · icon ${icon}`
-      : `① 底纹 ${backdrop} · ② 内景 ${ambient} · ③ 边框 ${border} · ④ 精灵 ${companion} · ⑤ 外围 ${perimeter} · 图标 ${icon}`
-  };
+function formatInventoryText(isEn) {
+  if (typeof AURA_PACK_INVENTORY === 'undefined' || !AURA_PACK_INVENTORY || !AURA_PACK_INVENTORY.summary) {
+    return null;
+  }
+  const s = AURA_PACK_INVENTORY.summary;
+  const n = (k) => (s[k] && typeof s[k].total === 'number' ? s[k].total : 0);
+  return isEn
+    ? `Backdrop ${n('backdrop')} · Ambient ${n('ambient')} · Border ${n('border')} · Companion ${n('companion')} · Perimeter ${n('perimeter')}`
+    : `底纹 ${n('backdrop')} · 框内动态 ${n('ambient')} · 边框流光 ${n('border')} · 精灵 ${n('companion')} · 外围装饰 ${n('perimeter')}`;
 }
 
 export function bootstrapAuraPlugin(host) {
-  const runtime = createAuraRuntime(host)
-    .register(createSolarTermModule())
-    .register(createWeatherModule())
-    .register(createSessionStateModule())
-    .register(createInteractionModule());
-
   host.on('view.data', async (req) => {
     const isEn = typeof req.locale === 'string' && req.locale.toLowerCase().startsWith('en');
 
-    // 1. 5-Layer Customization & Asset Import Guide (`aura-guide-view`)
-    if (req.view === 'aura-guide-view' || (req.params && req.params.section === 'guide')) {
-      return {
-        title: isEn ? '5-Layer Guide & Asset Import' : '五层定制与素材导入指南',
-        subtitle: isEn
-          ? '5 curated presets, 5-layer live Theme Home customizer, external pack imports & 3rd-party CSS'
-          : '五套精选预设 · 灵框五层原地热切 · 外部素材包导入 · 第三方全局主题叠加',
-        icon: 'star',
-        badges: [
-          { text: isEn ? 'Composer-Only' : '仅美化输入框 · 零打扰', tone: 'success' },
-          { text: isEn ? 'v0.1.0 5-Layer Architecture' : 'v0.1.0 五层解耦架构', tone: 'info' }
-        ],
-        fields: [
-          {
-            label: isEn ? 'Built-in Visual Customizer' : '内置主题五层热切入口',
-            value: isEn
-              ? 'Marketplace › Installed › Themes › Composer Aura Customizer › Customize'
-              : '市场 › 已安装 › 主题 › 灵框 · 自由定制 › 定制'
-          },
-          {
-            label: isEn ? 'Slash Commands' : '常用斜杠指令',
-            value: '/aura-packs · /aura-import <path-or-zip> · /aura-compose · /aura-sync',
-            mono: true
-          }
-        ],
-        body: buildFiveLayerGuideBody(isEn),
-        actions: [
-          {
-            id: 'guide.export',
-            label: isEn ? 'Open 3rd-Party CSS Exporter' : '打开第三方主题 CSS 导出器',
-            icon: 'tool',
-            primary: true,
-            open: { view: 'aura-export-form' }
-          },
-          {
-            id: 'guide.css',
-            label: isEn ? 'View Exported CSS' : '查看叠加 CSS 代码',
-            icon: 'code',
-            open: { view: 'aura-css-view' }
-          },
-          {
-            id: 'guide.back',
-            label: isEn ? 'Back to Hub' : '返回服务台',
-            icon: 'sparkles',
-            open: { view: 'aura-pane' }
-          }
-        ]
-      };
-    }
-
-    // 2. 3rd-Party Theme CSS Exporter Form (`aura-export-form`)
-    if (req.view === 'aura-export-form' || (req.params && req.params.section === 'export')) {
+    // View 1: On-Demand 3rd-Party Overlay CSS Exporter Form (`aura-toolkit-export`)
+    if (req.view === 'aura-toolkit-export' || !req.view) {
       const prefs = await readExportPreferences(host);
       return {
         fields: [
           {
             key: 'innerAmbient',
             type: 'choice',
-            label: isEn ? 'Layer 2 · Inner Dynamic Ambient (3rd-Party Export)' : '② 输入框动态背景（仅用于第三方主题 CSS 导出）',
+            label: isEn ? 'Inner Animated Effect (Layer 2)' : '② 框内动态效果',
             description: isEn
-              ? 'Exporter for 3rd-party global themes (e.g. Wisteria Mist / Nord). For built-in Composer Aura themes, customize live in Theme Home instead.'
-              : '【第三方主题专用导出器】用于给 Wisteria Mist / Nord 等外部主主题生成叠加 CSS；内置灵框主题请直接去「灵框 · 自由定制 › 定制」实时热切。',
+              ? 'For 3rd-party global themes (e.g. Nord / Wisteria Mist). If you use Kettu’s default UI, customize all 5 layers live in Marketplace › Installed › Themes › Composer Aura instead.'
+              : '专为保留 Nord / Wisteria Mist 等第三方全局主题的用户生成叠加 CSS；如使用 Kettu 原生界面，请直接前往「已安装 › 主题 › 灵框 · 自由定制」实时热切全部 5 层。',
             value: prefs.innerAmbient,
             options: AURA_EXPORT_AMBIENT_OPTIONS.map((item) => ({
               value: item.value,
@@ -188,7 +100,7 @@ export function bootstrapAuraPlugin(host) {
           {
             key: 'borderStyle',
             type: 'choice',
-            label: isEn ? 'Layer 3 · 4-State Border Beam' : '③ 边框状态流光',
+            label: isEn ? '4-State Border Beam (Layer 3)' : '③ 边框状态流光',
             value: prefs.borderStyle,
             options: AURA_EXPORT_BORDER_OPTIONS.map((item) => ({
               value: item.value,
@@ -198,7 +110,10 @@ export function bootstrapAuraPlugin(host) {
           {
             key: 'perimeterStyle',
             type: 'choice',
-            label: isEn ? 'Layer 5 · Outer Perimeter & Particles' : '⑤ 外围覆盖与粒子',
+            label: isEn ? 'Outer Cap & Perimeter Particles (Layer 5)' : '⑤ 框外覆顶与粒子',
+            description: isEn
+              ? 'Note: Pure Custom CSS covers Layers ② ③ ⑤ + 4-state interactions. To add static backdrops or pixel pets onto a 3rd-party theme, use the CLI command shown on the next page.'
+              : '提示：纯 CSS 可无损叠加 ②框内动态 / ③边框流光 / ⑤框外粒子；如需在第三方主题上同时带静态底纹与四态精灵，请在下一页复制增强主题包 CLI 命令。',
             value: prefs.perimeterStyle,
             options: AURA_EXPORT_PERIMETER_OPTIONS.map((item) => ({
               value: item.value,
@@ -206,22 +121,9 @@ export function bootstrapAuraPlugin(host) {
             }))
           },
           {
-            key: 'companionStyle',
-            type: 'choice',
-            label: isEn ? 'Layer 4 · 4-State Pixel Companion (for 5-Layer CLI Compose)' : '④ 四态精灵宠物（同步生成五层混搭命令）',
-            description: isEn
-              ? 'Included in the exported 5-layer CLI compose command (pure Custom CSS cannot bundle external sprite files).'
-              : '纯 CSS 无法携带本地精灵贴图，此处选择将自动写入下方五层 `compose` 命令以便一键打包原生主题。',
-            value: prefs.companionStyle,
-            options: AURA_EXPORT_COMPANION_OPTIONS.map((item) => ({
-              value: item.value,
-              label: isEn ? item.en : item.zh
-            }))
-          },
-          {
             key: 'accentSource',
             type: 'choice',
-            label: isEn ? 'Accent Color Source' : '流光强调色来源',
+            label: isEn ? 'Accent Hue' : '流光强调色',
             value: prefs.accentSource,
             options: AURA_EXPORT_ACCENT_OPTIONS.map((item) => ({
               value: item.value,
@@ -257,221 +159,114 @@ export function bootstrapAuraPlugin(host) {
         },
         actions: [
           {
-            id: 'export.open-css',
-            label: isEn ? 'View Last Exported CSS' : '查看已生成 CSS',
+            id: 'toolkit.open-css',
+            label: isEn ? 'View Last CSS & 5-Layer Guide' : '查看已生成 CSS 与使用指南',
             icon: 'code',
-            open: { view: 'aura-css-view' }
-          },
-          {
-            id: 'export.open-guide',
-            label: isEn ? '5-Layer Guide' : '五层定制指南',
-            icon: 'star',
-            open: { view: 'aura-guide-view' }
-          },
-          {
-            id: 'export.back',
-            label: isEn ? 'Back to Hub' : '返回服务台',
-            icon: 'sparkles',
-            open: { view: 'aura-pane' }
+            open: { view: 'aura-toolkit-css' }
           }
         ]
       };
     }
 
-    // 3. Exported 3rd-Party Overlay CSS & 5-Layer Compose Command (`aura-css-view`)
-    if (req.view === 'aura-css-view' || (req.params && req.params.section === 'css')) {
-      const prefs = await readExportPreferences(host);
-      const contexts = await runtime.collectContexts({ preferCache: true });
-      const { css, solarTerm, composeCmd } = buildExportedOverlayCss(prefs, contexts);
-      const ambMeta = findExportOptionMeta(AURA_EXPORT_AMBIENT_OPTIONS, prefs.innerAmbient);
-      const bdrMeta = findExportOptionMeta(AURA_EXPORT_BORDER_OPTIONS, prefs.borderStyle);
-      const perMeta = findExportOptionMeta(AURA_EXPORT_PERIMETER_OPTIONS, prefs.perimeterStyle);
-      const compMeta = findExportOptionMeta(AURA_EXPORT_COMPANION_OPTIONS, prefs.companionStyle);
+    // View 2: Generated Overlay CSS + 5-Layer & Creator Guide (`aura-toolkit-css`)
+    const prefs = await readExportPreferences(host);
+    const { css, accentMeta, overlayCliCmd } = buildExportedOverlayCss(prefs);
+    const ambMeta = findExportOptionMeta(AURA_EXPORT_AMBIENT_OPTIONS, prefs.innerAmbient);
+    const bdrMeta = findExportOptionMeta(AURA_EXPORT_BORDER_OPTIONS, prefs.borderStyle);
+    const perMeta = findExportOptionMeta(AURA_EXPORT_PERIMETER_OPTIONS, prefs.perimeterStyle);
+    const inv = formatInventoryText(isEn);
 
-      return {
-        title: isEn ? 'Exported 3rd-Party Overlay CSS' : '第三方主题叠加 CSS 代码',
-        subtitle: isEn
-          ? `${ambMeta.en} · ${bdrMeta.en} · ${perMeta.en}`
-          : `当前导出组合：${ambMeta.zh} · ${bdrMeta.zh} · ${perMeta.zh}`,
-        icon: 'code',
-        badges: [
-          { text: isEn ? ambMeta.en : ambMeta.zh, tone: 'info' },
-          { text: `${isEn ? bdrMeta.en : bdrMeta.zh} · ${solarTerm.zh}`, tone: 'success' }
-        ],
-        fields: [
-          {
-            label: isEn ? 'Where to Paste (3rd-Party Theme)' : '第三方主题粘贴位置',
-            value: isEn
-              ? 'Marketplace › Installed › Themes › click your 3rd-party theme › Custom CSS › Apply'
-              : '市场 › 已安装 › 主题 › 点开第三方主主题（如 Wisteria Mist / Nord）› 自定义 CSS › 应用'
-          },
-          {
-            label: isEn ? 'Selected 5-Layer Export Summary' : '导出层配置摘要',
-            value: isEn
-              ? `Ambient: ${ambMeta.en} · Border: ${bdrMeta.en} · Perimeter: ${perMeta.en} · Pet (CLI): ${compMeta.en}`
-              : `内景：${ambMeta.zh} · 边框：${bdrMeta.zh} · 外围：${perMeta.zh} · 精灵(CLI)：${compMeta.zh}`
-          },
-          {
-            label: isEn ? '5-Layer Native Compose Command' : '五层原生主题混搭命令（含底纹与精灵）',
-            value: composeCmd,
-            mono: true
-          }
-        ],
-        body: isEn
-          ? [
-              '### Option A — Paste Pure CSS into Any 3rd-Party Global Theme',
-              '```css',
-              css.trim(),
-              '```',
-              '',
-              '### Option B — Bake All 5 Layers (Including Static Backdrop & Pixel Pet) into a Native Preset',
-              '```bash',
-              composeCmd,
-              '```'
-            ].join('\n')
-          : [
-              '### 方式 A · 复制粘贴到第三方主主题的「自定义 CSS」（零替换主主题）',
-              '```css',
-              css.trim(),
-              '```',
-              '',
-              '### 方式 B · 一键固化为完整五层原生灵框主题（含静态底纹与四态精灵）',
-              '在终端运行或直接在聊天里执行：',
-              '```bash',
-              composeCmd,
-              '```'
-            ].join('\n'),
-        actions: [
-          {
-            id: 'css.export',
-            label: isEn ? 'Edit Export Options' : '修改导出参数',
-            icon: 'tool',
-            primary: true,
-            open: { view: 'aura-export-form' }
-          },
-          {
-            id: 'css.guide',
-            label: isEn ? '5-Layer Guide' : '五层定制指南',
-            icon: 'star',
-            open: { view: 'aura-guide-view' }
-          },
-          {
-            id: 'css.back',
-            label: isEn ? 'Back to Hub' : '返回服务台',
-            icon: 'sparkles',
-            open: { view: 'aura-pane' }
-          }
-        ]
-      };
-    }
-
-    // 4. Location / City Override Form (`aura-city-form`)
-    if (req.view === 'aura-city-form') {
-      const override = await host.call('storage.get', 'aura.cityOverride');
-      return {
-        fields: [
-          {
-            key: 'city',
-            type: 'text',
-            label: isEn ? 'Observation City (blank or auto = Auto-Locate)' : '观测城市名称（留空或填 auto 恢复自动定位）',
-            placeholder: 'auto',
-            value: typeof override === 'string' ? override : ''
-          }
-        ],
-        submit: {
-          id: 'city.submit',
-          label: isEn ? 'Apply & Refresh Sky' : '应用并刷新天象',
-          icon: 'check',
-          primary: true
-        },
-        actions: [
-          {
-            id: 'city.back',
-            label: isEn ? 'Back to Hub' : '返回服务台',
-            icon: 'sparkles',
-            open: { view: 'aura-pane' }
-          }
-        ]
-      };
-    }
-
-    // 5. Default Service Hub (`aura-pane`) — Clean, scannable, zero-clutter layout
-    const viewData = await runtime.renderDetailView(req);
-    viewData.subtitle = isEn
-      ? 'Live solar-term sky · 3rd-party CSS exporter · 5-layer asset import'
-      : '实时节气天象 · 第三方主题 CSS 导出 · 五层素材导入';
-
-    if (typeof AURA_PACK_INVENTORY !== 'undefined' && AURA_PACK_INVENTORY && AURA_PACK_INVENTORY.summary) {
-      viewData.fields = viewData.fields || [];
-      viewData.fields.push(formatPackInventoryField(AURA_PACK_INVENTORY.summary, isEn));
-    }
-
-    // Clean, prioritized actions: 3rd-party exporter, guide/import spec, location, refresh & status style
-    viewData.actions = [
+    const fields = [
       {
-        id: 'open-export-form',
-        label: isEn ? '3rd-Party CSS Exporter' : '第三方主题 CSS 导出器',
-        icon: 'tool',
-        primary: true,
-        open: { view: 'aura-export-form' }
+        label: isEn ? 'Where to Paste (3rd-Party Theme)' : '粘贴位置（保留原全局主题）',
+        value: isEn
+          ? 'Marketplace › Installed › Themes › open your 3rd-party theme › Custom CSS › Apply'
+          : '市场 › 已安装 › 主题 › 点开当前第三方主主题 › 自定义 CSS › 应用'
       },
       {
-        id: 'open-guide-view',
-        label: isEn ? 'Guide & Import Spec' : '导入规范与五层指南',
-        icon: 'star',
-        open: { view: 'aura-guide-view' }
+        label: isEn ? 'Current Pure-CSS Recipe' : '当前纯 CSS 叠加配方',
+        value: isEn
+          ? `${ambMeta.en} · ${bdrMeta.en} · ${perMeta.en} · ${accentMeta.en}`
+          : `${ambMeta.zh} · ${bdrMeta.zh} · ${perMeta.zh} · ${accentMeta.zh}`
       },
       {
-        id: 'open-city-form',
-        label: isEn ? 'Location City' : '设置观测城市',
-        icon: 'globe',
-        open: { view: 'aura-city-form' }
-      },
-      {
-        id: 'refresh-aura',
-        label: isEn ? 'Refresh Weather' : '刷新天气',
-        icon: 'reload'
-      },
-      {
-        id: 'interaction.toggle-style',
-        label: isEn ? 'Toggle Status Style' : '切状态栏风格',
-        icon: 'sparkles'
+        label: isEn ? 'Full 5-Layer Theme Overlay CLI' : '完整五层增强主题包 CLI（含底纹与精灵）',
+        value: overlayCliCmd,
+        mono: true
       }
     ];
+    if (inv) {
+      fields.push({
+        label: isEn ? 'Built-in Asset Catalog' : '内置五层素材规模',
+        value: inv
+      });
+    }
 
-    await runtime.refreshStatusLine({ preferCache: true });
-    return viewData;
+    return {
+      title: isEn ? 'Overlay CSS & 5-Layer Guide' : '第三方叠加 CSS 与五层指南',
+      subtitle: isEn
+        ? 'Zero-permission offline composer overlay generator'
+        : '零权限离线生成 · 复制粘贴至第三方主主题即可生效',
+      icon: 'code',
+      badges: [
+        { text: isEn ? 'Zero Permissions · Offline' : '零权限 · 纯离线', tone: 'success' },
+        { text: isEn ? 'Composer-Only' : '仅美化输入框', tone: 'info' }
+      ],
+      fields,
+      body: [
+        isEn ? '### Copy-Paste Pure CSS Overlay' : '### 复制粘贴到第三方主主题「自定义 CSS」',
+        '```css',
+        css.trim(),
+        '```',
+        '',
+        buildGuideSection(isEn)
+      ].join('\n'),
+      actions: [
+        {
+          id: 'css.edit',
+          label: isEn ? 'Change Overlay Layers' : '重新配置叠加图层',
+          icon: 'tool',
+          primary: true,
+          open: { view: 'aura-toolkit-export' }
+        }
+      ]
+    };
   });
 
   host.on('view.action', async (req) => {
-    return runtime.dispatchAction(req.action, req);
+    if (req.action === 'export.submit') {
+      const vals = (req && req.values) || {};
+      const prev = await readExportPreferences(host);
+      const nextPrefs = {
+        innerAmbient: normalizeExportChoice(AURA_EXPORT_AMBIENT_OPTIONS, vals.innerAmbient, prev.innerAmbient),
+        borderStyle: normalizeExportChoice(AURA_EXPORT_BORDER_OPTIONS, vals.borderStyle, prev.borderStyle),
+        perimeterStyle: normalizeExportChoice(AURA_EXPORT_PERIMETER_OPTIONS, vals.perimeterStyle, prev.perimeterStyle),
+        accentSource: normalizeExportChoice(AURA_EXPORT_ACCENT_OPTIONS, vals.accentSource, prev.accentSource),
+        motionTempo: normalizeExportChoice(AURA_EXPORT_TEMPO_OPTIONS, vals.motionTempo, prev.motionTempo),
+        intensity: normalizeExportChoice(AURA_EXPORT_INTENSITY_OPTIONS, vals.intensity, prev.intensity)
+      };
+      await host.call('storage.set', 'aura.exportPrefs', nextPrefs);
+
+      const ambMeta = findExportOptionMeta(AURA_EXPORT_AMBIENT_OPTIONS, nextPrefs.innerAmbient);
+      const bdrMeta = findExportOptionMeta(AURA_EXPORT_BORDER_OPTIONS, nextPrefs.borderStyle);
+      const perMeta = findExportOptionMeta(AURA_EXPORT_PERIMETER_OPTIONS, nextPrefs.perimeterStyle);
+      return {
+        notice: `已生成叠加 CSS（${ambMeta.zh} · ${bdrMeta.zh} · ${perMeta.zh}）`,
+        open: { view: 'aura-toolkit-css' }
+      };
+    }
+    return { error: `Unknown action: ${req.action}` };
   });
 
   host.on('action.run', async (req) => {
-    if (req.action === 'open-aura-pane') {
-      await runtime.refreshStatusLine({ preferCache: true });
-      return { open: { view: 'aura-pane' } };
-    }
-    if (req.action === 'open-aura-guide') {
-      return { open: { view: 'aura-guide-view' } };
-    }
-    if (req.action === 'open-aura-export') {
-      return { open: { view: 'aura-export-form' } };
+    if (req.action === 'open-aura-toolkit') {
+      return { open: { view: 'aura-toolkit-export' } };
     }
     if (req.action === 'open-aura-css') {
-      return { open: { view: 'aura-css-view' } };
+      return { open: { view: 'aura-toolkit-css' } };
     }
-    if (req.action === 'open-aura-city') {
-      return { open: { view: 'aura-city-form' } };
-    }
-    return runtime.dispatchAction(req.action, req);
+    return { error: `Unknown action: ${req.action}` };
   });
-
-  host.on('session.toolFinished', (ev) => runtime.dispatchEvent('session.toolFinished', ev));
-  host.on('session.turnEnded', (ev) => runtime.dispatchEvent('session.turnEnded', ev));
-  host.on('session.needsUser', (ev) => runtime.dispatchEvent('session.needsUser', ev));
-
-  return runtime;
 }
 
 if (typeof kettu !== 'undefined') {

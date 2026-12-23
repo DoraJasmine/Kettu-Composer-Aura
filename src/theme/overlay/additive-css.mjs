@@ -1149,6 +1149,7 @@ export function generateAdditiveComposerCss(config = {}) {
   const borderSpec = config.borderSpec || null;
   const pixelCompanion = config.pixelCompanion || null;
   const companionSpec = config.companionSpec || null;
+  const customCompanionCss = config.customCompanionCss || '';
   const backdropCss = config.backdropCss || '';
   const customAmbientCss = config.customAmbientCss || '';
   const perimeterCss = config.perimeterCss || '';
@@ -1160,7 +1161,7 @@ export function generateAdditiveComposerCss(config = {}) {
   const header = [
     `/* ==========================================================================`,
     `   灵框 · 输入框动态微境 (Composer Aura v0.1.0 — 5-Layer Orthogonal Composer Engine)`,
-    `   模式: ${mode} | 动态: ${meta.zh} | 边框: ${beamStyle} | 精灵: ${pixelCompanion || '无'} | 外围: ${perimeterStyle}`,
+    `   模式: ${mode} | 动态: ${meta.zh} | 边框: ${beamStyle} | 精灵: ${pixelCompanion || '可热切'} | 外围: ${perimeterStyle}`,
     `   100% 保留 Kettu 其余界面原貌，仅柔和美化底部输入框！`,
     `   ========================================================================== */`
   ].join('\n');
@@ -1188,11 +1189,14 @@ export function generateAdditiveComposerCss(config = {}) {
     if (pureLayer) blocks.push(pureLayer);
   }
 
+  const suppressStaticBloom = Boolean(customCompanionCss || (pixelCompanion && pixelCompanion !== 'none'));
   if (beamStyle && beamStyle !== 'rail' && beamStyle !== 'none' && beamStyle !== 'hairline') {
-    blocks.push(buildBorderBeamCss(beamStyle, Boolean(pixelCompanion && pixelCompanion !== 'none'), borderSpec));
+    blocks.push(buildBorderBeamCss(beamStyle, suppressStaticBloom, borderSpec));
   }
 
-  if (pixelCompanion && pixelCompanion !== 'none') {
+  if (customCompanionCss) {
+    blocks.push(customCompanionCss.trim());
+  } else if (pixelCompanion && pixelCompanion !== 'none') {
     blocks.push(buildPixelCompanionCss(pixelCompanion, companionSpec));
   }
 

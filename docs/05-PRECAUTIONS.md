@@ -9,20 +9,19 @@
 
 ### 1. 插件包文件数与体积上限
 - Kettu Marketplace 限制单个插件包 **≤ `400` 个文件** 且 **≤ `10.0 MB`**。
-- 当前 `v0.1.0` 构建产物为 **`147/400` 文件 / `1.53 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
+- 当前 `v0.1.0` 构建产物为 **`190/400` 文件 / `1.52 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
 
 ### 2. `theme.json` Schema 强约束（踩坑会直接导致主题被跳过！）
-- **`backgrounds.<region>.position` 仅允许 9 个枚举值**：
-  `'center' | 'top' | 'bottom' | 'left' | 'right' | 'top left' | 'top right' | 'bottom left' | 'bottom right'`。
-  严禁写入 `'right center'` 等非标双关键字，否则 Kettu 会直接跳过该主题。
 - **`options` 数量上限为 8 项，单个 `choice` 最多 12 个 `choices`**。
 - **`tokens.composer-border-width` 必须在 `[0.5, 4]` 区间内**：低于 `0.5`（如 `0.45`）会被 Kettu 主题校验器拒绝。
-- **`tokens.motion-easing` 仅接受 Kettu 内置预设枚举**：严禁在 `options[].choices[].patch.tokens.motion-easing` 中写入自定义参数 `cubic-bezier(...)`（曾导致 `composer-studio` 报错被跳过）；第⑤层 `perimeter-style` 已统一改用合法整数 `tokens.composer-radius`（`16–21px`）。
+- **`tokens.motion-easing` 仅接受 Kettu 内置预设枚举**：严禁在 `options[].choices[].patch.tokens.motion-easing` 中写入自定义参数 `cubic-bezier(...)`。
+- **1-bit 亚像素信令契约**：`composer-studio` 的第①/④/⑤层分别通过 `composer-bg`、`composer-fg`、`composer-tray-bg` 的 1-bit 亚像素 hex 值做 `@container style(...)` 匹配（绝不借用 `composer-min` / `composer-radius` 造成几何抖动）；二次开发时不要随意修改这些 hex 值，以免热切失配。
 - **以上全部约束均已在 [scripts/validate.mjs](../scripts/validate.mjs) 中写入自动化强断言。**
 
-### 3. `plugin.json` 清单与图标白名单
+### 3. `plugin.json` 零权限与图标白名单
+- 保持 `permissions: []`、`events: []`、`settings: []`，且任何视图均不设 `pane: true`，守住「零权限、纯离线、零打扰」底线。
 - 视图与动作的 `icon` **不支持 `'book'`**，请只使用白名单图标：`sparkles`、`star`、`settings`、`code`、`globe`、`reload`、`check`、`tool`。
-- 插件中英文 `description` 须保持简洁单行，避免 `marketplace_check` 长度告警。
+- 默认 `npm run build` **绝不**向 `dist/composer-aura/sh.kettu/commands/` 写入包含本机绝对路径的斜杠命令（仅在显式 `--dev-commands` 本地开发时按需生成）。
 
 ### 4. `theme.css` 安全白名单
 - **允许**：`@property`、`@container style(...)`、`@keyframes`、`@media`、`:has()`、包内相对路径 `url('assets/...')`、`content: ''`。
@@ -30,57 +29,47 @@
 
 ---
 
-## 5.2 输入框 DOM 三大经典视觉避坑
+## 5.2 输入框 DOM 视觉避坑指南
 
-1. **静态背景被原生底板挡住**：
-   - `.ui-ccc__body` 必须设 `background: transparent` 才能透出底层的 `.kettu-theme-bg`；同时避免在 `.ui-ccc__write` 上叠加过高不透明度背景造成二次洗白。
-2. **第③层边框流光被父容器裁切隐身**：
-   - `.ui-ccc__write::after` 必须使用 **`inset: 0; padding: 2px; border-radius: var(--composer-radius, 18px);`**，切勿写负偏移 `inset: -1px`，否则会被 `overflow: hidden` 裁切至浅色模式下几乎不可见。
-3. **第⑤层外围覆顶与四周粒子被裁切或拦截点击**：
-   - 启用第⑤层时，必须在 `[data-kettu-region='composer']`、`.ui-ccc`、`.ui-ccc > .ui-ccc__body` 上显式声明 `overflow: visible`，而保持 `.ui-ccc__write` 内部圆角裁切；所有外围伪元素必须声明 `pointer-events: none`。
+1. **避免写入 `backgrounds.composer` 触发全页对比度警告**：
+   - Kettu Theme Home 会拿 `backgrounds.*` 的最坏遮罩底色校验 25+ 全局 UI 色槽。所有内置主题与 `apply-overlay.mjs` 均统一将第①层静态底纹挂在 `.ui-ccc__write` 的 `--ca-l1-img` 正交背景栈上，实现 **0 对比度警告**。
+2. **第③层边框流光防裁切与去重影**：
+   - `.ui-ccc__write::after` 必须使用 `inset: 0; padding: 1.5px; border-radius: var(--composer-radius, 18px);`，并将 `.ui-ccc__write` 原生边框置为 `border-color: transparent` 消除双线重影。
+3. **第⑤层覆顶对齐与动态横幅避让**：
+   - 覆顶（`.ui-ccc > .ui-ccc__body::before`）使用 `left/right: var(--composer-radius, 18px); top: -15px; height: 24px;` 贴合圆角直边切点，仅在官方 `[data-kettu-slot='composer-tray'][data-open]` 展开时隐藏；**切勿**对 `.ui-ccc__body` 使用宽泛的 `:has(> :not(.ui-ccc__write)...)` 选择器（Kettu 正常态下 `.ui-ccc__body` 内部就存在辅助节点，会导致覆顶永远消失）。
+   - 上方外围粒子挂在 `[data-kettu-region='composer']::before`（`z-index: 0`），确保在顶部出现队列/浏览器/子智能体横幅时仍位于整个输入框上方且不遮挡文字与按钮。
+   - 外层容器须显式声明 `overflow: visible`，且所有外围伪元素必须声明 `pointer-events: none`。
 
 ---
 
-## 5.3 对比度护栏、全局隔离与无障碍
+## 5.3 全局隔离与无障碍护栏
 
-- **避免在内置 `theme.json` 中声明 `backgrounds.composer` 触发全页对比度告警**：Kettu Theme Home 会拿 `backgrounds.*` 的最坏底色遮罩去校验全部 25+ 全局 UI 色槽（如 `send`、`switch-on`、`warning`），从而弹出大段黄色警告。内置主题现已统一将第①层静态底纹改挂在 `.ui-ccc__write` 的正交 CSS 变量背景栈（`--ca-l1-img`）上，实现 **0 对比度警告** 且视觉通透轻盈。
-- **覆顶层几何对齐与动态横幅自动避让**：第⑤层覆顶（`.ui-ccc__body::before`）严格使用 `left: var(--composer-radius, 18px); right: var(--composer-radius, 18px); top: -15px;` 贴合圆角直边切点，SVG 两端自然收尖不画下探包角，并通过 `:has(> :not(.ui-ccc__write):first-child)` 在 Kettu 上方弹出子智能体/浏览器横幅或托盘时自动隐藏覆顶，防止错位遮挡。
-- **切勿为了消除 Theme Home 的未设全局色提示条而写入全局颜色 Token**：一旦写入 `bg-app` 等全局色槽，会直接破坏「100% 保持 Kettu 原生界面」的核心定位。
-- **受保护信任面免疫**：权限确认、插件安装确认、密钥输入弹窗位于 Kettu 独立 Shadow DOM，永远不受主题 CSS 影响。
-- **减动无障碍护栏**：所有动效 CSS 必须保留 `@media (prefers-reduced-motion: reduce)`、`:root[data-reduce-motion='always']` 与 `:root[data-motion-none]` 的零动画回退规则。
+- **绝不写入全局颜色 Token**：只声明 `composer-*` 6 个专属色槽，守住「100% 保持 Kettu 原生界面」的核心定位。
+- **受保护信任面免疫**：权限确认、插件安装确认、密钥输入弹窗位于 Kettu 独立 Shadow DOM，不受主题 CSS 影响。
+- **减动无障碍护栏**：所有动效 CSS 均保留 `@media (prefers-reduced-motion: reduce)`、`:root[data-reduce-motion='always']` 与 `:root[data-motion-none]` 的零动画回退规则。
 
 ---
 
 ## 5.4 本地开发环境与 Git 注意事项
 
-- **不要将 `dist/` 或 `packs/user/` 提交到 Git**：
-  - `dist/si-shi-aura/sh.kettu/commands/*.md` 在构建时会写入当前机器的绝对项目路径；
-  - `packs/user/` 可能包含用户自行导入的第三方或私有素材。
-  - 两者均已纳入 [.gitignore](../.gitignore)，克隆仓库后只需运行 `npm run build` 即可在 2 秒内本地复现完整插件包。
-- **Windows PowerShell 5.1 命令语法**：请使用 `;` 与 `$LASTEXITCODE` 链式执行命令，不要在旧版 PowerShell 中使用 bash 风格的 `&&`。
-- **修改本地构建产物后如何让 Kettu 立即生效**：执行 `npm run build` 后，在 Kettu **市场 › 已安装 › 插件 › 灵框 · 输入框动态微境** 点击 **重新加载（Reload）**（如 Kettu 保留静态安装副本未自动更新，卸载后重新选择 `dist/si-shi-aura` 安装即可）。
+- **不要将 `dist/`、`packs/user/`、`aura.user.json` 或 `local/` 提交到 Git**：四者均已纳入 [.gitignore](../.gitignore)，克隆仓库后运行 `npm run build` 即可秒级复现完整插件包。
+- **Windows PowerShell 5.1 语法**：请使用 `;` 与 `$LASTEXITCODE` 链式执行命令，不要使用 bash 风格的 `&&`。
+- **更新本地插件生效方式**：重构建 `dist/composer-aura` 后，如曾安装旧版 `si-shi-aura`，请先在 Kettu 中卸载旧版 `si-shi-aura`，再通过 **从本地文件夹安装插件** 安装 `dist/composer-aura`；后续同 ID 更新直接点击 **重新加载（Reload）** 即可。
 
 ---
 
-## 5.5 已知待优化项（Roadmap）
-
-- **输入框上方动态状态横幅兼容**：当 Kettu 运行子智能体或浏览器接管时，输入框上方会动态出现额外的提示横幅；后续需进一步微调第⑤层覆顶（`.ui-ccc__body::before`）与上方粒子（`.ui-ccc::before`）在附加横幅出现时的 `z-index` 与垂直偏移，确保不遮挡横幅文字与操作按钮。
-- **更多外部开源素材预选包**：后续可基于第 3 篇文档所列的 MIT / CC0 开源像素宠物与 24 节气插画，持续扩展可选素材库。
-
----
-
-## 5.6 发布与提交前必跑校验清单
+## 5.5 发布与提交前必跑校验清单
 
 ```powershell
-# 1. 全量构建（生成 1+5 主题、960x540 双模预览图、叠加 CSS 与 QuickJS 插件包）
+# 1. 全量构建（生成 dist/composer-aura 与 dist/overlays-css）
 node scripts/build.mjs
 
-# 2. 全链路自动化校验（0 全局覆写、Schema 强约束、WCAG 对比度、8 导入器、QuickJS 沙箱）
+# 2. 全链路自动化校验（0 权限、0 全局覆写、0 对比度警告、Schema、WCAG、8 导入器、离线沙箱）
 if ($LASTEXITCODE -eq 0) { node scripts/validate.mjs }
 
 # 3. 真实 Kettu DOM 四象限视觉截图验证
 if ($LASTEXITCODE -eq 0) { node scripts/verify-dom-visual.mjs }
 ```
 
-- **4. Kettu 官方 `marketplace_check`**：检查 `dist/si-shi-aura`，确认 **0 错误、0 警告**，文件数 `≤ 400`，体积 `≤ 10.0 MB`。
-- **5. 真机验收**：在 Kettu 中加载插件，确认全部 6 套主题均无报错加载，检查 `composer-studio` 五层热切与「灵框服务台」导出功能正常。
+- **4. Kettu 官方 `marketplace_check`**：检查 `dist/composer-aura`，确认 **0 错误、0 警告**，文件数 `≤ 400`，体积 `≤ 10.0 MB`。
+- **5. 真机验收**：在 Kettu 加载 `dist/composer-aura`，验证 6 套主题全部无报错、0 对比度警告，验证 `composer-studio` 8 项热切（切精灵/粒子无圆角或高度跳变）、预制 4 项开关、以及按需「灵框叠加工具箱」导出 CSS 正常。

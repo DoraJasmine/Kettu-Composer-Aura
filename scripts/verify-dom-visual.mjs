@@ -1,13 +1,10 @@
 /**
- * Real-Kettu-DOM Headless Chrome Visual Proof Harness (v6.0 — 5-Layer Orthogonal Architecture)
+ * Real-Kettu-DOM Headless Chrome Visual Proof Harness (v0.1.0 — 5-Layer Orthogonal Architecture)
  *
- * Renders 4 flagship v6.0 experiences in Kettu's EXACT production composer DOM
- * (`[data-kettu-region="composer"] > .kettu-theme-bg + .ui-ccc > .ui-ccc__body > .ui-ccc__write + .ui-ccc__foot`)
- * so we can visually inspect every single layer at pixel accuracy:
- *  1. 冬日覆雪初霜 (Light Mode — Snowfield & Frost Static Backdrop + Inner Snowfall + Ice Crystal Beam + 3D Thick Snow Crown & Top/Side Falling Snowflakes!)
- *  2. 自由定制五层全开 (Dark Mode — Snowfield + Inner Snowfall + Working State Ice Beam + Coding Fox + 3D Snow Crown & Snowfall!)
- *  3. 春樱微风小云宝 (Light Mode — Sakura Wash + Inner Falling Petals + Morandi Silk Beam + Ready Cloudling + Sakura Eave & Drifting Petals)
- *  4. 夏夜流萤三花猫 (Dark Mode — Summer Meadow + Inner Fireflies + Amber Firefly Beam + Sleeping Calico Cat + 360° All-Around Orbiting Fireflies!)
+ * Renders 4 flagship composer-aura experiences in Kettu's EXACT production composer DOM,
+ * injecting each theme's real `theme.json` color & token custom properties so every
+ * `@container style(--composer-bg / --composer-shadow / --composer-border-width / --composer-fg / --composer-tray-bg)`
+ * channel is proven live in Chromium!
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -17,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
-const pluginDir = path.join(projectRoot, 'dist', 'si-shi-aura');
+const pluginDir = path.join(projectRoot, 'dist', 'composer-aura');
 const outPng = path.join(projectRoot, 'dist', 'visual-proof-v6-5layers.png');
 
 function findBrowser() {
@@ -50,6 +47,23 @@ function scopeCss(rawCss, scopeId, mode) {
     .replace(/(^|[,\n{]\s*)\[data-kettu-slot='composer-send'\]/g, `$1#${scopeId} [data-kettu-slot='composer-send']`);
 }
 
+function buildPanelVarStyle(themeDir, mode) {
+  const json = JSON.parse(fs.readFileSync(path.join(themeDir, 'theme.json'), 'utf8'));
+  const tokens = json.tokens || {};
+  const colors = (json[mode] && json[mode].colors) || {};
+  const vars = [];
+  for (const [k, v] of Object.entries(colors)) {
+    vars.push(`--${k}: ${v}`);
+  }
+  if (tokens['composer-radius'] !== undefined) vars.push(`--composer-radius: ${tokens['composer-radius']}px`);
+  if (tokens['composer-border-width'] !== undefined) vars.push(`--composer-border-width: ${tokens['composer-border-width']}px`);
+  if (tokens['composer-min'] !== undefined) vars.push(`--composer-min: ${tokens['composer-min']}px`);
+  if (tokens['composer-shadow'] !== undefined) vars.push(`--composer-shadow: ${tokens['composer-shadow']}`);
+  vars.push(`--ui-ccc-card: ${colors['composer-bg'] || (mode === 'dark' ? '#252527' : '#ffffff')}`);
+  vars.push(`--ui-ccc-tray: ${colors['composer-tray-bg'] || (mode === 'dark' ? '#1f2023' : '#f4f5f7')}`);
+  return vars.join('; ');
+}
+
 function buildHarnessHtml() {
   const tSnow = path.join(pluginDir, 'sh.kettu', 'themes', 'preset-winter-snow');
   const tStudio = path.join(pluginDir, 'sh.kettu', 'themes', 'composer-studio');
@@ -61,21 +75,14 @@ function buildHarnessHtml() {
   const css3 = scopeCss(inlineThemeAssetUrls(fs.readFileSync(path.join(tSakura, 'theme.css'), 'utf8'), tSakura), 'p3', 'light');
   const css4 = scopeCss(inlineThemeAssetUrls(fs.readFileSync(path.join(tFirefly, 'theme.css'), 'utf8'), tFirefly), 'p4', 'dark');
 
-  const bg1 = fileToDataUrl(path.join(tSnow, 'assets/backgrounds/static-snowfield-frost-light.svg'));
-  const bg2 = fileToDataUrl(path.join(tStudio, 'assets/backgrounds/static-snowfield-frost-dark.svg'));
-  const bg3 = fileToDataUrl(path.join(tSakura, 'assets/backgrounds/static-sakura-mist-light.svg'));
-  const bg4 = fileToDataUrl(path.join(tFirefly, 'assets/backgrounds/static-firefly-meadow-dark.svg'));
+  const style1 = buildPanelVarStyle(tSnow, 'light');
+  const style2 = buildPanelVarStyle(tStudio, 'dark');
+  const style3 = buildPanelVarStyle(tSakura, 'light');
+  const style4 = buildPanelVarStyle(tFirefly, 'dark');
 
   const kettuBaseCss = `
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --composer-shadow: 0 1px 1px rgb(0 0 0 / 1%);
-      --composer-border-width: 0.75px;
-      --composer-min: 56px;
-      --motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
-      --composer-radius: 18px;
-      --motion-scale: 1;
-    }
+    :root { --motion-scale: 1; }
     body {
       width: 1280px; height: 740px; overflow: hidden;
       font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
@@ -88,21 +95,9 @@ function buildHarnessHtml() {
     }
     .panel-label { font-size: 13.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
     .panel-tag { font-size: 11px; padding: 3px 10px; border-radius: 999px; font-weight: 600; }
-    .kettu-light {
-      background: #ffffff; color: #181c24;
-      --composer-bg: #ffffff; --composer-tray-bg: #f5f6f8; --composer-border: rgb(0 0 0 / 8%);
-      --composer-send-bg: #2b6cb0; --composer-send-fg: #ffffff;
-      --ui-ccc-card: #ffffff; --ui-ccc-tray: #f5f6f8;
-    }
-    .kettu-dark {
-      background: #16181d; color: #eceef2;
-      --composer-bg: #252527; --composer-tray-bg: #1c1e25; --composer-border: rgb(255 255 255 / 10%);
-      --composer-send-bg: #88c0ff; --composer-send-fg: #12161f;
-      --ui-ccc-card: #252527; --ui-ccc-tray: #1c1e25;
-    }
+    .kettu-light { background: #ffffff; color: #181c24; }
+    .kettu-dark { background: #16181d; color: #eceef2; }
     [data-kettu-region='composer'] { position: relative; isolation: isolate; margin-top: 24px; }
-    .kettu-theme-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: var(--composer-radius); }
-    .kettu-theme-bg__media, .kettu-theme-bg__overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; object-fit: cover; }
     .ui-ccc { position: relative; width: 100%; }
     .ui-ccc__body { position: relative; border-radius: var(--composer-radius); background: var(--ui-ccc-tray); }
     .ui-ccc__write {
@@ -141,44 +136,44 @@ ${css4}
 </style>
 </head>
 <body>
-  <div id="p1" class="panel kettu-light">
+  <div id="p1" class="panel kettu-light" style="${style1}">
     <div class="panel-label">
-      <span>1. 灵框 · 冬日覆雪初霜（浅色白底立体覆雪验收）</span>
-      <span class="panel-tag" style="background:rgba(72,144,224,0.14);color:#2b6cb0;">①雪地底纹 + ②框内慢雪 + ③冰晶光 + ⑤立体顶雪&两侧落雪</span>
+      <span>1. 灵框 · 初雪覆霜（浅色 · 4 项轻量微调）</span>
+      <span class="panel-tag" style="background:rgba(72,144,224,0.14);color:#2b6cb0;">雪地底纹 + 框内慢雪 + 冰晶流光 + 立体顶雪</span>
     </div>
-    <div class="mock-bubble">彻底告别旧版细蓝线：厚实立体白雪压在框顶与圆角肩部，上方与左右两侧六角雪花飘落</div>
+    <div class="mock-bubble">100% 仅美化输入框 · 零对比度警告 · 可一键请出精灵或收敛框外粒子</div>
     <div data-kettu-region="composer">
       <div class="ui-ccc"><div class="ui-ccc__body">
         <div class="ui-ccc__write">
           <div class="ui-ccc__field">
             <div class="prompt-text">1.雪地冰晶静底 × 2.框内漫天飘雪 × 3.冰晶状态流光 × 5.框外立体覆雪落雪</div>
-            <div class="prompt-sub">中央打字区依然清澈高对比，五层效果各司其职、互不遮挡</div>
+            <div class="prompt-sub">中央打字区清澈高对比，五层效果各司其职、互不遮挡</div>
           </div>
           <div class="tools-row">
             <div class="chips"><span class="chip">+</span><span class="chip">自动</span></div>
             <button data-kettu-slot="composer-send">↑</button>
           </div>
         </div>
-        <div class="ui-ccc__foot"><span>Kettu-Composer-Aura</span><span>64 tok/s · 冬日覆雪初霜</span></div>
+        <div class="ui-ccc__foot"><span>Kettu-Composer-Aura</span><span>灵框 · 初雪覆霜</span></div>
       </div></div>
     </div>
   </div>
 
-  <div id="p2" class="panel kettu-dark">
+  <div id="p2" class="panel kettu-dark" style="${style2}">
     <div class="panel-label">
-      <span>2. 灵框 · 自由定制（五层全开 · 深色 AI 工作态）</span>
-      <span class="panel-tag" style="background:rgba(136,192,255,0.16);color:#9cd0ff;">@container style 五层零重载独立热切</span>
+      <span>2. 灵框 · 自由定制（8 项全开 · 深色 AI 工作态）</span>
+      <span class="panel-tag" style="background:rgba(136,192,255,0.16);color:#9cd0ff;">1-bit 亚像素信令 · 零几何抖动</span>
     </div>
-    <div class="mock-bubble">在单一主题定制页内独立混搭 12底纹 × 8框内动态 × 7状态流光 × 4精灵 × 6外围粒子</div>
+    <div class="mock-bubble">12底纹 × 8框内动态 × 7流光 × 4精灵 × 6框外 × 8色韵 × 4节奏 × 圆角滑块</div>
     <div data-kettu-region="composer">
       <div class="ui-ccc"><div class="ui-ccc__body">
         <div class="ui-ccc__write">
           <div class="ui-ccc__field">
             <div class="prompt-text">工作态 [data-stop]：边框流光自动高速流转，右上角小狐狸抱起电脑哒哒敲代码</div>
-            <div class="prompt-sub">框顶立体白雪与两侧雪花同屏共存，零伪元素冲突</div>
+            <div class="prompt-sub">切换精灵与外围粒子时圆角与高度纹丝不动，零对比度警告</div>
           </div>
           <div class="tools-row">
-            <div class="chips"><span class="chip">五层同时叠加</span><span class="chip">工作态联动</span></div>
+            <div class="chips"><span class="chip">8 项独立热切</span><span class="chip">工作态联动</span></div>
             <button data-kettu-slot="composer-send" data-stop="true">■</button>
           </div>
         </div>
@@ -187,9 +182,9 @@ ${css4}
     </div>
   </div>
 
-  <div id="p3" class="panel kettu-light" style="--composer-send-bg:#c96888;">
+  <div id="p3" class="panel kettu-light" style="${style3}">
     <div class="panel-label">
-      <span>3. 灵框 · 春樱微风小云宝（浅色 · 待发态）</span>
+      <span>3. 灵框 · 春樱云宝（浅色 · 待发态）</span>
       <span class="panel-tag" style="background:rgba(216,122,154,0.15);color:#b85878;">春樱覆檐 + 框内飘樱 + 莫兰迪丝带 + 云宝</span>
     </div>
     <div class="mock-bubble">框顶堆叠柔粉樱瓣与五瓣樱花，框外与框内双层花瓣随微风轻飘</div>
@@ -198,24 +193,24 @@ ${css4}
         <div class="ui-ccc__write">
           <div class="ui-ccc__field">
             <div class="prompt-text">春樱粉雾花影静底叠加上框内动态落樱，小云宝绽放金色灵感星芒</div>
-            <div class="prompt-sub">预制主题定制页干净纯粹，仅保留通透度、模糊度、节奏与圆角微调</div>
+            <div class="prompt-sub">支持随时切换狐·猫·云或关闭精灵，随时收敛框外装饰</div>
           </div>
           <div class="tools-row">
             <div class="chips"><span class="chip">春樱微风</span><span class="chip">像素小云宝</span></div>
             <button data-kettu-slot="composer-send">↑</button>
           </div>
         </div>
-        <div class="ui-ccc__foot"><span>Kettu-Composer-Aura</span><span>春樱微风小云宝</span></div>
+        <div class="ui-ccc__foot"><span>Kettu-Composer-Aura</span><span>灵框 · 春樱云宝</span></div>
       </div></div>
     </div>
   </div>
 
-  <div id="p4" class="panel kettu-dark" style="--composer-send-bg:#e6b84c;">
+  <div id="p4" class="panel kettu-dark" style="${style4}">
     <div class="panel-label">
-      <span>4. 灵框 · 夏夜流萤三花猫（深色 · 360° 四周外围流萤）</span>
-      <span class="panel-tag" style="background:rgba(242,202,88,0.16);color:#f4cf6a;">框外上·左·右·下 360° 萤火虫环绕</span>
+      <span>4. 灵框 · 夏夜三花猫（深色 · 360° 四周外围流萤）</span>
+      <span class="panel-tag" style="background:rgba(242,202,88,0.16);color:#f4cf6a;">框外上·左·右·下 360° 萤火环绕</span>
     </div>
-    <div class="mock-bubble">不只是上方！外围粒子层支持在输入框上、左、右、下四周 360° 悬浮游弋</div>
+    <div class="mock-bubble">外围粒子层支持在输入框上、左、右、下四周 360° 悬浮游弋</div>
     <div data-kettu-region="composer">
       <div class="ui-ccc"><div class="ui-ccc__body">
         <div class="ui-ccc__write">
@@ -228,7 +223,7 @@ ${css4}
             <button data-kettu-slot="composer-send">↑</button>
           </div>
         </div>
-        <div class="ui-ccc__foot"><span>Kettu-Composer-Aura</span><span>夏夜流萤三花猫</span></div>
+        <div class="ui-ccc__foot"><span>Kettu-Composer-Aura</span><span>灵框 · 夏夜三花猫</span></div>
       </div></div>
     </div>
   </div>
@@ -257,7 +252,7 @@ function main() {
       ],
       { stdio: 'pipe', timeout: 25000 }
     );
-    console.log(`[verify-visual] Rendered 4-quadrant v6.0 5-layer visual proof -> ${outPng}`);
+    console.log(`[verify-visual] Rendered 4-quadrant visual proof -> ${outPng}`);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

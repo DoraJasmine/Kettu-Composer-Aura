@@ -238,20 +238,124 @@ export function buildComposerGeometryOption(defaultId = 'balanced') {
   };
 }
 
+export const STUDIO_ACCENT_PALETTES = [
+  {
+    id: 'kettu-native',
+    zh: '原生中性 · 默认黑白',
+    en: 'Native Neutral',
+    light: '#1f2328',
+    dark: '#e6e8ec',
+    lightBorder: 'rgb(0 0 0 / 8%)',
+    darkBorder: 'rgb(255 255 255 / 10%)'
+  },
+  {
+    id: 'ice-blue',
+    zh: '初霜冰蓝 · 清透雪境',
+    en: 'Frost Ice Blue',
+    light: '#2b6cb0',
+    dark: '#8ec6fc'
+  },
+  {
+    id: 'sakura-mauve',
+    zh: '春樱藕荷 · 柔粉花影',
+    en: 'Sakura Mauve',
+    light: '#8f4a6b',
+    dark: '#f2a8c2'
+  },
+  {
+    id: 'rain-teal',
+    zh: '听雨天青 · 静谧窗景',
+    en: 'Rainy Teal',
+    light: '#2d6278',
+    dark: '#7ec4e2'
+  },
+  {
+    id: 'firefly-amber',
+    zh: '流萤琥珀 · 暖金夏夜',
+    en: 'Firefly Amber',
+    light: '#8a5a10',
+    dark: '#f0c458'
+  },
+  {
+    id: 'aurora-indigo',
+    zh: '极光星紫 · 现代流彩',
+    en: 'Aurora Indigo',
+    light: '#4b55b8',
+    dark: '#a4b2ff'
+  },
+  {
+    id: 'bamboo-jade',
+    zh: '竹青翠微 · 东方青绿',
+    en: 'Bamboo Jade',
+    light: '#1f6e5c',
+    dark: '#7ad0b6'
+  },
+  {
+    id: 'maple-sienna',
+    zh: '丹枫暖棕 · 秋林书卷',
+    en: 'Maple Sienna',
+    light: '#94442c',
+    dark: '#e89c7e'
+  }
+];
+
+export function buildStudioAccentColorPatch(accentId = 'kettu-native') {
+  const item = STUDIO_ACCENT_PALETTES.find((a) => a.id === accentId) || STUDIO_ACCENT_PALETTES[0];
+  const lRgb = hexToRgbTriplet(item.light);
+  const dRgb = hexToRgbTriplet(item.dark);
+  return {
+    light: {
+      'composer-border': item.lightBorder || `rgb(${lRgb} / 18%)`,
+      'composer-send-bg': item.light,
+      'composer-send-fg': '#ffffff'
+    },
+    dark: {
+      'composer-border': item.darkBorder || `rgb(${dRgb} / 20%)`,
+      'composer-send-bg': item.dark,
+      'composer-send-fg': '#14171c'
+    }
+  };
+}
+
+export function buildStudioAccentOption(defaultId = 'kettu-native') {
+  return {
+    id: 'accent-style',
+    type: 'choice',
+    label: { 'zh-CN': '⑥ 色韵与发送键', en: '6. Accent & Send Button' },
+    description: {
+      'zh-CN': '独立调整输入框发送按钮与聚焦微光的主色调，不改变全局界面色彩。',
+      en: 'Tint the composer send button & focus glow without altering global UI colors.'
+    },
+    default: STUDIO_ACCENT_PALETTES.some((a) => a.id === defaultId) ? defaultId : 'kettu-native',
+    choices: STUDIO_ACCENT_PALETTES.map((item) => {
+      const patch = buildStudioAccentColorPatch(item.id);
+      return {
+        value: item.id,
+        label: { 'zh-CN': item.zh, en: item.en },
+        swatch: { light: item.light, dark: item.dark },
+        patch: {
+          light: { colors: patch.light },
+          dark: { colors: patch.dark }
+        }
+      };
+    })
+  };
+}
+
 export function buildComposerMotionOption() {
   return {
     id: 'motion-feel',
     type: 'choice',
-    label: { 'zh-CN': '流光与状态节奏', en: 'Motion Pace' },
+    label: { 'zh-CN': '动效节奏', en: 'Motion Pace' },
     description: {
-      'zh-CN': '调节环绕流光与状态切换的柔和慢速节奏，或切为完全静止。',
+      'zh-CN': '调节流光与状态切换的速度，或切换为静谧无动画模式。',
       en: 'Adjust border beam & state transition pace, or turn motion off.'
     },
     default: 'serene',
     choices: [
       {
         value: 'serene',
-        label: { 'zh-CN': '柔缓冥想（推荐，最柔和）', en: 'Serene Slow (Recommended)' },
+        label: { 'zh-CN': '柔缓冥想 · 推荐', en: 'Serene Slow' },
         patch: { tokens: { 'motion-scale': 1.35, 'motion-none': 'off' } }
       },
       {
@@ -266,7 +370,7 @@ export function buildComposerMotionOption() {
       },
       {
         value: 'still',
-        label: { 'zh-CN': '静谧无动画', en: 'Still (No Motion)' },
+        label: { 'zh-CN': '静谧无动画', en: 'Still (Off)' },
         patch: { tokens: { 'motion-scale': 0, 'motion-none': 'on' } }
       }
     ]

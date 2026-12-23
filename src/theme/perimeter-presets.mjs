@@ -24,61 +24,67 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
   {
     id: 'snow-crown',
     value: 'snow-crown',
-    radiusPx: 18,
+    lightTray: '#f5f5f5',
+    darkTray: '#1f2023',
     hasCap: true,
     surround360: false,
-    zh: '冬日覆雪落雪（立体厚雪覆顶 + 上方与两侧飘雪）',
-    en: 'Winter Snow Crown & Snowfall',
+    zh: '冬日覆雪 · 顶雪与落雪',
+    en: 'Snow Crown · Snowfall',
     swatch: { light: '#7cb2e8', dark: '#a8d6ff' }
   },
   {
     id: 'sakura-eave',
     value: 'sakura-eave',
-    radiusPx: 19,
+    lightTray: '#f5f5f4',
+    darkTray: '#1f2024',
     hasCap: true,
     surround360: false,
-    zh: '春樱覆檐飘瓣（框顶柔粉积瓣 + 上方与两侧飘樱）',
-    en: 'Spring Sakura Eave & Drifting Petals',
+    zh: '春樱覆檐 · 积瓣与飘樱',
+    en: 'Sakura Eave · Petals',
     swatch: { light: '#e288a6', dark: '#f6aec6' }
   },
   {
     id: 'firefly-surround',
     value: 'firefly-surround',
-    radiusPx: 20,
+    lightTray: '#f4f5f5',
+    darkTray: '#1f2123',
     hasCap: false,
     surround360: true,
-    zh: '夏夜四周流萤（框外上左右下 360° 萤火游弋）',
-    en: '360° Orbiting Summer Fireflies',
+    zh: '四周流萤 · 360° 萤火',
+    en: 'Fireflies · 360° Orbit',
     swatch: { light: '#d8a638', dark: '#f6d46c' }
   },
   {
     id: 'rain-eave',
     value: 'rain-eave',
-    radiusPx: 17,
+    lightTray: '#f5f4f5',
+    darkTray: '#202023',
     hasCap: true,
     surround360: false,
-    zh: '雨夜檐露滴落（框顶晶莹水珠 + 檐外雨滴滑落）',
-    en: 'Rain Dew Eave & Falling Droplets',
+    zh: '雨夜檐露 · 凝珠与细雨',
+    en: 'Rain Eave · Droplets',
     swatch: { light: '#5492c2', dark: '#88c6f4' }
   },
   {
     id: 'stardust-orbit',
     value: 'stardust-orbit',
-    radiusPx: 21,
+    lightTray: '#f4f5f4',
+    darkTray: '#1e2023',
     hasCap: false,
     surround360: true,
-    zh: '星尘光晕环绕（框外四周星芒轻盈悬浮闪烁）',
-    en: '360° Floating Stardust Halo',
+    zh: '星尘环绕 · 360° 微芒',
+    en: 'Stardust · 360° Halo',
     swatch: { light: '#767ec8', dark: '#b0baff' }
   },
   {
     id: 'none',
     value: 'none',
-    radiusPx: 16,
+    lightTray: '#f4f4f5',
+    darkTray: '#1f1f23',
     hasCap: false,
     surround360: false,
-    zh: '关闭外围覆盖与粒子（收敛于框内）',
-    en: 'Off (No Outer Particles)',
+    zh: '关闭框外 · 仅框内',
+    en: 'Off · Inner Only',
     swatch: { light: '#cbd5e1', dark: '#334155' }
   }
 ];
@@ -1065,14 +1071,14 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc::after {
       blocks.push(`.mx-tweak-stage .mx-tweak-mock__composer-inner::after {
   content: '';
   position: absolute;
-  top: -20px;
-  bottom: -6px;
-  left: -14px;
-  right: -14px;
-  padding: 20px 14px 6px 14px;
+  top: -28px;
+  bottom: -8px;
+  left: -22px;
+  right: -22px;
+  padding: 28px 22px 8px 22px;
   z-index: 4;
   pointer-events: none;
-  opacity: 0.72;
+  opacity: 0.92;
   background-image:
     url('assets/perimeter/particles-${item.id}-light.svg'),
     url('assets/perimeter/particles-${item.id}-light.svg');

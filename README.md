@@ -1,22 +1,21 @@
 # 灵框 · 输入框动态微境
 
-> `Kettu-Composer-Aura` / `si-shi-aura` · `v0.1.0`
+> `Kettu-Composer-Aura` / `composer-aura` · `v0.1.0`
 
-**只美化 Kettu 底部输入框，让其余界面保持原貌。**
+**只美化 Kettu 底部输入框，让其余界面保持原貌。零权限、纯离线、零对比度警告。**
 
-灵框将输入框拆分为五大正交视觉图层，提供「1 个自由定制主主题 + 5 个精品场景预制」。图层可以独立切换、自由混搭、同屏叠加；插件服务与主题视觉彻底解耦。项目以纯 Node.js 构建，零 npm 依赖，并支持 8 种开源素材格式导入。
+灵框是一套专为 Kettu 输入框设计的五层视觉引擎与素材工具链：提供「1 套 8 项自由定制工作室 + 5 套 4 项轻量微调场景预制」；支持为 Nord / Wisteria Mist 等第三方全局主题无损叠加输入框效果；并内置 8 种开源素材格式导入器与创作者工作流，纯 Node.js 零 npm 依赖构建。
 
-![灵框 v0.1.0 五层正交架构四象限实机渲染效果](docs/assets/preview-v6-5layers.png)
+![灵框 v0.1.0 五层架构四象限实机渲染效果](docs/assets/preview-v6-5layers.png)
 
 ## 核心特性
 
-- **100% 仅美化底部输入框**：视觉样式严格限定于 `[data-kettu-region="composer"]` 与主题定制预览区，不改写全局背景、侧边栏、消息流、全局颜色 Token 或 Kettu 源码。
-- **五大正交独立图层**：静态底纹、框内动态、边框流光、四态精灵、框外覆盖与粒子各有独立挂载点和切换通道，可任意组合，零重载实时预览。
-- **`1 + 5` 主题矩阵**：一套全能自由定制主主题，加五套开箱即用的精品场景预制；既可逐层搭配，也可一键启用完整场景。
-- **插件与主题彻底解耦**：视觉配置全部收口至 Kettu「主题 › 定制」；插件只负责实时节气与天气状态栏、素材指南和第三方主题 CSS 导出等服务。
-- **0 对比度警告**：只使用 6 个输入框专属色槽，通过正交 CSS 变量挂载底纹，避免全局对比度误报；同时支持系统减动设置与静态回退。
-- **零 npm 依赖，纯 Node.js 构建**：Node.js `>= 18` 即可构建，无需 `npm install`；PNG、GIF89a、ZIP 编解码与素材生成均使用 Node.js 内置能力，产物本地自包含、无外链。
-- **8 种素材格式自动识别**：可导入 Aura Pack、Lively Wallpaper、Aseprite、Shimeji-ee、PNG 精灵表、VS Code Pets / 多 GIF、VPet / PNG 帧序列及单文件媒体。
+- **100% 仅美化底部输入框**：视觉样式严格限定在 `[data-kettu-region="composer"]` 与 Theme Home 预览区，不触碰全局配色、侧边栏、消息流或状态栏。
+- **零权限 · 纯离线 · 零打扰**：不请求任何网络权限、定位权限或会话读取权限；不占常驻侧边栏，不改写全局状态栏，无冗余后台设置。
+- **自由定制 8/8 项零抖动热切**：基于 1-bit 亚像素色差通道，在 Theme Home 原地零重载切换 **静态底纹 × 框内动态 × 边框流光 × 四态精灵 × 框外装饰 × 色韵 × 节奏 × 圆角**，切精灵和粒子时圆角与高度纹丝不动。
+- **四季常青东方画卷**：内置 4 款固定四季代表水墨/水彩/植物/细线底纹（春分·夏至·霜降·冬至），永不过期，不依赖编译日期。
+- **三条清晰使用路径**：原生 Kettu 用户直接启用内置主题；第三方全局主题用户按需打开「灵框叠加工具箱」一键复制纯 CSS（或用 CLI 打包完整五层）；创作者导入外部素材自动编译「灵框 · 我的素材」工作室。
+- **零 npm 依赖，纯 Node.js 构建**：Node.js `>= 18` 即可直接构建，PNG / GIF89a / ZIP 编解码全本地自研，零外链，0 对比度警告。
 
 ## 快速开始
 
@@ -28,165 +27,127 @@ cd Kettu-Composer-Aura
 npm run build
 ```
 
-构建产物位于 `dist/si-shi-aura`，第三方主题叠加 CSS 位于 `dist/overlays-css/`。
+构建产物位于 `dist/composer-aura`，预生成的第三方叠加纯 CSS 位于 `dist/overlays-css/`。
 
-可选：运行全链路自动化校验。
+可选：运行全链路自动化校验与真机 DOM 视觉验证。
 
 ```bash
-npm run validate
+npm run check
 ```
 
-### 2. 在 Kettu 安装与启用
+### 2. 在 Kettu 安装与启用（按你的使用场景选择路径）
 
-1. 打开 Kettu **市场 › 从本地文件夹安装插件**，选择本地目录 `dist/si-shi-aura`。
-2. 在 **市场 › 已安装 › 插件** 中启用 **灵框 · 输入框动态微境**。
-3. 前往 **市场 › 已安装 › 主题**，启用 **灵框 · 自由定制（五层混搭）** 或任一精品预制。
-4. 打开所选主题的 **定制** 页面，即可实时切换五层效果并调整动效节奏（预制主题支持动效节奏与圆角微调）。
+1. 打开 Kettu **市场 › 从本地文件夹安装插件**，选择 `dist/composer-aura`。
+2. **路径 A · 使用 Kettu 原生界面（推荐）**：
+   - 前往 **市场 › 已安装 › 主题**，启用 **`灵框 · 自由定制（五层混搭）`** 或任意 **5 套场景预制**。
+   - 点开主题的 **定制（Theme Home）** 即可所见即所得实时微调，无需打开插件界面。
+3. **路径 B · 保留 Nord / Wisteria Mist 等第三方全局主题**：
+   - 无需切走当前全局主题！在命令面板运行 **「灵框：生成第三方主题叠加 CSS」**（或在已安装插件页打开 **灵框叠加工具箱**）。
+   - 选择框内动态、边框流光、框外装饰与强调色，一键复制纯 CSS 粘贴至你当前主主题的 **主题主页 › 自定义 CSS › 应用** 即可。
 
 重新构建后，在插件列表点击 **重新加载（Reload）** 即可应用更新。
 
-## 五大正交图层
+## 五大独立视觉图层
 
-| 图层 | 插槽 ID | 挂载位置 | 能力与代表效果 |
+| 图层 | 插槽 ID | 挂载位置 | 代表效果 |
 | :-: | :--- | :--- | :--- |
-| **① 静态底纹** | `backdrop` | `.ui-ccc__write` 的 `--ca-l1-img` 正交背景栈 | 雪地冰晶、春樱粉雾、深夜雨窗、夏夜草木、极光磨砂、和纸、微点阵与节气静底；轻盈透底，中区保持高对比。 |
-| **② 框内动态** | `ambient` | `.ui-ccc__write` 透明动态层 | 在静态底纹上叠加飘雪、落樱、细雨、流萤、极光、星光或像素雨；透明粒子瓦片不会遮盖第①层。 |
-| **③ 边框流光** | `border` | `.ui-ccc__write::after` | 冰晶、双彗星、Antigravity 四色环、莫兰迪丝带等；随空闲、输入、待发、AI 工作四态自动提亮与变速。 |
-| **④ 四态精灵** | `companion` | `.ui-ccc__write::before` | 像素狐狸、三花猫、小云宝随四种输入状态切换动作，并为文字自动保留安全间距。 |
-| **⑤ 外围覆盖与粒子** | `perimeter` | `.ui-ccc__body::before`、`[data-kettu-region='composer']::before` 与 `.ui-ccc::after` | 厚雪覆顶、春樱积瓣、雨檐露珠，以及上方、两侧或 360° 四周粒子；上方粒子自动避让顶部横幅且不拦截鼠标操作。 |
+| **① 静态底纹** | `backdrop` | `.ui-ccc__write` 底层 `--ca-l1-img` 正交背景栈 | 雪地冰晶、春樱粉雾、深夜雨窗、夏夜草木、极光磨砂、和纸、微点阵、四季东方画卷（春/夏/秋/冬）。 |
+| **② 框内动态** | `ambient` | `.ui-ccc__write` 透明动态层 | 漫天飘雪、落樱缤纷、细雨微澜、夏夜流萤、极光流雾、星夜微闪、像素细雨。 |
+| **③ 边框流光** | `border` | `.ui-ccc__write::after` | 冰晶极光、双彗星弧、Antigravity 四色环、莫兰迪丝带、琥珀流萤、顶缘极光细轨；随空闲→输入→待发→工作四态自动提亮变速。 |
+| **④ 四态精灵** | `companion` | `.ui-ccc__write::before` | 像素小狐狸、三花猫、小云宝四态联动，自动为输入框文字保留安全间距。 |
+| **⑤ 框外装饰** | `perimeter` | `.ui-ccc__body::before`、`[data-kettu-region='composer']::before` 与 `.ui-ccc::after` | 立体覆雪、春樱覆檐、雨夜檐露、上方/两侧落雪及 360° 四周流萤与星尘；不拦截鼠标，托盘展开时自动避让。 |
 
-另有两个辅助资产槽：`accent` 提供输入框专属配色与二十四节气色韵，`icon` 提供发送按钮矢量图标。
+## `1 + 5` 内置主题矩阵
 
-## `1 + 5` 主题矩阵
-
-| 类型 | 主题 Slug | 主题名称 | 默认场景 |
+| 类型 | 主题 Slug | 主题名称 | 默认场景与 Theme Home 定制项 |
 | :--- | :--- | :--- | :--- |
-| **自由定制** | `composer-studio` | **灵框 · 自由定制（五层混搭）** | 五层独立实时热切；默认组合雪地冰晶、框内飘雪、冰晶流光、像素狐狸与覆雪落雪。 |
-| **精品预制** | `preset-winter-snow` | **灵框 · 冬日覆雪初霜** | 雪地冰晶 + 漫天慢雪 + 冰晶流光 + 立体厚雪与外围飘雪。 |
-| **精品预制** | `preset-sakura-cloud` | **灵框 · 春樱微风小云宝** | 春樱粉雾 + 落樱微风 + 莫兰迪丝带 + 四态小云宝 + 春樱覆檐。 |
-| **精品预制** | `preset-rainy-fox` | **灵框 · 雨夜窗景像素狐** | 深夜雨窗 + 像素细雨 + 双彗星流光 + 四态小狐狸 + 檐露滴落。 |
-| **精品预制** | `preset-firefly-cat` | **灵框 · 夏夜流萤三花猫** | 夏夜草木 + 暖金浮光 + 琥珀流光 + 四态三花猫 + 360° 四周流萤。 |
-| **精品预制** | `preset-antigravity-aurora` | **灵框 · Antigravity 极光流光** | 极光磨砂 + 极光流雾 + 四色状态流光环 + 四周星尘。 |
+| **自由定制** | `composer-studio` | **灵框 · 自由定制（五层混搭）** | **8 项零重载热切**：①静态底纹（12 选）× ②框内动态（8 选）× ③边框流光（7 选）× ④四态精灵（4 选）× ⑤框外装饰（6 选）× ⑥色韵（8 选）× ⑦节奏（4 选）× ⑧圆角（`12–24px`）。 |
+| **场景预制** | `preset-winter-snow` | **灵框 · 初雪覆霜** | 雪地冰晶 + 漫天飘雪 + 冰晶流光 + 立体覆雪落雪（支持 4 项微调：精灵切换/开关、框外收敛开关、节奏、圆角）。 |
+| **场景预制** | `preset-sakura-cloud` | **灵框 · 春樱云宝** | 春樱粉雾 + 落樱微风 + 莫兰迪丝带 + 小云宝 + 春樱覆檐（支持 4 项微调）。 |
+| **场景预制** | `preset-rainy-fox` | **灵框 · 雨夜像素狐** | 深夜雨窗 + 像素细雨 + 双彗星弧 + 小狐狸 + 檐露滴落（支持 4 项微调）。 |
+| **场景预制** | `preset-firefly-cat` | **灵框 · 夏夜三花猫** | 夏夜草木 + 暖金浮光 + 琥珀流光 + 三花猫 + 360° 四周流萤（支持 4 项微调）。 |
+| **场景预制** | `preset-antigravity-aurora` | **灵框 · 极光流光** | 极光磨砂 + 极光流雾 + 四色状态流光环 + 四周星尘（支持 4 项微调）。 |
 
 ## 叠加到第三方全局主题
 
-使用 Wisteria Mist、Nord 等全局主题时，可以保留原主题，仅叠加输入框效果。
+### 方式一：按需纯 CSS 导出（零依赖，推荐）
 
-### 方式一：复制叠加 CSS
+1. 在 Kettu 运行命令 **「灵框：生成第三方主题叠加 CSS」**，打开离线的 **灵框叠加工具箱**。
+2. 勾选 **② 框内动态、③ 边框流光、⑤ 框外装饰、强调色与节奏**，生成纯 CSS。
+3. 复制粘贴到你当前第三方主主题的 **主题主页 › 自定义 CSS › 应用**。贴入后效果永久归属该主题，你甚至可以停用灵框插件。
 
-1. 打开 Kettu 侧边栏 **灵框服务台 › 第三方主题 CSS 导出器**。
-2. 选择 **框内动态、边框流光、外围覆盖与粒子**，以及配色来源和动效节奏。
-3. 生成并复制纯 CSS，粘贴到当前主主题的 **主题主页 › 自定义 CSS**，点击应用。
+也可直接复制本地构建产物 `dist/overlays-css/*.css`。
 
-也可以直接使用构建生成的 `dist/overlays-css/*.css`。
+### 方式二：完整五层增强主题包 CLI（含静态底纹与四态精灵）
 
-### 方式二：生成增强主题包
-
-如需将动态背景与原生主题设置一并打包，可运行无损叠加 CLI：
+如需在第三方主主题上同时叠加静态底纹与四态像素精灵，运行无损叠加 CLI（100% 保留原全局配色、字体与 `theme.css`，零对比度警告）：
 
 ```bash
-node src/overlay/apply-overlay.mjs --theme="C:/path/to/wisteria-mist" --effect=rain --intensity=balanced
+node src/overlay/apply-overlay.mjs --theme="C:/path/to/wisteria-mist" \
+  --backdrop=snowfield-frost --ambient=snowfall --border=ice-crystal \
+  --companion=fox --perimeter=snow-crown --tempo=serene
 ```
 
-命令支持主题目录或 Format 1 `.json` 文件，默认输出至 `dist/overlays/<原主题名>-composer-aura`。原主题的配色、字体、代码主题、图标与 `theme.css` 均会保留。
+输出位于 `dist/overlays/<原主题名>-composer-aura`，在 Kettu 安装该本地主题目录即可。
 
-## 导入开源素材
+## 创作者工作流：导入外部素材与个人混搭
 
-支持传入单文件、目录或 `.zip`，导入结果保存到 `packs/user/<id>/`：
+仓库内置创作者技能 [`.agents/skills/aura-creator/SKILL.md`](.agents/skills/aura-creator/SKILL.md) 与零依赖 CLI：
 
-| 格式 | 自动识别与处理 |
-| :--- | :--- |
-| **Aura Pack** | 校验 `aura-pack.json`，净化 SVG 并安全拷贝。 |
-| **Lively Wallpaper** | 识别 `LivelyInfo.json`，提取媒体与标题、作者元数据。 |
-| **Aseprite JSON + PNG** | 解析帧与 `frameTags`，映射四态并编码透明 GIF89a。 |
-| **Shimeji-ee** | 从目录或 ZIP 提取姿势关键帧，生成四态精灵。 |
-| **PNG 精灵表** | 按 `--cols` / `--rows` 网格切片并编码动画。 |
-| **VS Code Pets / 多 GIF** | 按关键词与毛色聚合四态，可无损重定时降速。 |
-| **VPet / PNG 帧序列** | 识别状态目录、帧命名与帧时长，合成透明动画。 |
-| **单文件媒体** | 支持 GIF、PNG、JPG、WebP、SVG，按媒体类型与 `--slot` 注册。 |
+- **导入外部素材（8 种格式自动识别）**：支持 Aura Pack、Lively Wallpaper、Aseprite JSON+PNG、Shimeji-ee、PNG 精灵表、VS Code Pets / 多 GIF、VPet / PNG 帧序列及单文件媒体，落盘至 gitignore 的 `packs/user/<id>/`。
+- **自动生成「灵框 · 我的素材」工作室**：只要 `packs/user/` 中导入了底纹或精灵，运行 `npm run build` 即自动编译额外的 **`composer-user-studio`（灵框 · 我的素材）**，让你在 Kettu Theme Home 直接实时热切自己的素材！
+- **个人主题配置独立隔离**：`aura compose` 会将个人主题写入 gitignore 的 `aura.user.json`，绝不污染受版本控制的 `aura.config.json`。
 
 ```bash
-# Aseprite：导入后同时重新构建
+# 导入 Aseprite 像素宠物并自动重构建（生成「灵框 · 我的素材」工作室）
 node src/cli/aura.mjs import ./my-pet/pet.json --id=my-pet --slow=1.25 --build
 
-# PNG 精灵表：4 列 × 4 行
-node src/cli/aura.mjs import ./hero-sheet.png --id=hero-pet --cols=4 --rows=4
+# 导入单张静态底纹
+node src/cli/aura.mjs import ./desk-bg.png --slot=backdrop --id=my-desk --build
 
-# 单张静态底图
-node src/cli/aura.mjs import ./desk-bg.png --slot=backdrop --id=my-desk
+# 固化个人五层主题（写入 aura.user.json 并自动重构建）
+node src/cli/aura.mjs compose my-winter-fox --name="灵框 · 我的冬雪小狐狸" \
+  --backdrop=snowfield-frost --ambient=snowfall --border=ice-crystal \
+  --companion=fox --perimeter=snow-crown --accent=ice-blue
 ```
-
-完整参数、四态关键词映射与素材包 Schema 见[自定义指导](docs/03-CUSTOMIZATION.md)和[相关规范](docs/04-SPECIFICATIONS.md)。
-
-## CLI 与 Kettu 斜杠命令
-
-### 本地 CLI
-
-| 命令 | 用途 |
-| :--- | :--- |
-| `npm run build` | 构建插件、`1 + 5` 主题、预览图与叠加 CSS。 |
-| `npm run validate` | 校验作用域隔离、Schema、对比度、8 类导入器与 QuickJS 沙箱。 |
-| `npm run verify-visual` | 使用真实 Kettu DOM 生成四象限视觉验证截图。 |
-| `npm run sync` | 同步当前位置天气与今日节气并重新构建。 |
-| `node src/cli/aura.mjs list [slot]` | 查看全部或指定插槽的素材 ID。 |
-| `node src/cli/aura.mjs profiles` | 查看当前主题矩阵及五层配置。 |
-| `node src/cli/aura.mjs import <路径> [参数]` | 自动识别并导入外部素材。 |
-| `node src/cli/aura.mjs compose <slug> [参数]` | 混搭五层并生成主题预设，默认自动重新构建。 |
-| `node src/cli/aura.mjs remove-pack <id>` | 删除用户导入的素材包。 |
-| `node src/cli/aura.mjs remove-profile <slug>` | 删除自定义主题预设。 |
-
-五层混搭示例：
-
-```bash
-node src/cli/aura.mjs compose my-winter-fox --name="灵框 · 我的冬雪小狐狸" --backdrop=snowfield-frost --ambient=snowfall --border=ice-crystal --companion=fox --perimeter=snow-crown --accent=xiaoxue --icon=sparkle-arrow
-```
-
-### Kettu 斜杠命令
-
-| 命令 | 用途 |
-| :--- | :--- |
-| `/aura-packs` | 查看五层素材清单与主题矩阵。 |
-| `/aura-import <路径或ZIP>` | 导入外部素材包。 |
-| `/aura-compose <slug> [参数]` | 混搭五层并固化为主题预设。 |
-| `/aura-sync [城市]` | 同步实时天气、节气与物候。 |
-| `/aura-overlay --theme=<路径> [参数]` | 为第三方全局主题生成增强主题包。 |
 
 ## 项目结构
 
 ```text
 Kettu-Composer-Aura/
-├── aura.config.json                 # 1 + 5 主题矩阵与自定义混搭预设
-├── package.json                     # 构建、校验、同步与叠加脚本入口
+├── aura.config.json                    # 1 + 5 内置主题矩阵配置
+├── aura.user.json                      # 个人混搭主题配置（默认不提交 Git）
+├── .agents/skills/aura-creator/        # 仓库内创作者 Agent 工作流技能
+├── package.json                        # 构建、校验、叠加与素材管理脚本入口
 ├── packs/
-│   ├── builtin/                     # 内置声明式素材包示例
-│   └── user/                        # 用户导入素材（默认不提交 Git）
+│   ├── builtin/                        # 内置声明式素材包示例
+│   └── user/                           # 用户导入素材（默认不提交 Git）
 ├── scripts/
-│   ├── build.mjs                    # 构建插件、主题、预览图与叠加 CSS
-│   ├── render-previews.mjs          # 生成 960×540 明暗双模预览图
-│   ├── validate.mjs                 # 全链路自动化校验
-│   └── verify-dom-visual.mjs        # 真实 Kettu DOM 视觉验证
+│   ├── build.mjs                       # 构建 dist/composer-aura 与叠加 CSS
+│   ├── render-previews.mjs             # 生成 960×540 明暗双模预览图
+│   ├── validate.mjs                    # 全链路自动化校验
+│   └── verify-dom-visual.mjs           # 真实 Kettu DOM 四象限视觉验证
 ├── src/
-│   ├── manifest.mjs                 # Kettu plugin.json 清单生成器
-│   ├── cli/aura.mjs                 # 素材与主题管理 CLI
-│   ├── core/                        # PNG/GIF89a/ZIP 编解码、注册表与编译器
-│   ├── importers/                   # 8 种素材格式自动嗅探导入器
-│   ├── overlay/                     # 第三方主题无损叠加 CLI
-│   ├── runtime/                     # QuickJS 运行时：节气、天气、状态与服务台
-│   ├── sync/                        # 天气与节气同步脚本
-│   └── theme/                       # 五层视觉引擎、节气色板与叠加 CSS
-├── docs/                            # 核心文档与实机效果图
-└── dist/                            # 本地构建产物（默认不提交 Git）
-    ├── si-shi-aura/                 # 在 Kettu 中选择此目录安装
-    └── overlays-css/                # 可直接粘贴的第三方主题叠加 CSS
+│   ├── manifest.mjs                    # 零权限 plugin.json 清单生成器
+│   ├── cli/aura.mjs                    # 素材导入与个人主题管理 CLI
+│   ├── core/                           # PNG/GIF89a/ZIP 编解码、注册表与编译器
+│   ├── importers/                      # 8 种素材格式自动嗅探导入器
+│   ├── overlay/apply-overlay.mjs       # 第三方主题五层无损叠加 CLI
+│   ├── runtime/                        # 零权限离线按需工具箱 QuickJS 运行时
+│   └── theme/                          # 五大视觉图层引擎、四季画卷与 Studio/Additive CSS
+├── docs/                               # 5 篇核心文档与实机效果图
+└── dist/                               # 本地构建产物（默认不提交 Git）
+    ├── composer-aura/                  # 在 Kettu 中选择此目录安装
+    └── overlays-css/                   # 可直接粘贴的第三方主题叠加 CSS
 ```
 
 ## 文档导航
 
-1. **[本项目架构](docs/01-ARCHITECTURE.md)**：项目定位、双层协同架构、五层挂载点、`1 + 5` 主题矩阵与解耦设计。
-2. **[实现方法](docs/02-IMPLEMENTATION.md)**：DOM 隔离、五层渲染、零重载热切、四态状态机、零依赖编解码与 QuickJS 打包。
-3. **[自定义指导](docs/03-CUSTOMIZATION.md)**：主题定制、第三方叠加、CLI 混搭、素材导入与源码二次开发。
+1. **[本项目架构](docs/01-ARCHITECTURE.md)**：产品边界、双层协同架构、五层正交挂载点、`1 + 5` 主题矩阵与零权限工具箱设计。
+2. **[实现方法](docs/02-IMPLEMENTATION.md)**：DOM 隔离、1-bit 亚像素信令通道、五层渲染、四态状态机与零依赖编解码。
+3. **[自定义指导](docs/03-CUSTOMIZATION.md)**：原生 Theme Home 定制、第三方无损叠加、素材导入与创作者二次开发。
 4. **[相关规范](docs/04-SPECIFICATIONS.md)**：`aura-pack.json` Schema、`5 + 2` 插槽、8 种格式识别与配置规范。
-5. **[注意事项](docs/05-PRECAUTIONS.md)**：Kettu 平台约束、视觉避坑、对比度与无障碍要求、发布校验清单。
+5. **[注意事项](docs/05-PRECAUTIONS.md)**：Kettu 平台约束、对比度与无障碍护栏、发布与本地校验清单。
 
 ## License
 

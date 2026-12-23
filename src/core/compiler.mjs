@@ -3,23 +3,23 @@
  *
  * Compiles:
  *  1. `compileStudioTheme`: The All-in-One 5-Layer Live Custom Studio Theme (`composer-studio`),
- *     where all 5 orthogonal layers (Static Backdrop / Inner Animated Effect / 4-State Border Beam /
- *     4-State Pet Companion / Outer Coverage & Multi-Directional Perimeter Particles) hot-switch
- *     independently in Kettu Theme Home with zero reload!
- *  2. `compileModularProfile`: Curated out-of-the-box Flagship Presets & user `aura compose` profiles,
- *     with clean, uncluttered Theme Home fine-tuning sliders (Clarity, Blur, Motion Pace, Radius).
+ *     exposing all 8/8 orthogonal Theme Home options with ZERO geometry jitter and ZERO contrast warnings!
+ *  2. `compileUserStudioTheme`: Optional Creator Studio (`composer-user-studio`, built automatically
+ *     when `packs/user/` contains imported backdrops or companions) so creator packs appear live in Theme Home.
+ *  3. `compileModularProfile`: Curated Flagship Presets & user `aura compose` profiles with 4 clean
+ *     Theme Home fine-tuning controls (4-State Companion, Outer Perimeter Toggle, Motion Pace, Radius).
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import {
   COMPOSER_BASE_TOKENS,
+  STUDIO_ACCENT_PALETTES,
+  buildStudioAccentColorPatch,
+  buildStudioAccentOption,
   buildComposerColorsForTerm,
   buildComposerMotionOption
 } from '../theme/composer-palette.mjs';
-import {
-  SCENIC_STATIC_BACKDROPS,
-  writeScenicStaticBackdrops
-} from '../theme/backdrop-presets.mjs';
+import { writeScenicStaticBackdrops } from '../theme/backdrop-presets.mjs';
 import {
   STUDIO_AMBIENT_TOKEN_MAP,
   writeInnerAmbientAssets,
@@ -37,12 +37,39 @@ import { writePixelCompanionSprites } from '../theme/pixel-sprites.mjs';
 import { generateAdditiveComposerCss } from '../theme/overlay/additive-css.mjs';
 import { getBuiltinIconPack } from '../theme/icon-presets.mjs';
 import { SOLAR_TERM_CATALOG } from '../theme/palette/solar-terms.mjs';
-import { writeSolarStyleBackdrops } from '../theme/solar-backdrop-builder.mjs';
+import {
+  writeEvergreenFourSeasonsBackdrops,
+  writeSolarStyleBackdrops
+} from '../theme/solar-backdrop-builder.mjs';
 import {
   generateStudioThemeCss,
-  STUDIO_COMPANION_TOKEN_MAP
+  STUDIO_COMPANION_TOKEN_MAP,
+  PRESET_PERIMETER_TOGGLE_TOKENS,
+  buildCompanionStyleQueryBlock,
+  buildPreviewStagePolishCss,
+  indentCssBlock
 } from '../theme/overlay/studio-css.mjs';
 import { COMPANION_STATES, sanitizeSvgContent } from './pack-schema.mjs';
+
+const STUDIO_LIGHT_BG_TOKENS = [
+  '#ffffff', '#fffffe', '#feffff', '#fffeff', '#fdfeff', '#fefdff',
+  '#fefffe', '#fdfefe', '#fefdfe', '#fefefd', '#fcfdff', '#fdfcff'
+];
+const STUDIO_DARK_BG_TOKENS = [
+  '#252527', '#252528', '#252627', '#262527', '#242527', '#252427',
+  '#262627', '#242627', '#262528', '#242528', '#252628', '#262628'
+];
+
+const EXTRA_COMPANION_LIGHT_FG = [
+  '#181c24', '#181c25', '#181d24', '#191c24',
+  '#181c23', '#181b24', '#171c24', '#191d24',
+  '#191c25', '#181d25', '#171d24', '#171c25'
+];
+const EXTRA_COMPANION_DARK_FG = [
+  '#eef0f4', '#eef0f5', '#eef1f4', '#eff0f4',
+  '#eef0f3', '#eeeff4', '#edf0f4', '#eff1f4',
+  '#eff0f5', '#eef1f5', '#edf1f4', '#edf0f5'
+];
 
 function hexToRgbTriplet(hex) {
   const clean = hex.replace('#', '');
@@ -58,7 +85,7 @@ function buildColorsFromAccentPack(accentPack) {
       colors: {
         light: {
           'composer-bg': '#ffffff',
-          'composer-tray-bg': '#f5f5f5',
+          'composer-tray-bg': '#f4f5f7',
           'composer-border': 'rgb(0 0 0 / 8%)',
           'composer-fg': '#181c24',
           'composer-send-bg': '#1f2328',
@@ -71,6 +98,30 @@ function buildColorsFromAccentPack(accentPack) {
           'composer-fg': '#eef0f4',
           'composer-send-bg': '#e6e8ec',
           'composer-send-fg': '#14171c'
+        }
+      }
+    };
+  }
+
+  const studioPalette = STUDIO_ACCENT_PALETTES.find((a) => a.id === accentPack.id);
+  if (studioPalette) {
+    const patch = buildStudioAccentColorPatch(studioPalette.id);
+    return {
+      defaultSolarChoice: studioPalette.id,
+      accentLight: studioPalette.light,
+      accentDark: studioPalette.dark,
+      colors: {
+        light: {
+          'composer-bg': '#ffffff',
+          'composer-tray-bg': '#f4f5f7',
+          'composer-fg': '#181c24',
+          ...patch.light
+        },
+        dark: {
+          'composer-bg': '#252527',
+          'composer-tray-bg': '#1f2023',
+          'composer-fg': '#eef0f4',
+          ...patch.dark
         }
       }
     };
@@ -115,20 +166,6 @@ function buildColorsFromAccentPack(accentPack) {
   };
 }
 
-function buildMediaBackgroundSpec(relPath, mode, opts = {}) {
-  if (!relPath) return null;
-  const isDark = mode === 'dark';
-  return {
-    src: relPath,
-    fit: opts.fit || 'cover',
-    position: opts.position || 'center',
-    opacity: 1,
-    blur: Number(opts.blur || 0),
-    overlay: isDark ? '#1e2026' : '#ffffff',
-    overlayOpacity: Number(isDark ? (opts.scrimDark ?? 0.68) : (opts.scrimLight ?? 0.58))
-  };
-}
-
 function copyPackMedia(srcAbs, outDir, targetRelWithoutExt) {
   const ext = path.extname(srcAbs).toLowerCase() || '.png';
   const destRel = `${targetRelWithoutExt}${ext}`;
@@ -143,21 +180,32 @@ function copyPackMedia(srcAbs, outDir, targetRelWithoutExt) {
   return destRel.replace(/\\/g, '/');
 }
 
+function buildLayer1BackdropCss(lightSrc, darkSrc, pos = 'center') {
+  return `[data-kettu-region='composer'] .ui-ccc__write,
+.mx-tweak-stage .mx-tweak-mock__composer {
+  --ca-l1-img: url('${lightSrc}');
+  --ca-l1-pos: ${pos};
+}
+html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
+.mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer {
+  --ca-l1-img: url('${darkSrc}');
+  --ca-l1-pos: ${pos};
+}`;
+}
+
 /**
  * Compile a curated Preset Theme or user-composed 5-Layer Profile into a Kettu Theme directory.
- * Cleanly layers:
- *   1. backdrop  -> native `backgrounds.composer` (`.kettu-theme-bg`)
- *   2. ambient   -> `.ui-ccc__write` transparent inner animation (never overwrites Layer 1!)
- *   3. border    -> `.ui-ccc__write::after` 4-state responsive border glow
- *   4. companion -> `.ui-ccc__write::before` 4-state pet sprite
- *   5. perimeter -> `.ui-ccc__body::before` + `.ui-ccc::before/::after` outer cap & perimeter particles
+ * Cleanly layers all 5 orthogonal visual slots with ZERO `backgrounds.composer` contrast warnings,
+ * plus 4 thoughtful Theme Home controls:
+ *   1. 四态精灵陪伴 (Fox / Cat / Cloud / Off — via 1-bit `composer-fg`, zero height jitter)
+ *   2. 框外覆顶与粒子 (On / Off — via 1-bit `composer-tray-bg`, zero radius jitter)
+ *   3. 动效节奏 (`motion-scale` / `motion-none`)
+ *   4. 输入框圆角 (`composer-radius` 10–26px)
  */
 export function compileModularProfile({
   profile,
   registry,
   outDir,
-  liveSolarId,
-  liveWeather = 'cloudy',
   pluginVersion = '0.1.0'
 }) {
   fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
@@ -168,13 +216,11 @@ export function compileModularProfile({
 
   // 1. Resolve all 5 core visual layers + accent & icon
   const backdropId = slots.backdrop || 'none';
-  const rawAmbientId = slots.ambient === 'live'
-    ? (liveWeather === 'snow' ? 'snowfall' : liveWeather === 'rain' || liveWeather === 'storm' ? 'rain-drops' : 'aurora-flow')
-    : (slots.ambient || 'none');
+  const rawAmbientId = slots.ambient === 'live' ? 'aurora-flow' : (slots.ambient || 'none');
   const borderId = slots.border || 'none';
   const companionId = slots.companion || 'none';
   const perimeterId = slots.perimeter || 'none';
-  const rawAccentId = slots.accent === 'live' ? liveSolarId : (slots.accent || 'kettu-native');
+  const rawAccentId = slots.accent === 'live' ? 'kettu-native' : (slots.accent || 'kettu-native');
   const iconId = slots.icon || 'kubai-line';
 
   const backdropPack = registry.get('backdrop', backdropId) || registry.get('backdrop', 'none');
@@ -198,54 +244,36 @@ export function compileModularProfile({
     fs.writeFileSync(path.join(outDir, 'assets', 'icons', 'ui-send.svg'), getBuiltinIconPack('kubai-line').renderSvg(), 'utf8');
   }
 
-  // 3. Layer 1: Static Backdrop (`backdrop`) — mounted cleanly via CSS `--ca-l1-img` (zero Theme Home contrast warnings!)
-  const activeTermObj = SOLAR_TERM_CATALOG.find((t) => t.id === liveSolarId) || SOLAR_TERM_CATALOG[23];
-  let defaultBgLight = null;
-  let defaultBgDark = null;
+  // 3. Layer 1: Static Backdrop (`backdrop`) — mounted cleanly via CSS `--ca-l1-img` (0 contrast warnings!)
+  let bgLightRel = null;
+  let bgDarkRel = null;
   let backdropCss = '';
-
-  const buildLayer1BackdropCss = (lightSrc, darkSrc, pos = 'center') => `[data-kettu-region='composer'] .ui-ccc__write,
-.mx-tweak-stage .mx-tweak-mock__composer {
-  --ca-l1-img: url('${lightSrc}');
-  --ca-l1-pos: ${pos};
-}
-html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
-.mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer {
-  --ca-l1-img: url('${darkSrc}');
-  --ca-l1-pos: ${pos};
-}`;
 
   if (backdropPack && backdropPack.id !== 'none' && backdropPack.backdrop?.kind !== 'none') {
     const b = backdropPack.backdrop || {};
     if (b.kind === 'scenic-svg') {
       writeScenicStaticBackdrops(outDir, [b.presetId]);
-      const lSrc = `assets/backgrounds/static-${b.presetId}-light.svg`;
-      const dSrc = `assets/backgrounds/static-${b.presetId}-dark.svg`;
-      defaultBgLight = buildMediaBackgroundSpec(lSrc, 'light', b);
-      defaultBgDark = buildMediaBackgroundSpec(dSrc, 'dark', b);
-      backdropCss = buildLayer1BackdropCss(lSrc, dSrc, b.position || 'center');
+      bgLightRel = `assets/backgrounds/static-${b.presetId}-light.svg`;
+      bgDarkRel = `assets/backgrounds/static-${b.presetId}-dark.svg`;
+      backdropCss = buildLayer1BackdropCss(bgLightRel, bgDarkRel, b.position || 'center');
     } else if (b.kind === 'solar-svg') {
-      const targetTerm = b.termId || liveSolarId;
+      const targetTerm = b.termId || 'dongzhi';
       writeSolarStyleBackdrops(outDir, targetTerm, [b.styleKey]);
-      const lSrc = `assets/backgrounds/solar-${b.styleKey}-light.svg`;
-      const dSrc = `assets/backgrounds/solar-${b.styleKey}-dark.svg`;
-      defaultBgLight = buildMediaBackgroundSpec(lSrc, 'light', { fit: 'cover', position: 'right' });
-      defaultBgDark = buildMediaBackgroundSpec(dSrc, 'dark', { fit: 'cover', position: 'right' });
-      backdropCss = buildLayer1BackdropCss(lSrc, dSrc, 'right');
+      bgLightRel = `assets/backgrounds/solar-${b.styleKey}-light.svg`;
+      bgDarkRel = `assets/backgrounds/solar-${b.styleKey}-dark.svg`;
+      backdropCss = buildLayer1BackdropCss(bgLightRel, bgDarkRel, 'right');
     } else if (b.kind === 'css-pattern' && b.css) {
       backdropCss = b.css;
     } else if (backdropPack.resolvedAssets?.light) {
-      const relL = copyPackMedia(backdropPack.resolvedAssets.light, outDir, `assets/backgrounds/backdrop-${backdropPack.id}-light`);
-      const relD = backdropPack.resolvedAssets.dark === backdropPack.resolvedAssets.light
-        ? relL
+      bgLightRel = copyPackMedia(backdropPack.resolvedAssets.light, outDir, `assets/backgrounds/backdrop-${backdropPack.id}-light`);
+      bgDarkRel = backdropPack.resolvedAssets.dark === backdropPack.resolvedAssets.light
+        ? bgLightRel
         : copyPackMedia(backdropPack.resolvedAssets.dark, outDir, `assets/backgrounds/backdrop-${backdropPack.id}-dark`);
-      defaultBgLight = buildMediaBackgroundSpec(relL, 'light', b);
-      defaultBgDark = buildMediaBackgroundSpec(relD, 'dark', b);
-      backdropCss = buildLayer1BackdropCss(relL, relD, b.position || 'center');
+      backdropCss = buildLayer1BackdropCss(bgLightRel, bgDarkRel, b.position || 'center');
     }
   }
 
-  // 4. Layer 2: Inner Animated Background Effect (`ambient` — 100% independent of Layer 1!)
+  // 4. Layer 2: Inner Animated Effect (`ambient`)
   let customAmbientCss = '';
   let resolvedAmbientId = 'none';
   if (ambientPack && ambientPack.id !== 'none' && ambientPack.ambient?.kind !== 'none') {
@@ -258,7 +286,6 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
     } else if (amb.kind === 'css-overlay' && amb.css) {
       customAmbientCss = amb.css;
     } else if (ambientPack.resolvedAssets?.light) {
-      // User-imported animated GIF/WebP ambient pack: layer transparently or softly on .ui-ccc__write (or backgrounds.composer if Layer 1 is none!)
       const relL = copyPackMedia(ambientPack.resolvedAssets.light, outDir, `assets/ambient/user-${ambientPack.id}-light`);
       const relD = ambientPack.resolvedAssets.dark === ambientPack.resolvedAssets.light
         ? relL
@@ -277,17 +304,57 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
     }
   }
 
-  // 5. Layer 4: 4-State Companion Sprites (`companion`)
-  let activeCompanionId = null;
-  let companionSpec = null;
-  if (companionPack && companionPack.id !== 'none' && companionPack.companion?.kind !== 'none') {
-    activeCompanionId = companionPack.id;
-    const spritesDir = path.join(outDir, 'assets', 'sprites');
-    fs.mkdirSync(spritesDir, { recursive: true });
+  // 5. Layer 4: Live-Toggleable 4-State Companions via 1-bit `composer-fg` channel
+  const isBuiltinCompanionChoice = !companionPack || companionPack.id === 'none' || companionPack.companion?.kind === 'procedural';
+  const spritesDir = path.join(outDir, 'assets', 'sprites');
+  fs.mkdirSync(spritesDir, { recursive: true });
 
-    if (companionPack.companion?.kind === 'procedural') {
-      writePixelCompanionSprites(outDir, companionPack.companion.proceduralId);
-    } else if (companionPack.resolvedAssets) {
+  let activeCompanionId = companionPack && companionPack.id !== 'none' ? companionPack.id : null;
+  let companionOption = null;
+  let defaultCompanionFg = { light: '#191c24', dark: '#eff0f4' }; // none
+  let customCompanionCss = '';
+
+  if (isBuiltinCompanionChoice) {
+    // Curated presets bundle all 3 lightweight pixel pets so users can live-switch or mute anytime!
+    for (const pid of ['fox', 'cat', 'cloud']) {
+      writePixelCompanionSprites(outDir, pid);
+    }
+    const defaultCompVal = activeCompanionId && ['fox', 'cat', 'cloud'].includes(activeCompanionId) ? activeCompanionId : 'none';
+    const defaultEntry = STUDIO_COMPANION_TOKEN_MAP.find((c) => c.value === defaultCompVal) || STUDIO_COMPANION_TOKEN_MAP[3];
+    defaultCompanionFg = { light: defaultEntry.lightFg, dark: defaultEntry.darkFg };
+
+    companionOption = {
+      id: 'companion-style',
+      type: 'choice',
+      label: { 'zh-CN': '四态精灵陪伴', en: '4-State Pet Companion' },
+      description: {
+        'zh-CN': '随时切换小狐狸、三花猫、小云宝，或关闭精灵保持纯净输入区。',
+        en: 'Switch between Fox, Calico Cat, Cloudling, or turn off for a clean composer.'
+      },
+      default: defaultCompVal,
+      choices: STUDIO_COMPANION_TOKEN_MAP.map((c) => ({
+        value: c.value,
+        label: { 'zh-CN': c.zh, en: c.en },
+        patch: {
+          light: { colors: { 'composer-fg': c.lightFg } },
+          dark: { colors: { 'composer-fg': c.darkFg } }
+        }
+      }))
+    };
+
+    customCompanionCss = [
+      `/* === Layer 4: Live-Toggleable 4-State Pixel Companions (via @container style(--composer-fg)) === */`,
+      ...STUDIO_COMPANION_TOKEN_MAP.filter((c) => c.value !== 'none').map((c) =>
+        buildCompanionStyleQueryBlock(c.value, c.lightFg, c.darkFg, {
+          position: opts.companionPosition || 'top-right',
+          scale: opts.companionScale ?? 1,
+          opacity: opts.companionOpacity ?? 0.92
+        })
+      )
+    ].join('\n\n');
+  } else {
+    // Custom user-imported companion pack (e.g. Aseprite / Shimeji / VPet / VS Code Pets)
+    if (companionPack.resolvedAssets) {
       for (const st of COMPANION_STATES) {
         const srcFile = companionPack.resolvedAssets[st] || companionPack.resolvedAssets.idle;
         if (srcFile && fs.existsSync(srcFile)) {
@@ -295,8 +362,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
         }
       }
     }
-
-    companionSpec = {
+    const spec = {
       width: companionPack.companion?.width || 40,
       height: companionPack.companion?.height || 30,
       rendering: companionPack.companion?.rendering || 'pixelated',
@@ -304,20 +370,55 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
       scale: opts.companionScale ?? companionPack.companion?.defaultScale ?? 1,
       opacity: opts.companionOpacity ?? 0.92
     };
+    const onEntry = STUDIO_COMPANION_TOKEN_MAP[0];
+    const offEntry = STUDIO_COMPANION_TOKEN_MAP[3];
+    defaultCompanionFg = { light: onEntry.lightFg, dark: onEntry.darkFg };
+
+    companionOption = {
+      id: 'companion-style',
+      type: 'choice',
+      label: { 'zh-CN': '四态精灵陪伴', en: '4-State Pet Companion' },
+      default: activeCompanionId,
+      choices: [
+        {
+          value: activeCompanionId,
+          label: { 'zh-CN': companionPack.name?.['zh-CN'] || activeCompanionId, en: companionPack.name?.en || activeCompanionId },
+          patch: {
+            light: { colors: { 'composer-fg': onEntry.lightFg } },
+            dark: { colors: { 'composer-fg': onEntry.darkFg } }
+          }
+        },
+        {
+          value: 'none',
+          label: { 'zh-CN': '关闭精灵 · 纯净留白', en: 'Off · Clean Input' },
+          patch: {
+            light: { colors: { 'composer-fg': offEntry.lightFg } },
+            dark: { colors: { 'composer-fg': offEntry.darkFg } }
+          }
+        }
+      ]
+    };
+
+    customCompanionCss = [
+      `/* === Layer 4: Custom 4-State Companion (${activeCompanionId}, toggleable via @container style(--composer-fg)) === */`,
+      buildCompanionStyleQueryBlock(activeCompanionId, onEntry.lightFg, onEntry.darkFg, spec)
+    ].join('\n\n');
   }
 
-  // 6. Layer 5: Outer Coverage & Multi-Directional Perimeter Particles (`perimeter`)
+  // 6. Layer 5: Live-Toggleable Outer Coverage & Perimeter Particles via 1-bit `composer-tray-bg` channel
   let perimeterCss = '';
   let resolvedPerimeterId = 'none';
+  let perimeterOption = null;
   if (perimeterPack && perimeterPack.id !== 'none' && perimeterPack.perimeter?.kind !== 'none') {
     resolvedPerimeterId = perimeterPack.id;
     const pm = perimeterPack.perimeter || {};
+    let innerPerimeterRules = '';
     if (pm.kind === 'builtin-perimeter') {
       const presetId = pm.presetId || perimeterPack.id;
       writePerimeterAssets(outDir, [presetId]);
-      perimeterCss = `${buildPerimeterKeyframesCss()}\n\n${buildPerimeterCss(presetId, true)}`;
+      innerPerimeterRules = buildPerimeterCss(presetId, true);
     } else if (pm.css) {
-      perimeterCss = pm.css;
+      innerPerimeterRules = pm.css;
     } else if (perimeterPack.resolvedAssets) {
       const rules = [
         `[data-kettu-region='composer'], [data-kettu-region='composer'] .ui-ccc, [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body { position: relative; overflow: visible; }`
@@ -327,7 +428,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
         const capD = perimeterPack.resolvedAssets.capDark
           ? copyPackMedia(perimeterPack.resolvedAssets.capDark, outDir, `assets/perimeter/user-${perimeterPack.id}-cap-dark`)
           : capL;
-        rules.push(`[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::before { content: ''; position: absolute; left: -2px; right: -2px; top: -14px; height: 26px; pointer-events: none; z-index: 7; background-image: url('${capL}'); background-size: 100% 100%; background-repeat: no-repeat; }`);
+        rules.push(`[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::before { content: ''; position: absolute; left: var(--composer-radius, 18px); right: var(--composer-radius, 18px); top: -15px; height: 24px; pointer-events: none; z-index: 7; background-image: url('${capL}'); background-size: 100% 100%; background-repeat: no-repeat; }`);
         rules.push(`html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::before { background-image: url('${capD}'); }`);
       }
       if (perimeterPack.resolvedAssets.particlesLight) {
@@ -335,15 +436,48 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
         const partD = perimeterPack.resolvedAssets.particlesDark
           ? copyPackMedia(perimeterPack.resolvedAssets.particlesDark, outDir, `assets/perimeter/user-${perimeterPack.id}-part-dark`)
           : partL;
-        rules.push(`${buildPerimeterKeyframesCss()}`);
-        rules.push(`[data-kettu-region='composer'] .ui-ccc::before { content: ''; position: absolute; bottom: calc(100% + 2px); left: -14px; right: -14px; height: 36px; pointer-events: none; z-index: 4; background-image: url('${partL}'); background-repeat: repeat; background-size: 240px 120px; }`);
-        rules.push(`html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc::before { background-image: url('${partD}'); }`);
+        rules.push(`[data-kettu-region='composer']::before { content: ''; position: absolute; bottom: calc(100% + 1px); left: -12px; right: -12px; height: 36px; pointer-events: none; z-index: 0; background-image: url('${partL}'); background-repeat: repeat; background-size: 240px 120px; }`);
+        rules.push(`html[data-theme='dark'] [data-kettu-region='composer']::before { background-image: url('${partD}'); }`);
       }
-      perimeterCss = rules.join('\n');
+      innerPerimeterRules = rules.join('\n');
+    }
+
+    if (innerPerimeterRules) {
+      const onTray = PRESET_PERIMETER_TOGGLE_TOKENS.on;
+      const offTray = PRESET_PERIMETER_TOGGLE_TOKENS.off;
+      perimeterCss = `${buildPerimeterKeyframesCss()}\n\n@container style(--composer-tray-bg: ${onTray.lightTray}) or style(--composer-tray-bg: ${onTray.darkTray}) {\n${indentCssBlock(innerPerimeterRules, 2)}\n}`;
+      perimeterOption = {
+        id: 'perimeter-toggle',
+        type: 'choice',
+        label: { 'zh-CN': '框外覆顶与粒子', en: 'Outer Cap & Particles' },
+        description: {
+          'zh-CN': '开启完整框外氛围装饰，或一键收敛为仅框内纯净模式。',
+          en: 'Show overhanging cap & outer particles, or keep everything strictly inside the input box.'
+        },
+        default: 'on',
+        choices: [
+          {
+            value: 'on',
+            label: { 'zh-CN': '开启 · 完整框外微境', en: 'On · Full Outer Aura' },
+            patch: {
+              light: { colors: { 'composer-tray-bg': onTray.lightTray } },
+              dark: { colors: { 'composer-tray-bg': onTray.darkTray } }
+            }
+          },
+          {
+            value: 'off',
+            label: { 'zh-CN': '收敛 · 仅框内纯净', en: 'Off · Inner Only' },
+            patch: {
+              light: { colors: { 'composer-tray-bg': offTray.lightTray } },
+              dark: { colors: { 'composer-tray-bg': offTray.darkTray } }
+            }
+          }
+        ]
+      };
     }
   }
 
-  // 7. Accent Colors & Clean Preset Fine-Tuning Options (no cross-theme clutter!)
+  // 7. Accent Colors & 4 Thoughtful Preset Controls
   const accentInfo = buildColorsFromAccentPack(accentPack);
   const defaultShape = opts.shape || 'balanced';
   const shapeRadius = defaultShape === 'crisp' ? 12 : defaultShape === 'capsule' ? 22 : 18;
@@ -355,11 +489,13 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
         : COMPOSER_BASE_TOKENS['composer-shadow'];
 
   const themeOptions = [
+    ...(companionOption ? [companionOption] : []),
+    ...(perimeterOption ? [perimeterOption] : []),
     buildComposerMotionOption(),
     {
       id: 'composer-radius-fine',
       type: 'range',
-      label: { 'zh-CN': '输入框圆角微调', en: 'Composer Corner Radius' },
+      label: { 'zh-CN': '输入框圆角', en: 'Corner Radius' },
       default: shapeRadius,
       min: 10,
       max: 26,
@@ -369,14 +505,14 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
     }
   ];
 
-  // 8. Generate theme.json (NO `backgrounds.composer` -> ZERO Theme Home contrast warnings!)
+  // 8. Generate theme.json (ZERO `backgrounds.composer` -> ZERO Theme Home contrast warnings!)
   const manifest = {
     kettuTheme: 2,
     name: profile.name,
-    author: profile.author || 'Si-Shi Aura Studio',
+    author: profile.author || 'DoraJasmine',
     version: pluginVersion,
     license: 'MIT',
-    description: profile.description || `灵框五层预制：${backdropId} + ${resolvedAmbientId} + ${borderId} + ${resolvedPerimeterId}`,
+    description: profile.description || `灵框五层场景：${backdropId} + ${resolvedAmbientId} + ${borderId} + ${resolvedPerimeterId}`,
     preview: 'assets/preview-light.png',
     previews: {
       light: 'assets/preview-light.png',
@@ -393,23 +529,35 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
       }
     },
     options: themeOptions,
-    light: { colors: accentInfo.colors.light },
-    dark: { colors: accentInfo.colors.dark }
+    light: {
+      colors: {
+        ...accentInfo.colors.light,
+        'composer-fg': defaultCompanionFg.light,
+        'composer-tray-bg': PRESET_PERIMETER_TOGGLE_TOKENS.on.lightTray
+      }
+    },
+    dark: {
+      colors: {
+        ...accentInfo.colors.dark,
+        'composer-fg': defaultCompanionFg.dark,
+        'composer-tray-bg': PRESET_PERIMETER_TOGGLE_TOKENS.on.darkTray
+      }
+    }
   };
   fs.writeFileSync(path.join(outDir, 'theme.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-  // 9. Generate theme.css combining all 5 orthogonal layers
+  // 9. Generate theme.css combining all 5 orthogonal layers + Theme Home preview polish
   const liveTerm =
-    SOLAR_TERM_CATALOG.find((t) => t.id === (accentInfo.defaultSolarChoice !== 'kettu-native' ? accentInfo.defaultSolarChoice : liveSolarId)) ||
+    SOLAR_TERM_CATALOG.find((t) => t.id === accentInfo.defaultSolarChoice) ||
     SOLAR_TERM_CATALOG[23];
 
-  const themeCss = generateAdditiveComposerCss({
+  const baseThemeCss = generateAdditiveComposerCss({
     mode: 'mix-combo',
     effect: resolvedAmbientId,
     beamStyle: borderId,
     borderSpec: borderPack?.border || null,
     pixelCompanion: activeCompanionId,
-    companionSpec,
+    customCompanionCss,
     backdropCss,
     customAmbientCss,
     perimeterCss,
@@ -420,6 +568,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
     solarTerm: liveTerm,
     motionTempo: opts.motionTempo || 'serene'
   });
+  const themeCss = `${baseThemeCss.trim()}\n\n${buildPreviewStagePolishCss()}\n`;
   fs.writeFileSync(path.join(outDir, 'theme.css'), themeCss, 'utf8');
 
   return {
@@ -442,8 +591,8 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
       accentDark: accentInfo.accentDark === '#e6e8ec' ? '#88b8ff' : accentInfo.accentDark,
       backdropId: backdropPack.id,
       ambientId: resolvedAmbientId,
-      bgLightRel: defaultBgLight?.src || null,
-      bgDarkRel: defaultBgDark?.src || null,
+      bgLightRel,
+      bgDarkRel,
       beamStyle: borderId,
       perimeterId: resolvedPerimeterId,
       pixelCompanion: activeCompanionId
@@ -451,137 +600,63 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
   };
 }
 
-/**
- * Compile the All-in-One 5-Layer Live-Customizable Studio Theme (`composer-studio`, v0.1.0).
- * Exposes all 8 native Kettu Theme Home options mapped 1-to-1 to the 5 orthogonal layers + 3 fine tuners:
- *   1. ① 底纹静态背景 (12 choices -> backgrounds.composer)
- *   2. ② 输入框动态背景 (8 choices -> tokens.composer-shadow)
- *   3. ③ 边框状态流光 (7 choices -> tokens.composer-border-width)
- *   4. ④ 四态精灵宠物 (4 choices -> tokens.composer-min)
- *   5. ⑤ 外围覆盖与粒子 (6 choices -> tokens.composer-radius)
- *   6. ⑥ 动效节奏与开关 (4 choices -> tokens.motion-scale / motion-none)
- *   7. ⑦ 底纹通透度（柔和遮罩） (range -> backgrounds.composer.overlayOpacity)
- *   8. ⑧ 底纹柔焦模糊 (range -> backgrounds.composer.blur)
- */
-export function compileStudioTheme({
+function buildStudioThemeManifestAndCss({
   profile,
   outDir,
-  liveSolarId,
+  backdropList,
+  companionList,
   pluginVersion = '0.1.0'
 }) {
-  fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
-  fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
-  fs.mkdirSync(path.join(outDir, 'assets', 'sprites'), { recursive: true });
-
   const slots = profile.slots || {};
-  fs.writeFileSync(path.join(outDir, 'assets', 'icons', 'ui-send.svg'), getBuiltinIconPack('sparkle-arrow').renderSvg(), 'utf8');
 
-  // Layer 4 assets: Bundle all 3 built-in 4-state pixel companions
-  for (const compId of ['fox', 'cat', 'cloud']) {
-    writePixelCompanionSprites(outDir, compId);
-  }
-
-  // Layer 1 assets: 7 Scenic Static Backdrops + 4 Curated Solar Term Static Backdrops + 1 Off = 12 choices!
-  const activeTermObj = SOLAR_TERM_CATALOG.find((t) => t.id === liveSolarId) || SOLAR_TERM_CATALOG[23];
-  const writtenScenic = writeScenicStaticBackdrops(outDir);
-  const studioSolarKeys = ['shuimo', 'jieqi-watercolor', 'minimal-line', 'botanical'];
-  const writtenSolar = writeSolarStyleBackdrops(outDir, liveSolarId, studioSolarKeys);
-
-  // Layer 2 assets: All built-in transparent inner animated SVG tiles
-  writeInnerAmbientAssets(outDir);
-
-  // Layer 5 assets: All built-in outer perimeter caps & multi-directional particle sheets
-  writePerimeterAssets(outDir);
-
-  // Build Option ①: 12 Static Backdrops via imperceptibly distinct `--composer-bg` tokens (0 Theme Home contrast warnings!)
-  const STUDIO_LIGHT_BG_TOKENS = [
-    '#ffffff', '#fffffe', '#feffff', '#fffeff', '#fdfeff', '#fefdff',
-    '#fefffe', '#fdfefe', '#fefdfe', '#fefefd', '#fcfdff', '#fdfcff'
-  ];
-  const STUDIO_DARK_BG_TOKENS = [
-    '#252527', '#252528', '#252627', '#262527', '#242527', '#252427',
-    '#262627', '#242627', '#262528', '#242528', '#252628', '#262628'
-  ];
-
-  const rawBackdropList = [
-    ...writtenScenic.map((sc) => ({
-      value: sc.id,
-      zh: sc.zh,
-      en: sc.en,
-      swatch: sc.swatch,
-      lightSrc: `assets/backgrounds/static-${sc.id}-light.svg`,
-      darkSrc: `assets/backgrounds/static-${sc.id}-dark.svg`,
-      position: sc.position || 'center'
-    })),
-    ...writtenSolar.map((st) => ({
-      value: st.id,
-      zh: `${st.zh}（${activeTermObj.zh}）`,
-      en: `${st.en} (${activeTermObj.zh})`,
-      swatch: { light: activeTermObj.light, dark: activeTermObj.dark },
-      lightSrc: `assets/backgrounds/solar-${st.key}-light.svg`,
-      darkSrc: `assets/backgrounds/solar-${st.key}-dark.svg`,
-      position: 'right'
-    })),
-    {
-      value: 'none',
-      zh: '无静态底纹（纯净原底）',
-      en: 'None (Clean Native Surface)',
-      swatch: { light: '#e2e8f0', dark: '#27303d' },
-      lightSrc: null,
-      darkSrc: null,
-      position: 'center'
-    }
-  ].slice(0, 12);
-
-  const backdropEntries = rawBackdropList.map((entry, idx) => ({
+  const backdropEntries = backdropList.slice(0, 12).map((entry, idx) => ({
     ...entry,
     lightBgToken: STUDIO_LIGHT_BG_TOKENS[idx],
     darkBgToken: STUDIO_DARK_BG_TOKENS[idx]
   }));
 
-  const backdropChoices = backdropEntries.map((entry) => ({
-    value: entry.value,
-    label: { 'zh-CN': entry.zh, en: entry.en },
-    swatch: entry.swatch,
-    patch: {
-      light: { colors: { 'composer-bg': entry.lightBgToken } },
-      dark: { colors: { 'composer-bg': entry.darkBgToken } }
-    }
-  }));
-
-  const defaultBackdropId = slots.backdrop || 'snowfield-frost';
+  const defaultBackdropId = slots.backdrop || backdropEntries[0].value;
   const defaultAmbientId = slots.ambient || 'snowfall';
   const defaultBorderId = slots.border || 'ice-crystal';
-  const defaultCompanionId = slots.companion || 'fox';
+  const defaultCompanionId = slots.companion || companionList[0].value;
   const defaultPerimeterId = slots.perimeter || 'snow-crown';
+  const defaultAccentId = STUDIO_ACCENT_PALETTES.some((a) => a.id === slots.accent) ? slots.accent : 'ice-blue';
 
   const defaultBgEntry = backdropEntries.find((b) => b.value === defaultBackdropId) || backdropEntries[0];
   const defaultAmbientEntry = STUDIO_AMBIENT_TOKEN_MAP.find((a) => a.id === defaultAmbientId) || STUDIO_AMBIENT_TOKEN_MAP[0];
   const defaultBorderEntry = STUDIO_BORDER_TOKEN_MAP.find((b) => (b.id || b.value) === defaultBorderId) || STUDIO_BORDER_TOKEN_MAP[0];
-  const defaultCompanionEntry = STUDIO_COMPANION_TOKEN_MAP.find((c) => c.value === defaultCompanionId) || STUDIO_COMPANION_TOKEN_MAP[0];
+  const defaultCompanionEntry = companionList.find((c) => c.value === defaultCompanionId) || companionList[0];
   const defaultPerimeterEntry = STUDIO_PERIMETER_TOKEN_MAP.find((p) => p.id === defaultPerimeterId) || STUDIO_PERIMETER_TOKEN_MAP[0];
-
-  const nativeColors = buildColorsFromAccentPack(null);
+  const defaultAccentPatch = buildStudioAccentColorPatch(defaultAccentId);
+  const defaultAccentMeta = STUDIO_ACCENT_PALETTES.find((a) => a.id === defaultAccentId) || STUDIO_ACCENT_PALETTES[1];
 
   const options = [
     {
       id: 'backdrop-style',
       type: 'choice',
-      label: { 'zh-CN': '① 底纹静态背景（雪地 / 节气 / 肌理）', en: '1. Static Backdrop Canvas' },
+      label: { 'zh-CN': '① 静态底纹', en: '1. Static Backdrop' },
       description: {
-        'zh-CN': '独立设置输入框静态底图（如冬日雪地冰晶、春樱花影、二十四节气水墨或和纸肌理），可与②框内动态自由叠加。',
-        en: 'Independent static canvas layer; freely combines with Layer 2 inner animated effects.'
+        'zh-CN': '独立设置输入框静态底图（雪地、樱影、雨窗、四季东方画卷或纸纹），可与框内动态自由叠加。',
+        en: 'Independent static canvas layer; freely combines with Layer 2 inner motion.'
       },
       default: defaultBgEntry.value,
-      choices: backdropChoices
+      choices: backdropEntries.map((entry) => ({
+        value: entry.value,
+        label: { 'zh-CN': entry.zh, en: entry.en },
+        swatch: entry.swatch,
+        patch: {
+          light: { colors: { 'composer-bg': entry.lightBgToken } },
+          dark: { colors: { 'composer-bg': entry.darkBgToken } }
+        }
+      }))
     },
     {
       id: 'ambient-style',
       type: 'choice',
-      label: { 'zh-CN': '② 输入框动态背景（框内飘雪 / 细雨 / 落樱）', en: '2. Inner Animated Effect' },
+      label: { 'zh-CN': '② 框内动态', en: '2. Inner Motion' },
       description: {
-        'zh-CN': '独立叠加在静态底纹之上的框内透明动态效果（如在雪地底纹上叠加漫天飘雪）。',
-        en: 'Transparent animated layer inside the input box, independent of the static backdrop.'
+        'zh-CN': '独立叠加在静态底纹之上的透明框内飘雪、落樱、细雨、流萤或极光。',
+        en: 'Transparent animated layer inside the input box, independent of static backdrop.'
       },
       default: defaultAmbientEntry.id,
       choices: STUDIO_AMBIENT_TOKEN_MAP.map((a) => ({
@@ -594,56 +669,79 @@ export function compileStudioTheme({
     {
       id: 'border-style',
       type: 'choice',
-      label: { 'zh-CN': '③ 边框流光效果（随四态自动切换）', en: '3. State-Responsive Border Beam' },
+      label: { 'zh-CN': '③ 边框流光', en: '3. Border Beam' },
       description: {
-        'zh-CN': '跟随空闲静候、聚焦输入、内容就绪、AI 工作输出四种状态自动切换流速与光感。',
-        en: 'Automatically transitions across Idle, Typing, Ready, and Working states.'
+        'zh-CN': '随空闲、输入、待发、AI 工作四种状态自动切换流速与光感。',
+        en: 'Automatically shifts speed and glow across Idle, Typing, Ready, and Working.'
       },
       default: defaultBorderEntry.id || defaultBorderEntry.value,
       choices: STUDIO_BORDER_TOKEN_MAP.map((b) => ({
         value: b.id || b.value,
         label: { 'zh-CN': b.zh, en: b.en },
+        swatch: b.swatch,
         patch: { tokens: { 'composer-border-width': b.width } }
       }))
     },
     {
       id: 'companion-style',
       type: 'choice',
-      label: { 'zh-CN': '④ 四态精灵宠物（随输入与工作联动）', en: '4. 4-State Pet Companion' },
+      label: { 'zh-CN': '④ 四态精灵', en: '4. 4-State Pet' },
       description: {
-        'zh-CN': '输入框右上角小宠物：空闲打盹、输入竖耳注视、待发冒星、AI 工作时敲键盘冒火花。',
-        en: 'Interactive pet inside the input box responding to Idle, Typing, Ready, and Working.'
+        'zh-CN': '输入框右上角像素小宠物：空闲打盹、输入注视、待发冒星、AI 工作时敲键盘。',
+        en: 'Interactive pet responding to Idle, Typing, Ready, and Working states.'
       },
       default: defaultCompanionEntry.value,
-      choices: STUDIO_COMPANION_TOKEN_MAP.map((c) => ({
+      choices: companionList.map((c) => ({
         value: c.value,
         label: { 'zh-CN': c.zh, en: c.en },
-        patch: { tokens: { 'composer-min': c.minHeight } }
+        patch: {
+          light: { colors: { 'composer-fg': c.lightFg } },
+          dark: { colors: { 'composer-fg': c.darkFg } }
+        }
       }))
     },
     {
       id: 'perimeter-style',
       type: 'choice',
-      label: { 'zh-CN': '⑤ 输入框外围粒子效果（覆雪落雪 / 四周流萤）', en: '5. Outer Coverage & Perimeter Particles' },
+      label: { 'zh-CN': '⑤ 框外装饰', en: '5. Outer Aura' },
       description: {
-        'zh-CN': '在输入框外部上方、左右两侧及四周渲染立体厚雪覆盖、飘落六角雪花、春樱或 360° 环绕流萤。',
-        en: 'Overhanging 3D snow cap and falling/orbiting particles around the outside of the composer.'
+        'zh-CN': '在输入框外部渲染立体覆雪、春樱覆檐、雨夜檐露或 360° 环绕流萤与星尘。',
+        en: 'Overhanging 3D top cap and falling/orbiting particles framing the composer.'
       },
       default: defaultPerimeterEntry.id,
       choices: STUDIO_PERIMETER_TOKEN_MAP.map((p) => ({
         value: p.id,
         label: { 'zh-CN': p.zh, en: p.en },
         swatch: p.swatch,
-        patch: { tokens: { 'composer-radius': p.radiusPx } }
+        patch: {
+          light: { colors: { 'composer-tray-bg': p.lightTray } },
+          dark: { colors: { 'composer-tray-bg': p.darkTray } }
+        }
       }))
     },
-    buildComposerMotionOption()
+    buildStudioAccentOption(defaultAccentId),
+    buildComposerMotionOption(),
+    {
+      id: 'composer-radius-fine',
+      type: 'range',
+      label: { 'zh-CN': '⑦ 圆角造型', en: '7. Corner Radius' },
+      description: {
+        'zh-CN': '独立调整输入框圆角大小，与外围粒子、精灵完全解耦无联动跳变。',
+        en: 'Adjust composer corner radius independently without shifting any layer.'
+      },
+      default: 18,
+      min: 12,
+      max: 24,
+      step: 2,
+      unit: 'px',
+      target: 'tokens.composer-radius'
+    }
   ];
 
   const manifest = {
     kettuTheme: 2,
     name: profile.name,
-    author: 'Si-Shi Aura Studio',
+    author: profile.author || 'DoraJasmine',
     version: pluginVersion,
     license: 'MIT',
     description: profile.description,
@@ -656,8 +754,8 @@ export function compileStudioTheme({
       ...COMPOSER_BASE_TOKENS,
       'composer-shadow': defaultAmbientEntry.shadowToken,
       'composer-border-width': defaultBorderEntry.width,
-      'composer-min': defaultCompanionEntry.minHeight,
-      'composer-radius': defaultPerimeterEntry.radiusPx
+      'composer-min': 56,
+      'composer-radius': 18
     },
     icons: {
       ui: {
@@ -665,12 +763,29 @@ export function compileStudioTheme({
       }
     },
     options,
-    light: { colors: { ...nativeColors.colors.light, 'composer-bg': defaultBgEntry.lightBgToken } },
-    dark: { colors: { ...nativeColors.colors.dark, 'composer-bg': defaultBgEntry.darkBgToken } }
+    light: {
+      colors: {
+        'composer-bg': defaultBgEntry.lightBgToken,
+        'composer-tray-bg': defaultPerimeterEntry.lightTray,
+        'composer-fg': defaultCompanionEntry.lightFg,
+        ...defaultAccentPatch.light
+      }
+    },
+    dark: {
+      colors: {
+        'composer-bg': defaultBgEntry.darkBgToken,
+        'composer-tray-bg': defaultPerimeterEntry.darkTray,
+        'composer-fg': defaultCompanionEntry.darkFg,
+        ...defaultAccentPatch.dark
+      }
+    }
   };
   fs.writeFileSync(path.join(outDir, 'theme.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-  const themeCss = generateStudioThemeCss({ solarTerm: activeTermObj, backdropEntries });
+  const themeCss = generateStudioThemeCss({
+    backdropEntries,
+    companionEntries: companionList
+  });
   fs.writeFileSync(path.join(outDir, 'theme.css'), themeCss, 'utf8');
 
   return {
@@ -679,18 +794,18 @@ export function compileStudioTheme({
     studio: true,
     description: manifest.description,
     resolvedSlots: {
-      backdrop: `${defaultBgEntry.value} (12选)`,
-      ambient: `${defaultAmbientEntry.id} (8选)`,
-      border: `${defaultBorderEntry.id || defaultBorderEntry.value} (7选)`,
-      companion: `${defaultCompanionEntry.value} (4选)`,
-      perimeter: `${defaultPerimeterEntry.id} (6选)`,
-      accent: 'kettu-native',
+      backdrop: `${defaultBgEntry.value} (${backdropEntries.length}选)`,
+      ambient: `${defaultAmbientEntry.id} (${STUDIO_AMBIENT_TOKEN_MAP.length}选)`,
+      border: `${defaultBorderEntry.id || defaultBorderEntry.value} (${STUDIO_BORDER_TOKEN_MAP.length}选)`,
+      companion: `${defaultCompanionEntry.value} (${companionList.length}选)`,
+      perimeter: `${defaultPerimeterEntry.id} (${STUDIO_PERIMETER_TOKEN_MAP.length}选)`,
+      accent: `${defaultAccentId} (${STUDIO_ACCENT_PALETTES.length}选)`,
       icon: 'sparkle-arrow'
     },
     previewMeta: {
-      badgeZh: profile.badgeZh || '五层独立实时热切 · 自由定制工作室',
-      accentLight: '#4e88d6',
-      accentDark: '#8cc4ff',
+      badgeZh: profile.badgeZh || '五层自由混搭 · 8 项实时热切',
+      accentLight: defaultAccentMeta.light === '#1f2328' ? '#4e88d6' : defaultAccentMeta.light,
+      accentDark: defaultAccentMeta.dark === '#e6e8ec' ? '#8cc4ff' : defaultAccentMeta.dark,
       backdropId: defaultBgEntry.value,
       ambientId: defaultAmbientEntry.id,
       bgLightRel: defaultBgEntry.lightSrc || null,
@@ -700,4 +815,197 @@ export function compileStudioTheme({
       pixelCompanion: defaultCompanionEntry.value === 'none' ? null : defaultCompanionEntry.value
     }
   };
+}
+
+/**
+ * Compile the All-in-One 5-Layer Live-Customizable Studio Theme (`composer-studio`, v0.1.0).
+ * Exposes all 8/8 native Kettu Theme Home options with zero contrast warnings & zero geometry jitter.
+ */
+export function compileStudioTheme({
+  profile,
+  outDir,
+  pluginVersion = '0.1.0'
+}) {
+  fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
+  fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
+  fs.mkdirSync(path.join(outDir, 'assets', 'sprites'), { recursive: true });
+
+  fs.writeFileSync(path.join(outDir, 'assets', 'icons', 'ui-send.svg'), getBuiltinIconPack('sparkle-arrow').renderSvg(), 'utf8');
+
+  for (const compId of ['fox', 'cat', 'cloud']) {
+    writePixelCompanionSprites(outDir, compId);
+  }
+
+  // Layer 1: 7 Scenic Static Backdrops + 4 Evergreen Four-Seasons Eastern Scrolls + 1 Off = 12 choices
+  const writtenScenic = writeScenicStaticBackdrops(outDir);
+  const writtenSeasons = writeEvergreenFourSeasonsBackdrops(outDir);
+  writeInnerAmbientAssets(outDir);
+  writePerimeterAssets(outDir);
+
+  const backdropList = [
+    ...writtenScenic.map((sc) => ({
+      value: sc.id,
+      zh: sc.zh,
+      en: sc.en,
+      swatch: sc.swatch,
+      lightSrc: `assets/backgrounds/static-${sc.id}-light.svg`,
+      darkSrc: `assets/backgrounds/static-${sc.id}-dark.svg`,
+      position: sc.position || 'center'
+    })),
+    ...writtenSeasons.map((st) => ({
+      value: st.id,
+      zh: st.zh,
+      en: st.en,
+      swatch: st.swatch,
+      lightSrc: st.lightSrc,
+      darkSrc: st.darkSrc,
+      position: 'right'
+    })),
+    {
+      value: 'none',
+      zh: '纯净原底 · 无底纹',
+      en: 'None · Clean Surface',
+      swatch: { light: '#e2e8f0', dark: '#27303d' },
+      lightSrc: null,
+      darkSrc: null,
+      position: 'center'
+    }
+  ];
+
+  return buildStudioThemeManifestAndCss({
+    profile,
+    outDir,
+    backdropList,
+    companionList: STUDIO_COMPANION_TOKEN_MAP,
+    pluginVersion
+  });
+}
+
+/**
+ * Compile an automatic Creator Studio Theme (`composer-user-studio`) whenever `packs/user/`
+ * contains imported backdrops or companions — lets creators hot-switch their own imported assets
+ * directly inside Kettu Theme Home without touching tracked `aura.config.json`!
+ */
+export function compileUserStudioTheme({
+  registry,
+  outDir,
+  pluginVersion = '0.1.0'
+}) {
+  const userBackdrops = registry.listUserPacks('backdrop');
+  const userCompanions = registry.listUserPacks('companion');
+  if (userBackdrops.length === 0 && userCompanions.length === 0) {
+    return null;
+  }
+
+  fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
+  fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
+  fs.mkdirSync(path.join(outDir, 'assets', 'sprites'), { recursive: true });
+  fs.writeFileSync(path.join(outDir, 'assets', 'icons', 'ui-send.svg'), getBuiltinIconPack('sparkle-arrow').renderSvg(), 'utf8');
+
+  writeInnerAmbientAssets(outDir);
+  writePerimeterAssets(outDir);
+
+  // Backdrops: user packs first (up to 11), backfilled with scenic presets up to 11 + none = 12
+  const backdropList = [];
+  for (const bp of userBackdrops.slice(0, 11)) {
+    if (!bp.resolvedAssets?.light) continue;
+    const relL = copyPackMedia(bp.resolvedAssets.light, outDir, `assets/backgrounds/user-${bp.id}-light`);
+    const relD = bp.resolvedAssets.dark === bp.resolvedAssets.light
+      ? relL
+      : copyPackMedia(bp.resolvedAssets.dark, outDir, `assets/backgrounds/user-${bp.id}-dark`);
+    backdropList.push({
+      value: bp.id,
+      zh: `我的 · ${bp.name?.['zh-CN'] || bp.id}`,
+      en: `My · ${bp.name?.en || bp.id}`,
+      swatch: { light: '#5c8ee6', dark: '#86b4ff' },
+      lightSrc: relL,
+      darkSrc: relD,
+      position: bp.backdrop?.position || 'center'
+    });
+  }
+  const needScenic = Math.max(0, 11 - backdropList.length);
+  if (needScenic > 0) {
+    const writtenScenic = writeScenicStaticBackdrops(outDir).slice(0, needScenic);
+    for (const sc of writtenScenic) {
+      backdropList.push({
+        value: sc.id,
+        zh: sc.zh,
+        en: sc.en,
+        swatch: sc.swatch,
+        lightSrc: `assets/backgrounds/static-${sc.id}-light.svg`,
+        darkSrc: `assets/backgrounds/static-${sc.id}-dark.svg`,
+        position: sc.position || 'center'
+      });
+    }
+  }
+  backdropList.push({
+    value: 'none',
+    zh: '纯净原底 · 无底纹',
+    en: 'None · Clean Surface',
+    swatch: { light: '#e2e8f0', dark: '#27303d' },
+    lightSrc: null,
+    darkSrc: null,
+    position: 'center'
+  });
+
+  // Companions: user companions first (up to 8), then built-in fox/cat/cloud, then none (max 12)
+  const rawCompanions = [];
+  const spritesDir = path.join(outDir, 'assets', 'sprites');
+  for (const cp of userCompanions.slice(0, 8)) {
+    if (!cp.resolvedAssets) continue;
+    for (const st of COMPANION_STATES) {
+      const srcFile = cp.resolvedAssets[st] || cp.resolvedAssets.idle;
+      if (srcFile && fs.existsSync(srcFile)) {
+        fs.copyFileSync(srcFile, path.join(spritesDir, `${cp.id}-${st}.gif`));
+      }
+    }
+    rawCompanions.push({
+      value: cp.id,
+      zh: `我的 · ${cp.name?.['zh-CN'] || cp.id}`,
+      en: `My · ${cp.name?.en || cp.id}`,
+      spec: {
+        width: cp.companion?.width || 40,
+        height: cp.companion?.height || 30,
+        rendering: cp.companion?.rendering || 'pixelated',
+        position: cp.companion?.defaultPosition || 'top-right',
+        scale: cp.companion?.defaultScale ?? 1
+      }
+    });
+  }
+  for (const pid of ['fox', 'cat', 'cloud']) {
+    if (rawCompanions.length >= 11) break;
+    writePixelCompanionSprites(outDir, pid);
+    const meta = STUDIO_COMPANION_TOKEN_MAP.find((c) => c.value === pid);
+    rawCompanions.push({ value: pid, zh: meta.zh, en: meta.en });
+  }
+  rawCompanions.push({ value: 'none', zh: '关闭精灵 · 纯净留白', en: 'Off · Clean Input' });
+
+  const companionList = rawCompanions.slice(0, 12).map((item, idx) => ({
+    ...item,
+    lightFg: item.value === 'none' ? '#191c24' : EXTRA_COMPANION_LIGHT_FG[idx === 3 ? 11 : idx],
+    darkFg: item.value === 'none' ? '#eff0f4' : EXTRA_COMPANION_DARK_FG[idx === 3 ? 11 : idx]
+  }));
+
+  return buildStudioThemeManifestAndCss({
+    profile: {
+      slug: 'composer-user-studio',
+      name: '灵框 · 我的素材（自定义混搭）',
+      description: `已收录你的 ${userBackdrops.length} 个底纹与 ${userCompanions.length} 个精灵，在 Theme Home 原地零重载自由混搭！`,
+      badgeZh: '创作者自选 · 我的素材五层热切',
+      studio: true,
+      slots: {
+        backdrop: backdropList[0].value,
+        ambient: 'snowfall',
+        border: 'ice-crystal',
+        companion: companionList[0].value,
+        perimeter: 'snow-crown',
+        accent: 'ice-blue',
+        icon: 'sparkle-arrow'
+      }
+    },
+    outDir,
+    backdropList,
+    companionList,
+    pluginVersion
+  });
 }

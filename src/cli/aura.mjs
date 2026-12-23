@@ -1,21 +1,26 @@
 #!/usr/bin/env node
 /**
- * Composer Aura v0.1.0 5-Layer Modular Studio CLI (`aura.mjs`)
+ * Composer Aura v0.1.0 Creator CLI (`aura.mjs`)
  *
  * Commands:
- *   list [slot]                    List all built-in & user-imported packs across the 5 core layers (+ accent/icon)
- *   profiles                       List current composer profiles (1 Studio + Presets) in aura.config.json
+ *   list [slot]                    List all built-in & user-imported packs across the 5 layers (+ accent/icon)
+ *   profiles                       List built-in (`aura.config.json`) + personal (`aura.user.json`) profiles
  *   import <path-or-zip> [flags]   Import Aseprite / SpriteSheet / VPet / VS Code Pets / Shimeji / Lively / GIF / PNG / SVG / AuraPack
- *   compose <slug> [flags]         Create or update a modular profile mixing all 5 layers & rebuild
- *   remove-pack <id>               Remove a user-imported pack from packs/user/
- *   remove-profile <slug>          Remove a custom profile from aura.config.json
- *   build                          Rebuild dist/si-shi-aura with current packs & profiles
+ *   compose <slug> [flags]         Create or update a personal profile in gitignored `aura.user.json` & rebuild
+ *   remove-pack <id>               Remove a user-imported pack from `packs/user/`
+ *   remove-profile <slug>          Remove a personal profile from `aura.user.json`
+ *   build                          Rebuild `dist/composer-aura` with current packs & profiles
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { createSlotRegistry, loadAuraConfig, saveAuraConfig } from '../core/registry.mjs';
+import {
+  createSlotRegistry,
+  loadAuraConfig,
+  loadUserAuraConfig,
+  saveUserAuraConfig
+} from '../core/registry.mjs';
 import { importAssetPack } from '../importers/index.mjs';
 import { sanitizePackId, VALID_SLOTS } from '../core/pack-schema.mjs';
 
@@ -43,11 +48,18 @@ function runBuild() {
   execFileSync(process.execPath, [buildScript], { cwd: projectRoot, stdio: 'inherit' });
 }
 
+function printNextStepsHint(themeName) {
+  console.log('\n[下一步 · 生效闭环]');
+  console.log('  1. 构建产物位于：dist/composer-aura');
+  console.log('  2. 如本机已安装本地插件，前往 Kettu「市场 › 已安装 › 插件 › 灵框」点击「重新加载」；');
+  console.log(`  3. 前往「市场 › 已安装 › 主题」，启用「${themeName || '灵框 · 我的素材（自定义混搭）'}」即可生效。`);
+}
+
 function cmdList(slotFilter) {
   const reg = createSlotRegistry(projectRoot);
   const targets = slotFilter && VALID_SLOTS.includes(slotFilter) ? [slotFilter] : VALID_SLOTS;
 
-  console.log('=== Composer Aura v0.1.0 5-Layer Modular Pack Inventory ===');
+  console.log('=== Composer Aura v0.1.0 5-Layer Pack Inventory ===');
   for (const s of targets) {
     const items = reg.list(s);
     console.log(`\n[${s.toUpperCase()}] (${items.length} packs)`);
@@ -65,10 +77,10 @@ function cmdList(slotFilter) {
 
 function cmdProfiles() {
   const cfg = loadAuraConfig(projectRoot);
-  console.log(`=== Composer Themes (${cfg.profiles.length}: 1 Custom Studio + ${cfg.profiles.filter((p) => !p.studio).length} Presets) ===`);
+  console.log(`=== Composer Themes (${cfg.profiles.length}: ${cfg.profiles.filter((p) => p.studio).length} Studio + ${cfg.profiles.filter((p) => !p.studio).length} Presets) ===`);
   for (const p of cfg.profiles) {
     const s = p.slots || {};
-    const kindTag = p.studio ? '[STUDIO]' : '[PRESET]';
+    const kindTag = p.studio ? '[STUDIO]' : p.userProfile ? '[USER]' : '[PRESET]';
     console.log(
       `  - ${p.slug.padEnd(26)} ${kindTag} ${p.name}\n    1.backdrop=${s.backdrop || 'none'} | 2.ambient=${s.ambient || 'none'} | 3.border=${s.border || 'none'} | 4.companion=${s.companion || 'none'} | 5.perimeter=${s.perimeter || 'none'}`
     );
@@ -97,7 +109,12 @@ function cmdImport(inputPath, flags) {
 
   console.log(`[aura import] Imported "${result.manifest.id}" into slot "${result.manifest.slot}" (detected format: ${result.detectedFormat})`);
   console.log(`[aura import] Saved to: ${result.packDir}`);
-  if (flags.build) runBuild();
+  if (flags['no-build'] !== true && (flags.build || result.manifest.slot === 'backdrop' || result.manifest.slot === 'companion')) {
+    runBuild();
+    printNextStepsHint('灵框 · 我的素材（自定义混搭）');
+  } else {
+    console.log('[aura import] 提示：运行 `npm run build` 即可自动生成「灵框 · 我的素材（自定义混搭）」并在 Theme Home 实时选用。');
+  }
 }
 
 function cmdCompose(slugRaw, flags) {
@@ -108,16 +125,16 @@ function cmdCompose(slugRaw, flags) {
   }
   const slug = sanitizePackId(slugRaw);
   const reg = createSlotRegistry(projectRoot);
-  const cfg = loadAuraConfig(projectRoot);
+  const userCfg = loadUserAuraConfig(projectRoot);
 
-  const existingIdx = cfg.profiles.findIndex((p) => p.slug === slug);
+  const existingIdx = userCfg.profiles.findIndex((p) => p.slug === slug);
   const base = existingIdx >= 0
-    ? cfg.profiles[existingIdx]
+    ? userCfg.profiles[existingIdx]
     : {
         slug,
         name: flags.name || `灵框 · ${slug}`,
-        description: flags.desc || '自定义五层混搭输入框主题预设。',
-        preset: true,
+        description: flags.desc || '个人五层混搭输入框主题预设。',
+        preset: false,
         slots: {
           backdrop: 'snowfield-frost',
           ambient: 'snowfall',
@@ -134,7 +151,7 @@ function cmdCompose(slugRaw, flags) {
   for (const s of VALID_SLOTS) {
     if (flags[s] !== undefined) {
       const val = String(flags[s]);
-      if (val !== 'live' && !reg.get(s, val)) {
+      if (!reg.get(s, val)) {
         throw new Error(`Unknown ${s} pack "${val}". Run "node src/cli/aura.mjs list ${s}" to inspect available IDs.`);
       }
       nextSlots[s] = val;
@@ -157,14 +174,15 @@ function cmdCompose(slugRaw, flags) {
     options: nextOptions
   };
 
-  if (existingIdx >= 0) cfg.profiles[existingIdx] = updated;
-  else cfg.profiles.push(updated);
+  if (existingIdx >= 0) userCfg.profiles[existingIdx] = updated;
+  else userCfg.profiles.push(updated);
 
-  const cfgPath = saveAuraConfig(projectRoot, cfg);
-  console.log(`[aura compose] Saved profile "${slug}" to ${cfgPath}`);
+  const cfgPath = saveUserAuraConfig(projectRoot, userCfg);
+  console.log(`[aura compose] Saved personal profile "${slug}" to ${cfgPath} (aura.config.json stays clean)`);
   console.log(`[aura compose] Slots: ${JSON.stringify(updated.slots)}`);
   if (flags['no-build'] !== true) {
     runBuild();
+    printNextStepsHint(updated.name);
   }
 }
 
@@ -180,14 +198,14 @@ function cmdRemovePack(id) {
 
 function cmdRemoveProfile(slug) {
   if (!slug) throw new Error('Usage: node src/cli/aura.mjs remove-profile <slug>');
-  const cfg = loadAuraConfig(projectRoot);
-  const before = cfg.profiles.length;
-  cfg.profiles = cfg.profiles.filter((p) => p.slug !== slug);
-  if (cfg.profiles.length === before) {
-    throw new Error(`Profile not found: ${slug}`);
+  const userCfg = loadUserAuraConfig(projectRoot);
+  const before = userCfg.profiles.length;
+  userCfg.profiles = userCfg.profiles.filter((p) => p.slug !== slug);
+  if (userCfg.profiles.length === before) {
+    throw new Error(`Personal profile not found in aura.user.json: ${slug}`);
   }
-  saveAuraConfig(projectRoot, cfg);
-  console.log(`[aura] Removed profile "${slug}" from aura.config.json`);
+  saveUserAuraConfig(projectRoot, userCfg);
+  console.log(`[aura] Removed personal profile "${slug}" from aura.user.json`);
 }
 
 function main() {
@@ -202,7 +220,7 @@ function main() {
   if (cmd === 'remove-profile') return cmdRemoveProfile(positional[1]);
   if (cmd === 'build') return runBuild();
 
-  console.log(`Composer Aura 5-Layer Studio CLI v0.1.0
+  console.log(`Composer Aura Creator CLI v0.1.0
 Usage:
   node src/cli/aura.mjs list [slot]
   node src/cli/aura.mjs profiles

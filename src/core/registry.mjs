@@ -299,8 +299,8 @@ export function getDefaultAuraConfig() {
       {
         slug: 'composer-studio',
         name: '灵框 · 自由定制（五层混搭）',
-        description: '五层独立实时热切：①底纹静态背景 × ②框内动态效果 × ③状态边框流光 × ④四态精灵 × ⑤外围积雪与粒子！',
-        badgeZh: '五层独立热切 · 底纹/动态/流光/精灵/外围粒子',
+        description: '8 项零重载实时热切：①静态底纹 × ②框内动态 × ③边框流光 × ④四态精灵 × ⑤框外装饰 × ⑥色韵 × ⑦节奏 × ⑧圆角。',
+        badgeZh: '五层自由混搭 · 8 项实时热切',
         studio: true,
         slots: {
           backdrop: 'snowfield-frost',
@@ -308,16 +308,16 @@ export function getDefaultAuraConfig() {
           border: 'ice-crystal',
           companion: 'fox',
           perimeter: 'snow-crown',
-          accent: 'kettu-native',
+          accent: 'ice-blue',
           icon: 'sparkle-arrow'
         },
         options: { shape: 'balanced' }
       },
       {
         slug: 'preset-winter-snow',
-        name: '灵框 · 冬日覆雪初霜',
-        description: '雪地冰晶霜花底纹 + 框内漫天慢雪 + 冰晶状态流光 + 框顶立体厚雪覆盖与外围六角雪花飘落。',
-        badgeZh: '精品预制 · 立体覆雪 + 双层雪境 + 冰晶流光',
+        name: '灵框 · 初雪覆霜',
+        description: '冬日雪地霜花底纹 + 框内漫天飘雪 + 冰晶状态流光 + 框顶立体覆雪与外围落雪，支持热切精灵与框外开关。',
+        badgeZh: '场景预制 · 立体覆雪 + 双层雪境 + 冰晶流光',
         preset: true,
         slots: {
           backdrop: 'snowfield-frost',
@@ -332,9 +332,9 @@ export function getDefaultAuraConfig() {
       },
       {
         slug: 'preset-sakura-cloud',
-        name: '灵框 · 春樱微风小云宝',
-        description: '春樱粉雾花影静底 + 框内落樱微风 + 莫兰迪丝带状态流光 + 四态像素小云宝 + 框顶积瓣与外围飘樱。',
-        badgeZh: '精品预制 · 春樱覆檐 + 落樱微风 + 四态云宝',
+        name: '灵框 · 春樱云宝',
+        description: '春樱粉雾花影静底 + 框内落樱微风 + 莫兰迪丝带状态流光 + 四态小云宝 + 框顶积瓣与外围飘樱。',
+        badgeZh: '场景预制 · 春樱覆檐 + 落樱微风 + 四态云宝',
         preset: true,
         slots: {
           backdrop: 'sakura-mist',
@@ -349,9 +349,9 @@ export function getDefaultAuraConfig() {
       },
       {
         slug: 'preset-rainy-fox',
-        name: '灵框 · 雨夜窗景像素狐',
-        description: '深夜雨窗散景静底 + 框内细雨慢落 + 双彗星状态流光弧 + 四态像素小狐狸 + 框顶晶莹檐露滴落。',
-        badgeZh: '精品预制 · 深夜雨窗 + 檐露滑落 + 四态狐狸',
+        name: '灵框 · 雨夜像素狐',
+        description: '深夜雨窗散景静底 + 框内复古像素细雨 + 双彗星状态流光弧 + 四态小狐狸 + 框顶晶莹檐露滴落。',
+        badgeZh: '场景预制 · 深夜雨窗 + 檐露滑落 + 四态狐狸',
         preset: true,
         slots: {
           backdrop: 'rainy-window',
@@ -366,9 +366,9 @@ export function getDefaultAuraConfig() {
       },
       {
         slug: 'preset-firefly-cat',
-        name: '灵框 · 夏夜流萤三花猫',
-        description: '夏夜草木微岚静底 + 框内暖金浮光 + 流萤暖金呼吸流光 + 四态像素三花猫 + 框外四周 360° 萤火游弋。',
-        badgeZh: '精品预制 · 四周流萤 + 夏夜草影 + 四态三花猫',
+        name: '灵框 · 夏夜三花猫',
+        description: '夏夜草木微岚静底 + 框内暖金浮光 + 琥珀流萤呼吸环 + 四态三花猫 + 框外四周 360° 萤火游弋。',
+        badgeZh: '场景预制 · 四周流萤 + 夏夜草影 + 四态三花猫',
         preset: true,
         slots: {
           backdrop: 'firefly-meadow',
@@ -383,9 +383,9 @@ export function getDefaultAuraConfig() {
       },
       {
         slug: 'preset-antigravity-aurora',
-        name: '灵框 · Antigravity 极光流光',
-        description: '极光柔雾磨砂静底 + 框内极光流雾呼吸 + 360° 四色状态加速流光环 + 框外四周星尘微光悬浮。',
-        badgeZh: '精品预制 · 四色流光 + 极光流雾 + 星尘环绕',
+        name: '灵框 · 极光流光',
+        description: '极光磨砂静底 + 框内极光流雾呼吸 + Antigravity 360° 四色加速流光环 + 框外四周星尘微光悬浮。',
+        badgeZh: '场景预制 · 四色流光 + 极光流雾 + 星尘环绕',
         preset: true,
         slots: {
           backdrop: 'aurora-frost-glass',
@@ -402,17 +402,44 @@ export function getDefaultAuraConfig() {
   };
 }
 
+export function loadUserAuraConfig(projectRoot) {
+  const userPath = path.join(projectRoot, 'aura.user.json');
+  if (!fs.existsSync(userPath)) {
+    return { schemaVersion: 2, profiles: [] };
+  }
+  const raw = JSON.parse(fs.readFileSync(userPath, 'utf8'));
+  return {
+    schemaVersion: 2,
+    profiles: Array.isArray(raw.profiles) ? raw.profiles : []
+  };
+}
+
+export function saveUserAuraConfig(projectRoot, userConfig) {
+  const userPath = path.join(projectRoot, 'aura.user.json');
+  fs.writeFileSync(
+    userPath,
+    JSON.stringify({ schemaVersion: 2, profiles: userConfig.profiles || [] }, null, 2) + '\n',
+    'utf8'
+  );
+  return userPath;
+}
+
 export function loadAuraConfig(projectRoot) {
   const cfgPath = path.join(projectRoot, 'aura.config.json');
-  if (!fs.existsSync(cfgPath)) {
-    return getDefaultAuraConfig();
-  }
-  const raw = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
+  const defaults = getDefaultAuraConfig();
+  const baseRaw = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : defaults;
+  const baseProfiles = Array.isArray(baseRaw.profiles) && baseRaw.profiles.length > 0 ? baseRaw.profiles : defaults.profiles;
+  const userCfg = loadUserAuraConfig(projectRoot);
+
+  const mergedBySlug = new Map();
+  for (const p of baseProfiles) mergedBySlug.set(p.slug, p);
+  for (const up of userCfg.profiles) mergedBySlug.set(up.slug, { ...up, userProfile: true });
+
   return {
-    ...getDefaultAuraConfig(),
-    ...raw,
-    defaults: { ...getDefaultAuraConfig().defaults, ...(raw.defaults || {}) },
-    profiles: Array.isArray(raw.profiles) && raw.profiles.length > 0 ? raw.profiles : getDefaultAuraConfig().profiles
+    ...defaults,
+    ...baseRaw,
+    defaults: { ...defaults.defaults, ...(baseRaw.defaults || {}) },
+    profiles: Array.from(mergedBySlug.values())
   };
 }
 
