@@ -1,5 +1,5 @@
 /**
- * Comprehensive v6.0 5-Layer Composer Studio Validation Suite (`validate.mjs`)
+ * Comprehensive v0.1.0 5-Layer Composer Studio Validation Suite (`validate.mjs`)
  *
  * Verifies:
  *  1. STRICT COMPOSER-ONLY GUARANTEE: zero global UI color/font keys in any theme.json
@@ -19,7 +19,7 @@
  *     - Worst-case background scrim contrast over `backgrounds.composer` >= 4.5:1
  *  5. All 8 Open-Source Asset Importers + 5-Layer Hybrid Compiler roundtrip test
  *  6. Lossless Theme Overlay CLI test on mock Wisteria Mist theme
- *  7. Isolated QuickJS VM sandbox test of the decoupled v6.0 Plugin Runtime (`aura-pane`,
+ *  7. Isolated QuickJS VM sandbox test of the decoupled v0.1.0 Plugin Runtime (`aura-pane`,
  *     `aura-guide-view`, `aura-export-form` -> `aura-css-view`, `aura-city-form`, and offline fallback,
  *     verifying zero dead visual settings forms!)
  */
@@ -332,7 +332,7 @@ async function testDecoupledSandboxRuntime() {
 
   // 2. Guide View (`aura-guide-view`)
   const guide = await listeners.get('view.data')({ view: 'aura-guide-view', params: {}, locale: 'zh-CN' });
-  assert(guide.body.includes('自由定制') && guide.body.includes('aura-import'), 'Guide view must document v6.0 5-layer customization & imports');
+  assert(guide.body.includes('自由定制') && guide.body.includes('aura-import'), 'Guide view must document v0.1.0 5-layer customization & imports');
 
   // 3. Dedicated 3rd-Party CSS Exporter (`aura-export-form` -> `aura-css-view`)
   const exportForm = await listeners.get('view.data')({ view: 'aura-export-form', params: {}, locale: 'zh-CN' });
@@ -369,7 +369,7 @@ async function testDecoupledSandboxRuntime() {
   const offView = await listeners.get('view.data')({ view: 'aura-pane', params: { refresh: '1' }, locale: 'zh-CN' });
   assert(offView.fields.some((f) => f.label === '今日节气'));
 
-  console.log('[validate] Decoupled v6.0 QuickJS runtime (Sky Hub + 5-Layer Guide + 3rd-Party CSS Exporter) passed.');
+  console.log('[validate] Decoupled v0.1.0 QuickJS runtime (Sky Hub + 5-Layer Guide + 3rd-Party CSS Exporter) passed.');
 }
 
 function makeSolidPng(w, h, rgbaColor) {
@@ -517,7 +517,7 @@ function testModularImportersAnd5LayerCompiler() {
 
 async function main() {
   const pluginJson = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
-  assert.equal(pluginJson.version, '6.0.0');
+  assert.equal(pluginJson.version, '0.1.0');
   assert.equal(pluginJson.extensions['sh.kettu'].settings.length, 3, 'Plugin settings must strictly contain only the 3 live service settings');
   assert(!pluginJson.extensions['sh.kettu'].views.some((v) => v.id === 'aura-settings-form'), 'Misleading fake aura-settings-form must be removed');
 
@@ -562,19 +562,19 @@ async function main() {
   }
 
   const overlayFiles = fs.readdirSync(overlaysCssDir).filter((f) => f.endsWith('.css'));
-  assert(overlayFiles.length >= 6, 'Expected exported v6.0 5-layer overlays-css files');
+  assert(overlayFiles.length >= 6, 'Expected exported v0.1.0 5-layer overlays-css files');
   for (const f of overlayFiles) {
     checkSafeKettuCss(fs.readFileSync(path.join(overlaysCssDir, f), 'utf8'), `overlays-css/${f}`);
   }
 
   console.log(
-    `[validate] Verified ${subDirs.length} v6.0 themes (1 5-Layer Studio + 5 Curated Presets, 0 global overrides, ${backdrops} static backdrops, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
+    `[validate] Verified ${subDirs.length} v0.1.0 themes (1 5-Layer Studio + 5 Curated Presets, 0 global overrides, ${backdrops} static backdrops, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
   );
 
   testModularImportersAnd5LayerCompiler();
   testLosslessThemeOverlayCli();
   await testDecoupledSandboxRuntime();
-  console.log('[validate] ALL v6.0 5-LAYER CHECKS PASSED.');
+  console.log('[validate] ALL v0.1.0 5-LAYER CHECKS PASSED.');
 }
 
 main().catch((err) => {

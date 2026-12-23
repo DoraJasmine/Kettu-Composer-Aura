@@ -1,9 +1,9 @@
 /**
- * Runtime Entrypoint v6.0.0 (compiled into single-file dist/si-shi-aura/sh.kettu/main.js)
+ * Runtime Entrypoint v0.1.0 (compiled into single-file dist/si-shi-aura/sh.kettu/main.js)
  *
  * Clean Product Decoupling:
  *  - `aura-pane`: Live 24-Solar-Term & Weather Hub + 5-Layer Pack Inventory + Theme Home pointer
- *  - `aura-guide-view`: v6.0 5-Layer Customization, 5 Curated Presets, Asset Import & Overlay Guide
+ *  - `aura-guide-view`: v0.1.0 5-Layer Customization, 5 Curated Presets, Asset Import & Overlay Guide
  *  - `aura-export-form`: Dedicated 3rd-Party Global Theme CSS Exporter (saves `aura.exportPrefs` -> `aura-css-view`)
  *  - `aura-css-view`: Generated Pure-CSS Overlay + 5-Layer CLI `compose` Command
  *  - `aura-city-form`: Live Location / City Override Form
@@ -126,7 +126,7 @@ export function bootstrapAuraPlugin(host) {
         icon: 'star',
         badges: [
           { text: isEn ? 'Composer-Only' : '仅美化输入框 · 零打扰', tone: 'success' },
-          { text: isEn ? 'v6.0 5-Layer Architecture' : 'v6.0 五层解耦架构', tone: 'info' }
+          { text: isEn ? 'v0.1.0 5-Layer Architecture' : 'v0.1.0 五层解耦架构', tone: 'info' }
         ],
         fields: [
           {

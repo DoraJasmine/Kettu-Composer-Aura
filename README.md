@@ -1,8 +1,8 @@
-# 灵框 · 输入框动态微境 (`Kettu-Composer-Aura` / `si-shi-aura` v6.0)
+# 灵框 · 输入框动态微境 (`Kettu-Composer-Aura` / `si-shi-aura` v0.1.0)
 
 **100% 保持 Kettu 其余界面原貌，将底部输入框正交解耦为五大独立视觉图层，内置「1 个五层自由定制主主题 + 5 个开箱即用精品场景预制」矩阵，彻底解耦插件服务与主题视觉定制，零外部依赖纯 Node.js 构建，支持 8 种常见开源素材格式一键导入。**
 
-![灵框 v6.0 五层正交架构四象限实机渲染效果](docs/assets/preview-v6-5layers.png)
+![灵框 v0.1.0 五层正交架构四象限实机渲染效果](docs/assets/preview-v6-5layers.png)
 
 ---
 

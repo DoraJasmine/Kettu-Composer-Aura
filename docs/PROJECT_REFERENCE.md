@@ -1,7 +1,7 @@
-# 灵框 · 输入框动态微境（`si-shi-aura` v6.0）完整项目手册
+# 灵框 · 输入框动态微境（`si-shi-aura` v0.1.0）完整项目手册
 
-> 本文档作为项目单一权威总览，系统汇总 v6.0 **五大正交独立视觉图层架构**、**全新 `1 + 5` 精品主题矩阵**、**插件与内置主题彻底解耦设计**、**Kettu 平台红线与工程避坑手册**，以及**日常开发、扩展与发布校验流程**。  
-> 最后更新：2026-12-23（对应架构版本 `v6.0.0`：`schemaVersion: 2`，Kettu `marketplace_check` 0 错误 0 警告）。
+> 本文档作为项目单一权威总览，系统汇总 v0.1.0 **五大正交独立视觉图层架构**、**全新 `1 + 5` 精品主题矩阵**、**插件与内置主题彻底解耦设计**、**Kettu 平台红线与工程避坑手册**，以及**日常开发、扩展与发布校验流程**。  
+> 最后更新：2026-12-23（对应架构版本 `v0.1.0`：`schemaVersion: 2`，Kettu `marketplace_check` 0 错误 0 警告）。
 
 ---
 
@@ -27,9 +27,9 @@
 ### 配套文档索引
 | 文档 | 用途 |
 | :--- | :--- |
-| [docs/PROJECT_REFERENCE.md](PROJECT_REFERENCE.md) | **本文**：v6.0 五层架构、1+5 主题矩阵、全量素材清单、Kettu 平台红线与工程注意事项 |
+| [docs/PROJECT_REFERENCE.md](PROJECT_REFERENCE.md) | **本文**：v0.1.0 五层架构、1+5 主题矩阵、全量素材清单、Kettu 平台红线与工程注意事项 |
 | [docs/USER_GUIDE.md](USER_GUIDE.md) | 零术语新手上手指导（如何启用、五层热切、叠加第三方主题） |
-| [docs/TODO_AND_UX_NOTES.md](TODO_AND_UX_NOTES.md) | UX 体验复盘、v6.0 架构演进闭环记录与后续待办 |
+| [docs/TODO_AND_UX_NOTES.md](TODO_AND_UX_NOTES.md) | UX 体验复盘、v0.1.0 架构演进闭环记录与后续待办 |
 | [docs/ARCHITECTURE.md](ARCHITECTURE.md) | 模块化架构 RFC、开源生态调研与可行性分析 |
 | [docs/IMPLEMENTATION_AND_CUSTOMIZATION.md](IMPLEMENTATION_AND_CUSTOMIZATION.md) | 核心功能实现原理与自定义操作手册 |
 | [docs/PACK_SPEC.md](PACK_SPEC.md) | `aura-pack.json` 素材包规范与 8 种外部格式导入说明 |
@@ -159,7 +159,7 @@
 
 ### ① 插件包体积与文件数硬上限（Kettu Marketplace 限制）
 - Kettu 插件总配额为 **`400` 文件 / `10.0 MB`**。
-- v6.0 通过收敛至 `1 + 5` 主题矩阵并采用轻量矢量 SVG 静态景底、透明动态瓦片与外围粒子表，大幅降低包体与文件数冗余；新增自定义 Profile 或导入大体积 GIF/图片包时仍需留意配额上限。
+- v0.1.0 通过收敛至 `1 + 5` 主题矩阵并采用轻量矢量 SVG 静态景底、透明动态瓦片与外围粒子表，大幅降低包体与文件数冗余；新增自定义 Profile 或导入大体积 GIF/图片包时仍需留意配额上限。
 
 ### ② `theme.json` Schema 强约束
 - **`backgrounds.<region>.position` 仅允许 9 个固定枚举值**：`'center' | 'top' | 'bottom' | 'left' | 'right' | 'top left' | 'top right' | 'bottom left' | 'bottom right'`。严禁写 `'right center'` 等非标双关键字，否则 Kettu 真机会直接跳过该主题（[scripts/validate.mjs](../scripts/validate.mjs) 已设 `ALLOWED_BG_POSITIONS` 强校验）。

@@ -1,5 +1,5 @@
 /**
- * Zero-Dependency 5-Layer Composer Studio Build Pipeline (v6.0.0)
+ * Zero-Dependency 5-Layer Composer Studio Build Pipeline (v0.1.0)
  *
  * Compiles:
  *  - 1 All-in-One 5-Layer Live Custom Studio Theme (`composer-studio`)
@@ -58,7 +58,7 @@ function bundleRuntimeToQuickJs(inventorySnapshot) {
 
   return [
     "'use strict';",
-    '/* Compiled single-file QuickJS runtime for Kettu plugin si-shi-aura v6.0.0 */',
+    '/* Compiled single-file QuickJS runtime for Kettu plugin si-shi-aura v0.1.0 */',
     '(function () {',
     snapshotBanner,
     chunks.join('\n\n'),
@@ -150,7 +150,7 @@ function buildCommands(commandsDir) {
 
 function buildDistReadme(profiles, summary) {
   const lines = [
-    '# 灵框 · 输入框动态微境 (`si-shi-aura` v6.0 5-Layer Modular Studio)',
+    '# 灵框 · 输入框动态微境 (`si-shi-aura` v0.1.0 5-Layer Modular Studio)',
     '',
     '**100% 保持 Kettu 其余界面原貌，将输入框美化正交解耦为五大独立图层：静态底纹 · 框内动态 · 边框状态流光 · 四态精灵 · 外围积雪与粒子！**',
     '',
@@ -266,7 +266,7 @@ function main() {
           profile,
           outDir,
           liveSolarId: targetSolar,
-          pluginVersion: '6.0.0'
+          pluginVersion: '0.1.0'
         })
       : compileModularProfile({
           profile,
@@ -274,7 +274,7 @@ function main() {
           outDir,
           liveSolarId: targetSolar,
           liveWeather: targetWeather,
-          pluginVersion: '6.0.0'
+          pluginVersion: '0.1.0'
         });
 
     renderPresetPreviewImages(
@@ -316,7 +316,7 @@ function main() {
   }
 
   console.log(
-    `[build] Built v6.0.0 5-Layer Composer Studio (${compiledProfiles.length} themes: 1 Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, solar="${targetSolar}", weather="${targetWeather}").`
+    `[build] Built v0.1.0 5-Layer Composer Studio (${compiledProfiles.length} themes: 1 Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, solar="${targetSolar}", weather="${targetWeather}").`
   );
 }
 

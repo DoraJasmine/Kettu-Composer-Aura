@@ -1,5 +1,5 @@
 /**
- * Kettu Plugin Manifest Source v6.0.0 — Clean Plugin vs. Built-in Theme Decoupling
+ * Kettu Plugin Manifest Source v0.1.0 — Clean Plugin vs. Built-in Theme Decoupling
  *
  * Architecture:
  *  - Built-in theme visual customization (all 5 independent layers:
@@ -17,7 +17,7 @@ export function buildPluginManifest() {
     $schema: 'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json',
     name: 'si-shi-aura',
     displayName: '灵框 · 输入框动态微境',
-    version: '6.0.0',
+    version: '0.1.0',
     description: '只美化输入框：五层自由定制、外围粒子、四态精灵与实时天象。',
     author: {
       name: 'Si-Shi Aura Studio'

@@ -1,5 +1,5 @@
 /**
- * All-in-One 5-Layer Live-Customizable Studio CSS Engine (`composer-studio`, v6.0)
+ * All-in-One 5-Layer Live-Customizable Studio CSS Engine (`composer-studio`, v0.1.0)
  *
  * Enables independent, zero-reload live hot-switching across ALL 5 orthogonal visual layers
  * inside ONE Kettu Theme Home page (syncing both the real composer and `.mx-tweak-stage` preview!):
@@ -282,7 +282,7 @@ ${railBlock}`;
 
 export function generateStudioThemeCss(options = {}) {
   const header = `/* ==========================================================================
-   灵框 · 自由定制（五层混搭工作室 v6.0）
+   灵框 · 自由定制（五层混搭工作室 v0.1.0）
    在单一 Kettu Theme Home 页面内支持五大独立图层零重载实时热切：
      ① 底纹静态背景 (backgrounds.composer -> .kettu-theme-bg)
      ② 输入框动态背景 (@container style(--composer-shadow) -> .ui-ccc__write)

@@ -1,5 +1,5 @@
 /**
- * Composer Aura Hub & 3rd-Party Theme CSS Exporter Module (v6.0.0)
+ * Composer Aura Hub & 3rd-Party Theme CSS Exporter Module (v0.1.0)
  *
  * Clean Product Decoupling:
  *  - Built-in theme 5-layer visual customization lives 100% in Kettu Theme Home
@@ -226,14 +226,14 @@ export function createInteractionModule() {
         ],
         body: isEn
           ? [
-              '### How Built-in Themes & This Hub Work Together (v6.0)',
+              '### How Built-in Themes & This Hub Work Together (v0.1.0)',
               '- **Built-in Themes (Live Visual Controls)**: Customize all **5 independent layers** directly in **Marketplace › Installed › Themes › Composer Aura Customizer**, or pick one of the **5 curated presets** — every change applies instantly with zero reload.',
               '- **This Service Hub**: Runs your live 24-solar-term & auto-located weather status line, tracks your 5-layer pack inventory, and exports additive CSS for **3rd-party global themes** (e.g. Wisteria Mist / Nord).',
               '',
               `> Focus Note: ${ctx.note}`
             ].join('\n')
           : [
-              '### 灵框 v6.0 清晰分工（零无效开关）',
+              '### 灵框 v0.1.0 清晰分工（零无效开关）',
               '- **内置主题视觉定制（100% 实时生效）**：请前往 **市场 › 已安装 › 主题 › 灵框 · 自由定制 › 定制** 原地零重载热切 **5 大独立视觉层**，或直接选用 **5 套精选预设**（冬日覆雪初霜 / 春樱微风小云宝 / 雨夜窗景像素狐 / 夏夜流萤三花猫 / Antigravity 极光流光）。',
               '- **本服务台与插件设置页**：负责实时 24 节气与本机天象状态栏、5 层资产库统计、素材导入指导，以及面向 **第三方全局主题（如 Wisteria Mist / Nord）** 的叠加 CSS 导出工具。',
               '',

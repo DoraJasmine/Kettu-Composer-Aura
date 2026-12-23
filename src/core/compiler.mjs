@@ -1,5 +1,5 @@
 /**
- * Modular 5-Layer Composer Theme Compiler (v6.0)
+ * Modular 5-Layer Composer Theme Compiler (v0.1.0)
  *
  * Compiles:
  *  1. `compileStudioTheme`: The All-in-One 5-Layer Live Custom Studio Theme (`composer-studio`),
@@ -158,7 +158,7 @@ export function compileModularProfile({
   outDir,
   liveSolarId,
   liveWeather = 'cloudy',
-  pluginVersion = '6.0.0'
+  pluginVersion = '0.1.0'
 }) {
   fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
   fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
@@ -487,7 +487,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
 }
 
 /**
- * Compile the All-in-One 5-Layer Live-Customizable Studio Theme (`composer-studio`, v6.0).
+ * Compile the All-in-One 5-Layer Live-Customizable Studio Theme (`composer-studio`, v0.1.0).
  * Exposes all 8 native Kettu Theme Home options mapped 1-to-1 to the 5 orthogonal layers + 3 fine tuners:
  *   1. ① 底纹静态背景 (12 choices -> backgrounds.composer)
  *   2. ② 输入框动态背景 (8 choices -> tokens.composer-shadow)
@@ -502,7 +502,7 @@ export function compileStudioTheme({
   profile,
   outDir,
   liveSolarId,
-  pluginVersion = '6.0.0'
+  pluginVersion = '0.1.0'
 }) {
   fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
   fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
