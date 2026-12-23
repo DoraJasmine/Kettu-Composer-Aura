@@ -5,8 +5,9 @@ dist/
 node_modules/
 .npm/
 
-# User-imported local/private asset packs
+# User-imported local/private asset packs & local scratch notes
 packs/user/
+local/
 
 # Logs & temporary files
 *.log

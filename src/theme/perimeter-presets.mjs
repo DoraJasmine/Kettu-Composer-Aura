@@ -859,16 +859,16 @@ export function buildPerimeterKeyframesCss() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-kettu-region='composer'] .ui-ccc::before,
+  [data-kettu-region='composer']::before,
   [data-kettu-region='composer'] .ui-ccc::after,
   .mx-tweak-stage .mx-tweak-mock__composer-inner::after {
     animation: none;
   }
 }
 
-:root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc::before,
+:root[data-reduce-motion='always'] [data-kettu-region='composer']::before,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc::after,
-:root[data-motion-none] [data-kettu-region='composer'] .ui-ccc::before,
+:root[data-motion-none] [data-kettu-region='composer']::before,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc::after {
   animation: none;
 }`;
@@ -927,9 +927,8 @@ export function buildPerimeterCss(id, includePreviewMock = true) {
   transition: opacity var(--ca-t-smooth, 360ms) var(--ca-ease, ease);
 }
 
-/* Auto-hide top cap when Kettu renders a dynamic status banner or open tray above .ui-ccc__write */
-[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body:has(> :not(.ui-ccc__write):first-child)::before,
-[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body:has([data-kettu-slot='composer-tray'][data-open])::before {
+/* Auto-hide top cap when Kettu renders a non-empty queued message, browser takeover, subagent bar, or open tray above .ui-ccc__write */
+[data-kettu-region='composer']:has([data-kettu-slot='composer-tray'][data-open]) .ui-ccc > .ui-ccc__body::before {
   opacity: 0;
 }
 
@@ -938,15 +937,15 @@ ${capSelDark} {
 }`);
   }
 
-  // 3. Top Outer Particle Zone (`.ui-ccc::before`) — dual parallax above top rim
-  blocks.push(`[data-kettu-region='composer'] .ui-ccc::before {
+  // 3. Top Outer Particle Zone (`[data-kettu-region='composer']::before`) — automatically rises above queued messages / browser / subagent banners!
+  blocks.push(`[data-kettu-region='composer']::before {
   content: '';
   position: absolute;
   bottom: calc(100% + 1px);
-  left: -16px;
-  right: -16px;
-  height: 38px;
-  z-index: 4;
+  left: -12px;
+  right: -12px;
+  height: 36px;
+  z-index: 0;
   pointer-events: none;
   background-image:
     url('assets/perimeter/particles-${item.id}-light.svg'),
@@ -958,7 +957,7 @@ ${capSelDark} {
   animation: ${anim.topAnim} calc(${anim.topSec}s * var(--ca-motion)) ${anim.timing} infinite;
 }
 
-html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc::before {
+html[data-theme='dark'] [data-kettu-region='composer']::before {
   background-image:
     url('assets/perimeter/particles-${item.id}-dark.svg'),
     url('assets/perimeter/particles-${item.id}-dark.svg');
@@ -1155,8 +1154,8 @@ export function buildPureCssPerimeterFallback(id) {
     parts.push(`[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::before {
   content: '';
   position: absolute;
-  left: 10px;
-  right: 10px;
+  left: var(--composer-radius, 18px);
+  right: var(--composer-radius, 18px);
   top: -11px;
   height: 14px;
   z-index: 7;
@@ -1165,6 +1164,11 @@ export function buildPureCssPerimeterFallback(id) {
   background: ${spec.capLight};
   border-top: 1.5px solid ${spec.capBorderLight};
   box-shadow: 0 3px 8px -2px ${spec.capBorderLight};
+  transition: opacity var(--ca-t-smooth, 360ms) var(--ca-ease, ease);
+}
+
+[data-kettu-region='composer']:has([data-kettu-slot='composer-tray'][data-open]) .ui-ccc > .ui-ccc__body::before {
+  opacity: 0;
 }
 
 html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::before {
@@ -1174,14 +1178,14 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::
 }`);
   }
 
-  parts.push(`[data-kettu-region='composer'] .ui-ccc::before {
+  parts.push(`[data-kettu-region='composer']::before {
   content: '';
   position: absolute;
   bottom: calc(100% + 1px);
-  left: -14px;
-  right: -14px;
+  left: -12px;
+  right: -12px;
   height: 36px;
-  z-index: 4;
+  z-index: 0;
   pointer-events: none;
   background-image: ${lightDots};
   background-size: ${bgSize};
@@ -1191,7 +1195,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::
   animation: ${animName} calc(${spec.topDurationSec}s * var(--ca-motion)) ${spec.timing} infinite;
 }
 
-html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc::before {
+html[data-theme='dark'] [data-kettu-region='composer']::before {
   background-image: ${darkDots};
 }`);
 
