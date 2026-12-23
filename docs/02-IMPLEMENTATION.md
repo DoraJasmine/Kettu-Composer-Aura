@@ -59,14 +59,14 @@ Kettu Theme Format 2 允许单个主题声明最多 **8 个 `options`**。为了
 
 | 序号 | Option ID | 驱动目标 Token | 副作用 / 对比度影响 |
 | :-: | :--- | :--- | :--- |
-| 1 | `backdrop-style` | `colors.composer-bg`（12 组 1-bit 近白/深灰） | 0 色差 · 0 对比度警告 |
-| 2 | `ambient-style` | `tokens.composer-shadow`（7 组微区分 + `none`） | 0 几何抖动 |
-| 3 | `border-style` | `tokens.composer-border-width`（`0.5–0.8px`） | 原生边框透明隐藏，0 视觉影响 |
-| 4 | `companion-style` | `colors.composer-fg`（4 组 1-bit `#181c24..#191c24` / `#eef0f4..#eff0f4`） | 对比度 ≥ 13.4:1，**0 高度跳动** |
-| 5 | `perimeter-style` | `colors.composer-tray-bg`（6 组 1-bit `#f5f5f5..#f4f4f5` / `#1f2023..#1f1f23`） | 0 色差，**0 圆角跳变** |
-| 6 | `accent-style` | `colors.composer-send-bg` / `send-fg` / `border`（8 组传统/现代色） | 真实可见配色，全部 ≥ 5.4:1 WCAG |
+| 0 | `scene-preset` | 一次性下发 ①~⑥ 全部 6 组通道（6 场景） | 一键切换整套场景 |
+| 1 | `backdrop-style` | `跟随场景预设 (patch:{})` + `colors.composer-bg`（11 组 1-bit 近白/深灰） | 0 色差 · 0 对比度警告 |
+| 2 | `ambient-style` | `跟随场景预设 (patch:{})` + `tokens.composer-shadow`（8 组） | 0 几何抖动 |
+| 3 | `border-style` | `跟随场景预设 (patch:{})` + `tokens.composer-border-width`（`0.5–0.8px`） | 原生边框透明隐藏，0 视觉影响 |
+| 4 | `companion-style` | `跟随场景预设 (patch:{})` + `colors.composer-fg`（4 组 1-bit） | 对比度 ≥ 13.4:1，**0 高度跳动** |
+| 5 | `perimeter-style` | `跟随场景预设 (patch:{})` + `colors.composer-tray-bg`（6 组 1-bit） | 0 色差，**0 圆角跳变** |
+| 6 | `accent-style` | `跟随场景预设 (patch:{})` + `colors.composer-send-bg/fg/border`（8 色） | 真实可见配色，全部 ≥ 5.4:1 WCAG |
 | 7 | `motion-feel` | `tokens.motion-scale` + `tokens.motion-none` | 4 档动效节奏 / 静谧关闭 |
-| 8 | `composer-radius-fine` | `tokens.composer-radius`（滑块 `12–24px`，步长 `2px`） | 完全自由调节圆角 |
 
 5 套场景预制复用同一套 `composer-fg` 与 `composer-tray-bg` 1-bit 通道，提供「四态精灵陪伴」「框外覆顶与粒子」「动效节奏」「输入框圆角」4 项纯净微调。
 

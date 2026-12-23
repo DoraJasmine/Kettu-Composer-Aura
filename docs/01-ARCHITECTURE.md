@@ -64,7 +64,7 @@ flowchart LR
 
 | 定位 | 主题 Slug | 中文名称 | 默认五层搭配（①底纹 / ②动态 / ③流光 / ④精灵 / ⑤框外） | Theme Home 定制项 |
 | :--- | :--- | :--- | :--- | :--- |
-| **自由定制** | `composer-studio` | **灵框 · 自由定制（五层混搭）** | `snowfield-frost` / `snowfall` / `ice-crystal` / `fox` / `snow-crown` | **8/8 项全热切**：5 图层 + 色韵 + 节奏 + 圆角 |
+| **自由定制** | `composer-studio` | **灵框 · 自由定制（五层混搭）** | `snowfield-frost` / `snowfall` / `ice-crystal` / `fox` / `snow-crown` | **8/8 项全热切**：一键场景预设（6 选）+ ①~⑥ 单层覆写 + ⑦动效节奏 |
 | **场景预制 1** | `preset-winter-snow` | **灵框 · 初雪覆霜** | `snowfield-frost` / `snowfall` / `ice-crystal` / `none` / `snow-crown` | **4 项微调**：精灵切换/关闭、框外开关、节奏、圆角 |
 | **场景预制 2** | `preset-sakura-cloud` | **灵框 · 春樱云宝** | `sakura-mist` / `sakura-fall` / `silk` / `cloud` / `sakura-eave` | **4 项微调** |
 | **场景预制 3** | `preset-rainy-fox` | **灵框 · 雨夜像素狐** | `rainy-window` / `pixel-rain` / `comet-dual` / `fox` / `rain-eave` | **4 项微调** |

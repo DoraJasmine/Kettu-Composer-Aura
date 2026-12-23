@@ -600,20 +600,116 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write,
   };
 }
 
+const STUDIO_SCENE_PRESETS = [
+  {
+    id: 'winter-snow',
+    zh: '初雪覆霜 · 覆雪小狐',
+    en: 'Winter Frost · Snow Fox',
+    swatch: { light: '#2b6cb0', dark: '#8ec6fc' },
+    slots: {
+      backdrop: 'snowfield-frost',
+      ambient: 'snowfall',
+      border: 'ice-crystal',
+      companion: 'fox',
+      perimeter: 'snow-crown',
+      accent: 'ice-blue'
+    }
+  },
+  {
+    id: 'sakura-cloud',
+    zh: '春樱云宝 · 落樱微风',
+    en: 'Spring Sakura · Cloudling',
+    swatch: { light: '#8f4a6b', dark: '#f2a8c2' },
+    slots: {
+      backdrop: 'sakura-mist',
+      ambient: 'sakura-fall',
+      border: 'silk',
+      companion: 'cloud',
+      perimeter: 'sakura-eave',
+      accent: 'sakura-mauve'
+    }
+  },
+  {
+    id: 'rainy-fox',
+    zh: '雨夜像素狐 · 檐露细雨',
+    en: 'Rainy Window · Pixel Fox',
+    swatch: { light: '#2d6278', dark: '#7ec4e2' },
+    slots: {
+      backdrop: 'rainy-window',
+      ambient: 'pixel-rain',
+      border: 'comet-dual',
+      companion: 'fox',
+      perimeter: 'rain-eave',
+      accent: 'rain-teal'
+    }
+  },
+  {
+    id: 'firefly-cat',
+    zh: '夏夜三花猫 · 四周流萤',
+    en: 'Summer Fireflies · Calico',
+    swatch: { light: '#8a5a10', dark: '#f0c458' },
+    slots: {
+      backdrop: 'firefly-meadow',
+      ambient: 'firefly-glow',
+      border: 'firefly-amber',
+      companion: 'cat',
+      perimeter: 'firefly-surround',
+      accent: 'firefly-amber'
+    }
+  },
+  {
+    id: 'aurora-orbit',
+    zh: '极光流光 · 星尘环绕',
+    en: 'Aurora Flow · Stardust',
+    swatch: { light: '#4b55b8', dark: '#a4b2ff' },
+    slots: {
+      backdrop: 'aurora-frost-glass',
+      ambient: 'aurora-flow',
+      border: 'antigravity',
+      companion: 'none',
+      perimeter: 'stardust-orbit',
+      accent: 'aurora-indigo'
+    }
+  },
+  {
+    id: 'clean-canvas',
+    zh: '纯净留白 · 自由起手',
+    en: 'Clean Canvas · Minimal',
+    swatch: { light: '#64748b', dark: '#94a3b8' },
+    slots: {
+      backdrop: 'none',
+      ambient: 'none',
+      border: 'rail',
+      companion: 'none',
+      perimeter: 'none',
+      accent: 'kettu-native'
+    }
+  }
+];
+
 function buildStudioThemeManifestAndCss({
   profile,
   outDir,
   backdropList,
   companionList,
+  includeScenePresets = true,
   pluginVersion = '0.1.0'
 }) {
   const slots = profile.slots || {};
 
-  const backdropEntries = backdropList.slice(0, 12).map((entry, idx) => ({
+  // Cap at 11 concrete backdrops when scene-preset mode is active so +1 "follow-preset" = 12 choices (Kettu cap!)
+  const maxConcreteBackdrops = includeScenePresets ? 11 : 12;
+  const backdropEntries = backdropList.slice(0, maxConcreteBackdrops).map((entry, idx) => ({
     ...entry,
     lightBgToken: STUDIO_LIGHT_BG_TOKENS[idx],
     darkBgToken: STUDIO_DARK_BG_TOKENS[idx]
   }));
+
+  const findBg = (id) => backdropEntries.find((b) => b.value === id) || backdropEntries[0];
+  const findAmb = (id) => STUDIO_AMBIENT_TOKEN_MAP.find((a) => a.id === id) || STUDIO_AMBIENT_TOKEN_MAP[0];
+  const findBdr = (id) => STUDIO_BORDER_TOKEN_MAP.find((b) => (b.id || b.value) === id) || STUDIO_BORDER_TOKEN_MAP[0];
+  const findComp = (id) => companionList.find((c) => c.value === id) || companionList[0];
+  const findPer = (id) => STUDIO_PERIMETER_TOKEN_MAP.find((p) => p.id === id) || STUDIO_PERIMETER_TOKEN_MAP[0];
 
   const defaultBackdropId = slots.backdrop || backdropEntries[0].value;
   const defaultAmbientId = slots.ambient || 'snowfall';
@@ -622,65 +718,129 @@ function buildStudioThemeManifestAndCss({
   const defaultPerimeterId = slots.perimeter || 'snow-crown';
   const defaultAccentId = STUDIO_ACCENT_PALETTES.some((a) => a.id === slots.accent) ? slots.accent : 'ice-blue';
 
-  const defaultBgEntry = backdropEntries.find((b) => b.value === defaultBackdropId) || backdropEntries[0];
-  const defaultAmbientEntry = STUDIO_AMBIENT_TOKEN_MAP.find((a) => a.id === defaultAmbientId) || STUDIO_AMBIENT_TOKEN_MAP[0];
-  const defaultBorderEntry = STUDIO_BORDER_TOKEN_MAP.find((b) => (b.id || b.value) === defaultBorderId) || STUDIO_BORDER_TOKEN_MAP[0];
-  const defaultCompanionEntry = companionList.find((c) => c.value === defaultCompanionId) || companionList[0];
-  const defaultPerimeterEntry = STUDIO_PERIMETER_TOKEN_MAP.find((p) => p.id === defaultPerimeterId) || STUDIO_PERIMETER_TOKEN_MAP[0];
+  const defaultBgEntry = findBg(defaultBackdropId);
+  const defaultAmbientEntry = findAmb(defaultAmbientId);
+  const defaultBorderEntry = findBdr(defaultBorderId);
+  const defaultCompanionEntry = findComp(defaultCompanionId);
+  const defaultPerimeterEntry = findPer(defaultPerimeterId);
   const defaultAccentPatch = buildStudioAccentColorPatch(defaultAccentId);
   const defaultAccentMeta = STUDIO_ACCENT_PALETTES.find((a) => a.id === defaultAccentId) || STUDIO_ACCENT_PALETTES[1];
 
+  const followChoice = {
+    value: 'follow-preset',
+    label: { 'zh-CN': '跟随场景预设', en: 'Follow Scene Preset' },
+    patch: {}
+  };
+
+  const scenePresetOption = includeScenePresets
+    ? {
+        id: 'scene-preset',
+        type: 'choice',
+        label: { 'zh-CN': '一键场景预设', en: 'Scene Preset' },
+        description: {
+          'zh-CN': '一键切换 5 大精品完整场景或纯净起手；下方任意一层均可单独点选覆写，其余层继续跟随预设。',
+          en: 'One-click switch across 5 curated full scenes; override any individual layer below at will.'
+        },
+        default: 'winter-snow',
+        choices: STUDIO_SCENE_PRESETS.map((sc) => {
+          const bg = findBg(sc.slots.backdrop);
+          const amb = findAmb(sc.slots.ambient);
+          const bdr = findBdr(sc.slots.border);
+          const comp = findComp(sc.slots.companion);
+          const per = findPer(sc.slots.perimeter);
+          const accPatch = buildStudioAccentColorPatch(sc.slots.accent);
+          return {
+            value: sc.id,
+            label: { 'zh-CN': sc.zh, en: sc.en },
+            swatch: sc.swatch,
+            patch: {
+              tokens: {
+                'composer-shadow': amb.shadowToken,
+                'composer-border-width': bdr.width
+              },
+              light: {
+                colors: {
+                  'composer-bg': bg.lightBgToken,
+                  'composer-fg': comp.lightFg,
+                  'composer-tray-bg': per.lightTray,
+                  ...accPatch.light
+                }
+              },
+              dark: {
+                colors: {
+                  'composer-bg': bg.darkBgToken,
+                  'composer-fg': comp.darkFg,
+                  'composer-tray-bg': per.darkTray,
+                  ...accPatch.dark
+                }
+              }
+            }
+          };
+        })
+      }
+    : null;
+
   const options = [
+    ...(scenePresetOption ? [scenePresetOption] : []),
     {
       id: 'backdrop-style',
       type: 'choice',
       label: { 'zh-CN': '① 静态底纹', en: '1. Static Backdrop' },
       description: {
-        'zh-CN': '独立设置输入框静态底图（雪地、樱影、雨窗、四季东方画卷或纸纹），可与框内动态自由叠加。',
-        en: 'Independent static canvas layer; freely combines with Layer 2 inner motion.'
+        'zh-CN': '独立覆写静态底图（雪地、樱影、雨窗、四季画卷或和纸），选「跟随场景预设」则随顶部场景联动。',
+        en: 'Override the static canvas layer independently, or follow the top scene preset.'
       },
-      default: defaultBgEntry.value,
-      choices: backdropEntries.map((entry) => ({
-        value: entry.value,
-        label: { 'zh-CN': entry.zh, en: entry.en },
-        swatch: entry.swatch,
-        patch: {
-          light: { colors: { 'composer-bg': entry.lightBgToken } },
-          dark: { colors: { 'composer-bg': entry.darkBgToken } }
-        }
-      }))
+      default: includeScenePresets ? 'follow-preset' : defaultBgEntry.value,
+      choices: [
+        ...(includeScenePresets ? [followChoice] : []),
+        ...backdropEntries.map((entry) => ({
+          value: entry.value,
+          label: { 'zh-CN': entry.zh, en: entry.en },
+          swatch: entry.swatch,
+          patch: {
+            light: { colors: { 'composer-bg': entry.lightBgToken } },
+            dark: { colors: { 'composer-bg': entry.darkBgToken } }
+          }
+        }))
+      ]
     },
     {
       id: 'ambient-style',
       type: 'choice',
       label: { 'zh-CN': '② 框内动态', en: '2. Inner Motion' },
       description: {
-        'zh-CN': '独立叠加在静态底纹之上的透明框内飘雪、落樱、细雨、流萤或极光。',
-        en: 'Transparent animated layer inside the input box, independent of static backdrop.'
+        'zh-CN': '独立覆写透明框内飘雪、落樱、细雨、流萤或极光，选「跟随场景预设」则随顶部场景联动。',
+        en: 'Override transparent inner motion independently, or follow the top scene preset.'
       },
-      default: defaultAmbientEntry.id,
-      choices: STUDIO_AMBIENT_TOKEN_MAP.map((a) => ({
-        value: a.id,
-        label: { 'zh-CN': a.zh, en: a.en },
-        swatch: a.swatch,
-        patch: { tokens: { 'composer-shadow': a.shadowToken } }
-      }))
+      default: includeScenePresets ? 'follow-preset' : defaultAmbientEntry.id,
+      choices: [
+        ...(includeScenePresets ? [followChoice] : []),
+        ...STUDIO_AMBIENT_TOKEN_MAP.map((a) => ({
+          value: a.id,
+          label: { 'zh-CN': a.zh, en: a.en },
+          swatch: a.swatch,
+          patch: { tokens: { 'composer-shadow': a.shadowToken } }
+        }))
+      ]
     },
     {
       id: 'border-style',
       type: 'choice',
       label: { 'zh-CN': '③ 边框流光', en: '3. Border Beam' },
       description: {
-        'zh-CN': '随空闲、输入、待发、AI 工作四种状态自动切换流速与光感。',
-        en: 'Automatically shifts speed and glow across Idle, Typing, Ready, and Working.'
+        'zh-CN': '随空闲、输入、待发、AI 工作四态自动变速，选「跟随场景预设」则随顶部场景联动。',
+        en: 'Override the 4-state border beam independently, or follow the top scene preset.'
       },
-      default: defaultBorderEntry.id || defaultBorderEntry.value,
-      choices: STUDIO_BORDER_TOKEN_MAP.map((b) => ({
-        value: b.id || b.value,
-        label: { 'zh-CN': b.zh, en: b.en },
-        swatch: b.swatch,
-        patch: { tokens: { 'composer-border-width': b.width } }
-      }))
+      default: includeScenePresets ? 'follow-preset' : (defaultBorderEntry.id || defaultBorderEntry.value),
+      choices: [
+        ...(includeScenePresets ? [followChoice] : []),
+        ...STUDIO_BORDER_TOKEN_MAP.map((b) => ({
+          value: b.id || b.value,
+          label: { 'zh-CN': b.zh, en: b.en },
+          swatch: b.swatch,
+          patch: { tokens: { 'composer-border-width': b.width } }
+        }))
+      ]
     },
     {
       id: 'companion-style',
@@ -688,17 +848,20 @@ function buildStudioThemeManifestAndCss({
       label: { 'zh-CN': '④ 四态精灵', en: '4. 4-State Pet' },
       description: {
         'zh-CN': '输入框右上角像素小宠物：空闲打盹、输入注视、待发冒星、AI 工作时敲键盘。',
-        en: 'Interactive pet responding to Idle, Typing, Ready, and Working states.'
+        en: 'Override the 4-state companion pet independently, or follow the top scene preset.'
       },
-      default: defaultCompanionEntry.value,
-      choices: companionList.map((c) => ({
-        value: c.value,
-        label: { 'zh-CN': c.zh, en: c.en },
-        patch: {
-          light: { colors: { 'composer-fg': c.lightFg } },
-          dark: { colors: { 'composer-fg': c.darkFg } }
-        }
-      }))
+      default: includeScenePresets ? 'follow-preset' : defaultCompanionEntry.value,
+      choices: [
+        ...(includeScenePresets ? [followChoice] : []),
+        ...companionList.map((c) => ({
+          value: c.value,
+          label: { 'zh-CN': c.zh, en: c.en },
+          patch: {
+            light: { colors: { 'composer-fg': c.lightFg } },
+            dark: { colors: { 'composer-fg': c.darkFg } }
+          }
+        }))
+      ]
     },
     {
       id: 'perimeter-style',
@@ -706,25 +869,32 @@ function buildStudioThemeManifestAndCss({
       label: { 'zh-CN': '⑤ 框外装饰', en: '5. Outer Aura' },
       description: {
         'zh-CN': '在输入框外部渲染立体覆雪、春樱覆檐、雨夜檐露或 360° 环绕流萤与星尘。',
-        en: 'Overhanging 3D top cap and falling/orbiting particles framing the composer.'
+        en: 'Override outer cap & perimeter particles independently, or follow the top scene preset.'
       },
-      default: defaultPerimeterEntry.id,
-      choices: STUDIO_PERIMETER_TOKEN_MAP.map((p) => ({
-        value: p.id,
-        label: { 'zh-CN': p.zh, en: p.en },
-        swatch: p.swatch,
-        patch: {
-          light: { colors: { 'composer-tray-bg': p.lightTray } },
-          dark: { colors: { 'composer-tray-bg': p.darkTray } }
-        }
-      }))
+      default: includeScenePresets ? 'follow-preset' : defaultPerimeterEntry.id,
+      choices: [
+        ...(includeScenePresets ? [followChoice] : []),
+        ...STUDIO_PERIMETER_TOKEN_MAP.map((p) => ({
+          value: p.id,
+          label: { 'zh-CN': p.zh, en: p.en },
+          swatch: p.swatch,
+          patch: {
+            light: { colors: { 'composer-tray-bg': p.lightTray } },
+            dark: { colors: { 'composer-tray-bg': p.darkTray } }
+          }
+        }))
+      ]
     },
-    buildStudioAccentOption(defaultAccentId),
-    buildComposerMotionOption(),
-    {
+    buildStudioAccentOption(defaultAccentId, { includeFollowPreset: includeScenePresets }),
+    buildComposerMotionOption({ 'zh-CN': '⑦ 动效节奏', en: '7. Motion Pace' })
+  ];
+
+  // User Studio (without scene presets) keeps the 8th slot as Corner Radius range
+  if (!includeScenePresets) {
+    options.push({
       id: 'composer-radius-fine',
       type: 'range',
-      label: { 'zh-CN': '⑦ 圆角造型', en: '7. Corner Radius' },
+      label: { 'zh-CN': '⑧ 圆角造型', en: '8. Corner Radius' },
       description: {
         'zh-CN': '独立调整输入框圆角大小，与外围粒子、精灵完全解耦无联动跳变。',
         en: 'Adjust composer corner radius independently without shifting any layer.'
@@ -735,8 +905,8 @@ function buildStudioThemeManifestAndCss({
       step: 2,
       unit: 'px',
       target: 'tokens.composer-radius'
-    }
-  ];
+    });
+  }
 
   const manifest = {
     kettuTheme: 2,
@@ -836,8 +1006,8 @@ export function compileStudioTheme({
     writePixelCompanionSprites(outDir, compId);
   }
 
-  // Layer 1: 7 Scenic Static Backdrops + 4 Evergreen Four-Seasons Eastern Scrolls + 1 Off = 12 choices
-  const writtenScenic = writeScenicStaticBackdrops(outDir);
+  // Layer 1: 6 Curated Scenic Backdrops (trim dot-matrix to fit "Follow Preset" + 11 = 12 cap!) + 4 Evergreen Four-Seasons + 1 Off = 11 concrete
+  const writtenScenic = writeScenicStaticBackdrops(outDir).filter((sc) => sc.id !== 'dot-matrix');
   const writtenSeasons = writeEvergreenFourSeasonsBackdrops(outDir);
   writeInnerAmbientAssets(outDir);
   writePerimeterAssets(outDir);
@@ -877,6 +1047,7 @@ export function compileStudioTheme({
     outDir,
     backdropList,
     companionList: STUDIO_COMPANION_TOKEN_MAP,
+    includeScenePresets: true,
     pluginVersion
   });
 }
@@ -990,7 +1161,7 @@ export function compileUserStudioTheme({
     profile: {
       slug: 'composer-user-studio',
       name: '灵框 · 我的素材（自定义混搭）',
-      description: `已收录你的 ${userBackdrops.length} 个底纹与 ${userCompanions.length} 个精灵，在 Theme Home 原地零重载自由混搭！`,
+      description: `已收录你的 ${userBackdrops.length} 个底纹与 ${userCompanions.length} 个精灵，原地自由混搭。`,
       badgeZh: '创作者自选 · 我的素材五层热切',
       studio: true,
       slots: {
@@ -1006,6 +1177,7 @@ export function compileUserStudioTheme({
     outDir,
     backdropList,
     companionList,
+    includeScenePresets: false,
     pluginVersion
   });
 }

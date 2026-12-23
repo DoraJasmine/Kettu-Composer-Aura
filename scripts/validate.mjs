@@ -490,18 +490,24 @@ async function main() {
   assert(subDirs.includes('preset-firefly-cat'));
   assert(subDirs.includes('preset-antigravity-aurora'));
 
-  // Verify composer-studio exposes 8/8 orthogonal options with ZERO geometry jitter
+  // Verify composer-studio exposes 8/8 orthogonal options (0. Scene Preset + ①~⑥ Layers with Follow-Preset + ⑦ Motion)
   const studioJson = JSON.parse(fs.readFileSync(path.join(themesRootDir, 'composer-studio', 'theme.json'), 'utf8'));
   const studioCss = fs.readFileSync(path.join(themesRootDir, 'composer-studio', 'theme.css'), 'utf8');
   assert.equal(studioJson.options.length, 8, 'composer-studio must declare all 8 orthogonal Theme Home options');
-  assert(studioJson.options.some((o) => o.id === 'backdrop-style' && o.choices.length === 12));
-  assert(studioJson.options.some((o) => o.id === 'ambient-style' && o.choices.length === 8));
-  assert(studioJson.options.some((o) => o.id === 'border-style' && o.choices.length === 7));
-  assert(studioJson.options.some((o) => o.id === 'companion-style' && o.choices.length === 4));
-  assert(studioJson.options.some((o) => o.id === 'perimeter-style' && o.choices.length === 6));
-  assert(studioJson.options.some((o) => o.id === 'accent-style' && o.choices.length === 8));
+  assert(studioJson.options.some((o) => o.id === 'scene-preset' && o.choices.length === 6), 'composer-studio missing 6 top-level scene presets');
+  assert(studioJson.options.some((o) => o.id === 'backdrop-style' && o.choices.length === 12 && o.default === 'follow-preset'));
+  assert(studioJson.options.some((o) => o.id === 'ambient-style' && o.choices.length === 9 && o.default === 'follow-preset'));
+  assert(studioJson.options.some((o) => o.id === 'border-style' && o.choices.length === 8 && o.default === 'follow-preset'));
+  assert(studioJson.options.some((o) => o.id === 'companion-style' && o.choices.length === 5 && o.default === 'follow-preset'));
+  assert(studioJson.options.some((o) => o.id === 'perimeter-style' && o.choices.length === 7 && o.default === 'follow-preset'));
+  assert(studioJson.options.some((o) => o.id === 'accent-style' && o.choices.length === 9 && o.default === 'follow-preset'));
   assert(studioJson.options.some((o) => o.id === 'motion-feel' && o.choices.length === 4));
-  assert(studioJson.options.some((o) => o.id === 'composer-radius-fine' && o.type === 'range'));
+
+  // Verify standalone Theme Marketplace export (`dist/themes/composer-studio`)
+  const standaloneDir = path.join(projectRoot, 'dist', 'themes', 'composer-studio');
+  assert(fs.existsSync(path.join(standaloneDir, 'theme.json')), 'Missing standalone composer-studio theme.json');
+  const listingJson = JSON.parse(fs.readFileSync(path.join(standaloneDir, '.kettu', 'listing.json'), 'utf8'));
+  assert(listingJson.locales?.en?.name && listingJson.locales?.en?.description, 'Standalone listing.json must declare en name & description');
 
   // Verify evergreen 4 seasons (no build-date freeze)
   const bgChoiceIds = studioJson.options.find((o) => o.id === 'backdrop-style').choices.map((c) => c.value);

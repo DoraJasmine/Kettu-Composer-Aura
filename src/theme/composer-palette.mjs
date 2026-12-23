@@ -317,17 +317,19 @@ export function buildStudioAccentColorPatch(accentId = 'kettu-native') {
   };
 }
 
-export function buildStudioAccentOption(defaultId = 'kettu-native') {
-  return {
-    id: 'accent-style',
-    type: 'choice',
-    label: { 'zh-CN': '⑥ 色韵与发送键', en: '6. Accent & Send Button' },
-    description: {
-      'zh-CN': '独立调整输入框发送按钮与聚焦微光的主色调，不改变全局界面色彩。',
-      en: 'Tint the composer send button & focus glow without altering global UI colors.'
-    },
-    default: STUDIO_ACCENT_PALETTES.some((a) => a.id === defaultId) ? defaultId : 'kettu-native',
-    choices: STUDIO_ACCENT_PALETTES.map((item) => {
+export function buildStudioAccentOption(defaultId = 'kettu-native', opts = {}) {
+  const includeFollow = Boolean(opts.includeFollowPreset);
+  const choices = [
+    ...(includeFollow
+      ? [
+          {
+            value: 'follow-preset',
+            label: { 'zh-CN': '跟随场景预设', en: 'Follow Scene Preset' },
+            patch: {}
+          }
+        ]
+      : []),
+    ...STUDIO_ACCENT_PALETTES.map((item) => {
       const patch = buildStudioAccentColorPatch(item.id);
       return {
         value: item.id,
@@ -339,14 +341,28 @@ export function buildStudioAccentOption(defaultId = 'kettu-native') {
         }
       };
     })
+  ];
+
+  return {
+    id: 'accent-style',
+    type: 'choice',
+    label: { 'zh-CN': '⑥ 色韵与发送键', en: '6. Accent & Send Button' },
+    description: {
+      'zh-CN': '独立覆写输入框发送按钮与聚焦微光的主色调，选「跟随场景预设」则随顶部场景联动。',
+      en: 'Override composer accent & send button hue, or follow the selected scene preset.'
+    },
+    default: includeFollow
+      ? 'follow-preset'
+      : (STUDIO_ACCENT_PALETTES.some((a) => a.id === defaultId) ? defaultId : 'kettu-native'),
+    choices
   };
 }
 
-export function buildComposerMotionOption() {
+export function buildComposerMotionOption(labelOverride = null) {
   return {
     id: 'motion-feel',
     type: 'choice',
-    label: { 'zh-CN': '动效节奏', en: 'Motion Pace' },
+    label: labelOverride || { 'zh-CN': '动效节奏', en: 'Motion Pace' },
     description: {
       'zh-CN': '调节流光与状态切换的速度，或切换为静谧无动画模式。',
       en: 'Adjust border beam & state transition pace, or turn motion off.'

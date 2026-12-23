@@ -29,6 +29,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..');
 const pluginOutDir = path.join(projectRoot, 'dist', 'composer-aura');
 const themesRootDir = path.join(pluginOutDir, 'sh.kettu', 'themes');
+const standaloneThemesDir = path.join(projectRoot, 'dist', 'themes');
 const overlaysCssDir = path.join(projectRoot, 'dist', 'overlays-css');
 
 function parseCliArgs(argv) {
@@ -192,6 +193,29 @@ function exportReadyToPasteOverlays() {
   );
 }
 
+function exportStandaloneStudioTheme() {
+  const srcStudioDir = path.join(themesRootDir, 'composer-studio');
+  const dstStudioDir = path.join(standaloneThemesDir, 'composer-studio');
+  fs.rmSync(dstStudioDir, { recursive: true, force: true });
+  fs.cpSync(srcStudioDir, dstStudioDir, { recursive: true });
+
+  const listingDir = path.join(dstStudioDir, '.kettu');
+  fs.mkdirSync(listingDir, { recursive: true });
+  const listing = {
+    locales: {
+      'zh-CN': {
+        name: '灵框 · 自由定制（五层混搭）',
+        description: '只美化输入框：五场景一键切换，五层独立热切混搭。'
+      },
+      en: {
+        name: 'Composer Aura Studio',
+        description: 'Composer-only 5-layer studio with 5 scene presets.'
+      }
+    }
+  };
+  fs.writeFileSync(path.join(listingDir, 'listing.json'), JSON.stringify(listing, null, 2) + '\n', 'utf8');
+}
+
 function measurePackageFootprint(dir) {
   let files = 0;
   let bytes = 0;
@@ -271,6 +295,7 @@ function main() {
   }
 
   exportReadyToPasteOverlays();
+  exportStandaloneStudioTheme();
 
   const summary = registry.summary();
   fs.writeFileSync(path.join(pluginOutDir, 'README.md'), buildDistReadme(compiledProfiles, summary), 'utf8');
