@@ -29,7 +29,9 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
     hasCap: true,
     surround360: false,
     zh: '冬日覆雪 · 顶雪与落雪',
+    shortZh: '覆雪',
     en: 'Snow Crown · Snowfall',
+    shortEn: 'Snow',
     swatch: { light: '#7cb2e8', dark: '#a8d6ff' }
   },
   {
@@ -40,7 +42,9 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
     hasCap: true,
     surround360: false,
     zh: '春樱覆檐 · 积瓣与飘樱',
+    shortZh: '樱檐',
     en: 'Sakura Eave · Petals',
+    shortEn: 'Sakura',
     swatch: { light: '#e288a6', dark: '#f6aec6' }
   },
   {
@@ -51,7 +55,9 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
     hasCap: false,
     surround360: true,
     zh: '四周流萤 · 360° 萤火',
+    shortZh: '流萤',
     en: 'Fireflies · 360° Orbit',
+    shortEn: 'Fireflies',
     swatch: { light: '#d8a638', dark: '#f6d46c' }
   },
   {
@@ -62,7 +68,9 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
     hasCap: true,
     surround360: false,
     zh: '雨夜檐露 · 凝珠与细雨',
+    shortZh: '檐露',
     en: 'Rain Eave · Droplets',
+    shortEn: 'Rain',
     swatch: { light: '#5492c2', dark: '#88c6f4' }
   },
   {
@@ -73,7 +81,9 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
     hasCap: false,
     surround360: true,
     zh: '星尘环绕 · 360° 微芒',
+    shortZh: '星尘',
     en: 'Stardust · 360° Halo',
+    shortEn: 'Stardust',
     swatch: { light: '#767ec8', dark: '#b0baff' }
   },
   {
@@ -84,7 +94,9 @@ export const STUDIO_PERIMETER_TOKEN_MAP = [
     hasCap: false,
     surround360: false,
     zh: '关闭框外 · 仅框内',
+    shortZh: '关',
     en: 'Off · Inner Only',
+    shortEn: 'Off',
     swatch: { light: '#cbd5e1', dark: '#334155' }
   }
 ];

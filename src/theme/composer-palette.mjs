@@ -18,7 +18,7 @@ export const COMPOSER_BASE_TOKENS = {
   'composer-border-width': 1,
   'composer-min': 56,
   'composer-shadow': '0 2px 10px -4px rgb(0 0 0 / 6%), 0 1px 2px rgb(0 0 0 / 3%)',
-  'motion-scale': 1.2,
+  'motion-scale': 1,
   'motion-easing': 'cubic-bezier(0.22, 1, 0.36, 1)'
 };
 
@@ -242,7 +242,9 @@ export const STUDIO_ACCENT_PALETTES = [
   {
     id: 'kettu-native',
     zh: '原生中性 · 默认黑白',
+    shortZh: '原生',
     en: 'Native Neutral',
+    shortEn: 'Native',
     light: '#1f2328',
     dark: '#e6e8ec',
     lightBorder: 'rgb(0 0 0 / 8%)',
@@ -251,55 +253,69 @@ export const STUDIO_ACCENT_PALETTES = [
   {
     id: 'ice-blue',
     zh: '初霜冰蓝 · 清透雪境',
+    shortZh: '冰蓝',
     en: 'Frost Ice Blue',
+    shortEn: 'Ice',
     light: '#2b6cb0',
     dark: '#8ec6fc'
   },
   {
     id: 'sakura-mauve',
     zh: '春樱藕荷 · 柔粉花影',
+    shortZh: '樱粉',
     en: 'Sakura Mauve',
+    shortEn: 'Sakura',
     light: '#8f4a6b',
     dark: '#f2a8c2'
   },
   {
     id: 'rain-teal',
     zh: '听雨天青 · 静谧窗景',
+    shortZh: '天青',
     en: 'Rainy Teal',
+    shortEn: 'Teal',
     light: '#2d6278',
     dark: '#7ec4e2'
   },
   {
     id: 'firefly-amber',
     zh: '流萤琥珀 · 暖金夏夜',
+    shortZh: '琥珀',
     en: 'Firefly Amber',
+    shortEn: 'Amber',
     light: '#8a5a10',
     dark: '#f0c458'
   },
   {
     id: 'aurora-indigo',
     zh: '极光星紫 · 现代流彩',
+    shortZh: '星紫',
     en: 'Aurora Indigo',
+    shortEn: 'Indigo',
     light: '#4b55b8',
     dark: '#a4b2ff'
   },
   {
     id: 'bamboo-jade',
     zh: '竹青翠微 · 东方青绿',
+    shortZh: '竹青',
     en: 'Bamboo Jade',
+    shortEn: 'Jade',
     light: '#1f6e5c',
     dark: '#7ad0b6'
   },
   {
     id: 'maple-sienna',
     zh: '丹枫暖棕 · 秋林书卷',
+    shortZh: '枫棕',
     en: 'Maple Sienna',
+    shortEn: 'Maple',
     light: '#94442c',
     dark: '#e89c7e'
   }
 ];
 
-export function buildStudioAccentColorPatch(accentId = 'kettu-native') {
+export function buildStudioAccentColorPatch(accentId = 'kettu-native', { includeSendFg = false } = {}) {
   const item = STUDIO_ACCENT_PALETTES.find((a) => a.id === accentId) || STUDIO_ACCENT_PALETTES[0];
   const lRgb = hexToRgbTriplet(item.light);
   const dRgb = hexToRgbTriplet(item.dark);
@@ -307,33 +323,37 @@ export function buildStudioAccentColorPatch(accentId = 'kettu-native') {
     light: {
       'composer-border': item.lightBorder || `rgb(${lRgb} / 18%)`,
       'composer-send-bg': item.light,
-      'composer-send-fg': '#ffffff'
+      ...(includeSendFg ? { 'composer-send-fg': '#ffffff' } : {})
     },
     dark: {
       'composer-border': item.darkBorder || `rgb(${dRgb} / 20%)`,
       'composer-send-bg': item.dark,
-      'composer-send-fg': '#14171c'
+      ...(includeSendFg ? { 'composer-send-fg': '#14171c' } : {})
     }
   };
 }
 
 export function buildStudioAccentOption(defaultId = 'kettu-native', opts = {}) {
   const includeFollow = Boolean(opts.includeFollowPreset);
+  const compact = Boolean(opts.compact);
   const choices = [
     ...(includeFollow
       ? [
           {
             value: 'follow-preset',
-            label: { 'zh-CN': '跟随场景', en: 'Follow Scene' },
+            label: { 'zh-CN': compact ? '随场景' : '跟随场景', en: compact ? 'Scene' : 'Follow Scene' },
             patch: {}
           }
         ]
       : []),
     ...STUDIO_ACCENT_PALETTES.map((item) => {
-      const patch = buildStudioAccentColorPatch(item.id);
+      const patch = buildStudioAccentColorPatch(item.id, { includeSendFg: false });
       return {
         value: item.id,
-        label: { 'zh-CN': item.zh, en: item.en },
+        label: {
+          'zh-CN': compact ? (item.shortZh || item.zh) : item.zh,
+          en: compact ? (item.shortEn || item.en) : item.en
+        },
         swatch: { light: item.light, dark: item.dark },
         patch: {
           light: { colors: patch.light },
@@ -343,54 +363,81 @@ export function buildStudioAccentOption(defaultId = 'kettu-native', opts = {}) {
     })
   ];
 
-  return {
+  const option = {
     id: 'accent-style',
     type: 'choice',
-    label: { 'zh-CN': '⑥ 色韵与发送键', en: '6. Accent & Send Button' },
-    description: {
-      'zh-CN': '发送键与聚焦微光的主色；选「跟随场景」则与当前场景保持一致。',
-      en: 'Tint for the send button and focus glow, or let it follow the scene.'
-    },
+    label: compact
+      ? { 'zh-CN': '主题色', en: 'Accent' }
+      : { 'zh-CN': '⑥ 色韵与发送键', en: '6. Accent & Send Button' },
     default: includeFollow
       ? 'follow-preset'
       : (STUDIO_ACCENT_PALETTES.some((a) => a.id === defaultId) ? defaultId : 'kettu-native'),
     choices
   };
+  if (!compact) {
+    option.description = {
+      'zh-CN': '发送键与聚焦微光的主色；选「跟随场景」则与当前场景保持一致。',
+      en: 'Tint for the send button and focus glow, or let it follow the scene.'
+    };
+  }
+  return option;
 }
 
-export function buildComposerMotionOption(labelOverride = null) {
+export function buildStudioMotionSpeedOption() {
   return {
+    id: 'motion-speed',
+    type: 'range',
+    label: { 'zh-CN': '动效速度', en: 'Motion Speed' },
+    description: {
+      'zh-CN': '0x 为静止，向右拖动逐渐加快（默认 1x）。',
+      en: '0x pauses motion; drag right to speed up (default 1x).'
+    },
+    default: 1,
+    min: 0,
+    max: 2.5,
+    step: 0.25,
+    unit: 'x',
+    target: 'tokens.motion-scale'
+  };
+}
+
+export function buildComposerMotionOption(labelOverride = null, opts = {}) {
+  const compact = Boolean(opts.compact);
+  const option = {
     id: 'motion-feel',
     type: 'choice',
     label: labelOverride || { 'zh-CN': '动效节奏', en: 'Motion Pace' },
-    description: {
-      'zh-CN': '调节流光与状态切换的快慢，也可以让一切静止。',
-      en: 'Set the pace of the glow and state changes, or keep it still.'
-    },
     default: 'serene',
     choices: [
       {
         value: 'serene',
-        label: { 'zh-CN': '柔缓 · 推荐', en: 'Serene · Recommended' },
+        label: { 'zh-CN': compact ? '柔缓' : '柔缓 · 推荐', en: compact ? 'Serene' : 'Serene · Recommended' },
         patch: { tokens: { 'motion-scale': 1.35, 'motion-none': 'off' } }
       },
       {
         value: 'calm',
-        label: { 'zh-CN': '舒缓自然', en: 'Calm' },
+        label: { 'zh-CN': compact ? '自然' : '舒缓自然', en: 'Calm' },
         patch: { tokens: { 'motion-scale': 1, 'motion-none': 'off' } }
       },
       {
         value: 'lively',
-        label: { 'zh-CN': '灵动轻快', en: 'Lively' },
+        label: { 'zh-CN': compact ? '轻快' : '灵动轻快', en: 'Lively' },
         patch: { tokens: { 'motion-scale': 0.72, 'motion-none': 'off' } }
       },
       {
         value: 'still',
-        label: { 'zh-CN': '静止 · 无动画', en: 'Still · No Motion' },
+        label: { 'zh-CN': compact ? '静止' : '静止 · 无动画', en: compact ? 'Still' : 'Still · No Motion' },
         patch: { tokens: { 'motion-scale': 0, 'motion-none': 'on' } }
       }
     ]
   };
+  if (!compact) {
+    option.description = {
+      'zh-CN': '调节流光与状态切换的快慢，也可以让一切静止。',
+      en: 'Set the pace of the glow and state changes, or keep it still.'
+    };
+  }
+  return option;
 }
 
 export function buildComposerRangeOptions() {

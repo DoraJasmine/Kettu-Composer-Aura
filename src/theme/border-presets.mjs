@@ -15,7 +15,9 @@ export const STUDIO_BORDER_TOKEN_MAP = [
     width: 0.75,
     kind: 'conic-beam',
     zh: '冰晶极光 · 四态变速',
+    shortZh: '冰晶',
     en: 'Ice Crystal · Beam',
+    shortEn: 'Ice',
     description: '冰川白、霜青与天青双彗尾极光在边框柔和流转，随空闲→聚焦→就绪→工作四态平滑提速。',
     swatch: { light: '#68ace8', dark: '#a6dcff' },
     border: {
@@ -62,7 +64,9 @@ export const STUDIO_BORDER_TOKEN_MAP = [
     width: 0.55,
     kind: 'conic-beam',
     zh: '双彗星弧 · 留白流光',
+    shortZh: '双彗',
     en: 'Dual Comet · Arcs',
+    shortEn: 'Comet',
     description: '大面积通透留白，仅由两道对角柔和微光彗尾缓慢掠过边框，四态清晰响应且极致克制。',
     swatch: { light: '#5690f0', dark: '#8ec2ff' },
     border: {
@@ -105,7 +109,9 @@ export const STUDIO_BORDER_TOKEN_MAP = [
     width: 0.5,
     kind: 'conic-beam',
     zh: 'Antigravity · 四色环',
+    shortZh: '四色',
     en: 'Antigravity · 4-Color',
+    shortEn: '4-Color',
     description: 'Google / Antigravity 风格 360° 四色柔光环绕流光，空闲静谧、工作态流畅提速。',
     swatch: { light: '#4e8df6', dark: '#7ab4ff' },
     border: {
@@ -140,7 +146,9 @@ export const STUDIO_BORDER_TOKEN_MAP = [
     width: 0.6,
     kind: 'conic-beam',
     zh: '莫兰迪丝带 · 温润柔彩',
+    shortZh: '丝带',
     en: 'Morandi Silk · Pastel',
+    shortEn: 'Silk',
     description: '低饱和雾蓝、浅薰衣草、柔桃杏与雾青缓速渐变，温润百搭护眼。',
     swatch: { light: '#9a96ce', dark: '#c2b4ea' },
     border: {
@@ -175,7 +183,9 @@ export const STUDIO_BORDER_TOKEN_MAP = [
     width: 0.65,
     kind: 'conic-beam',
     zh: '琥珀流萤 · 暖金呼吸',
+    shortZh: '琥珀',
     en: 'Firefly Amber · Glow',
+    shortEn: 'Amber',
     description: '琥珀暖金、萤火浅黄与夏夜森青交织呼吸流光，随输入与工作态细腻点亮。',
     swatch: { light: '#d69c34', dark: '#f6d268' },
     border: {
@@ -220,7 +230,9 @@ export const STUDIO_BORDER_TOKEN_MAP = [
     width: 0.7,
     kind: 'rail',
     zh: '顶缘极光 · 工作细轨',
+    shortZh: '顶轨',
     en: 'Top Rail · Working',
+    shortEn: 'Rail',
     description: '空闲态静谧隐匿零干扰，聚焦微显，仅在 Agent 工作时于输入框顶缘浮现 2px 极光进动轨。',
     swatch: { light: '#4ea0c8', dark: '#7cd2f6' },
     border: {
@@ -255,7 +267,9 @@ export const STUDIO_BORDER_TOKEN_MAP = [
     width: 0.8,
     kind: 'none',
     zh: '关闭流光 · 原生边框',
+    shortZh: '关',
     en: 'Off · Native Border',
+    shortEn: 'Off',
     description: '完全保留 Kettu 原生克制细框，不渲染任何额外流光层。',
     swatch: { light: '#cbd5e1', dark: '#334155' },
     border: {

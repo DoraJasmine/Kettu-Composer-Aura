@@ -1,5 +1,5 @@
 /**
- * Modular 5-Layer Composer Theme Compiler (v0.1.2)
+ * Modular 5-Layer Composer Theme Compiler (v0.1.3)
  *
  * Compiles:
  *  1. `compileStudioTheme`: The All-in-One 5-Layer Live Custom Studio Theme (`composer-studio`),
@@ -17,7 +17,8 @@ import {
   buildStudioAccentColorPatch,
   buildStudioAccentOption,
   buildComposerColorsForTerm,
-  buildComposerMotionOption
+  buildComposerMotionOption,
+  buildStudioMotionSpeedOption
 } from '../theme/composer-palette.mjs';
 import { writeScenicStaticBackdrops } from '../theme/backdrop-presets.mjs';
 import {
@@ -105,7 +106,7 @@ function buildColorsFromAccentPack(accentPack) {
 
   const studioPalette = STUDIO_ACCENT_PALETTES.find((a) => a.id === accentPack.id);
   if (studioPalette) {
-    const patch = buildStudioAccentColorPatch(studioPalette.id);
+    const patch = buildStudioAccentColorPatch(studioPalette.id, { includeSendFg: true });
     return {
       defaultSolarChoice: studioPalette.id,
       accentLight: studioPalette.light,
@@ -206,7 +207,7 @@ export function compileModularProfile({
   profile,
   registry,
   outDir,
-  pluginVersion = '0.1.2'
+  pluginVersion = '0.1.3'
 }) {
   fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
   fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
@@ -604,7 +605,9 @@ const STUDIO_SCENE_PRESETS = [
   {
     id: 'winter-snow',
     zh: '初雪 · 雪地小狐',
+    shortZh: '初雪',
     en: 'First Snow · Fox',
+    shortEn: 'Snow',
     swatch: { light: '#2b6cb0', dark: '#8ec6fc' },
     slots: {
       backdrop: 'snowfield-frost',
@@ -618,7 +621,9 @@ const STUDIO_SCENE_PRESETS = [
   {
     id: 'sakura-cloud',
     zh: '春樱 · 小云宝',
+    shortZh: '春樱',
     en: 'Sakura Breeze · Cloudling',
+    shortEn: 'Sakura',
     swatch: { light: '#8f4a6b', dark: '#f2a8c2' },
     slots: {
       backdrop: 'sakura-mist',
@@ -632,7 +637,9 @@ const STUDIO_SCENE_PRESETS = [
   {
     id: 'rainy-fox',
     zh: '雨夜 · 像素小狐',
+    shortZh: '雨夜',
     en: 'Rainy Night · Pixel Fox',
+    shortEn: 'Rain',
     swatch: { light: '#2d6278', dark: '#7ec4e2' },
     slots: {
       backdrop: 'rainy-window',
@@ -646,7 +653,9 @@ const STUDIO_SCENE_PRESETS = [
   {
     id: 'firefly-cat',
     zh: '夏萤 · 三花猫',
+    shortZh: '夏萤',
     en: 'Summer Fireflies · Calico',
+    shortEn: 'Fireflies',
     swatch: { light: '#8a5a10', dark: '#f0c458' },
     slots: {
       backdrop: 'firefly-meadow',
@@ -660,7 +669,9 @@ const STUDIO_SCENE_PRESETS = [
   {
     id: 'aurora-orbit',
     zh: '极光 · 星尘环绕',
+    shortZh: '极光',
     en: 'Aurora · Stardust',
+    shortEn: 'Aurora',
     swatch: { light: '#4b55b8', dark: '#a4b2ff' },
     slots: {
       backdrop: 'aurora-frost-glass',
@@ -674,7 +685,9 @@ const STUDIO_SCENE_PRESETS = [
   {
     id: 'clean-canvas',
     zh: '留白 · 从零开始',
+    shortZh: '留白',
     en: 'Blank Canvas',
+    shortEn: 'Blank',
     swatch: { light: '#64748b', dark: '#94a3b8' },
     slots: {
       backdrop: 'none',
@@ -693,7 +706,7 @@ function buildStudioThemeManifestAndCss({
   backdropList,
   companionList,
   includeScenePresets = true,
-  pluginVersion = '0.1.2'
+  pluginVersion = '0.1.3'
 }) {
   const slots = profile.slots || {};
 
@@ -728,7 +741,7 @@ function buildStudioThemeManifestAndCss({
 
   const followChoice = {
     value: 'follow-preset',
-    label: { 'zh-CN': '跟随场景', en: 'Follow Scene' },
+    label: { 'zh-CN': '随场景', en: 'Scene' },
     patch: {}
   };
 
@@ -738,30 +751,28 @@ function buildStudioThemeManifestAndCss({
         type: 'choice',
         label: { 'zh-CN': '场景', en: 'Scene' },
         description: {
-          'zh-CN': '一键换上整套场景，或从留白起步。下方任一层都可单独调整，其余继续跟随场景。',
-          en: 'Apply a complete scene in one tap. Fine-tune any layer below; the rest keep following the scene.'
+          'zh-CN': '高亮不在「随场景」的行是你改过的。想干净换场景：先点右上角「恢复主题默认」。',
+          en: 'Rows not on “Scene” are your overrides. For a clean switch, tap “Restore defaults” first.'
         },
         default: 'winter-snow',
         choices: STUDIO_SCENE_PRESETS.map((sc) => {
           const bg = findBg(sc.slots.backdrop);
           const amb = findAmb(sc.slots.ambient);
           const bdr = findBdr(sc.slots.border);
-          const comp = findComp(sc.slots.companion);
           const per = findPer(sc.slots.perimeter);
-          const accPatch = buildStudioAccentColorPatch(sc.slots.accent);
+          const accPatch = buildStudioAccentColorPatch(sc.slots.accent, { includeSendFg: false });
           return {
             value: sc.id,
-            label: { 'zh-CN': sc.zh, en: sc.en },
+            label: { 'zh-CN': sc.shortZh || sc.zh, en: sc.shortEn || sc.en },
             swatch: sc.swatch,
             patch: {
               tokens: {
-                'composer-shadow': amb.shadowToken,
                 'composer-border-width': bdr.width
               },
               light: {
                 colors: {
                   'composer-bg': bg.lightBgToken,
-                  'composer-fg': comp.lightFg,
+                  'composer-send-fg': amb.lightSendFg,
                   'composer-tray-bg': per.lightTray,
                   ...accPatch.light
                 }
@@ -769,7 +780,7 @@ function buildStudioThemeManifestAndCss({
               dark: {
                 colors: {
                   'composer-bg': bg.darkBgToken,
-                  'composer-fg': comp.darkFg,
+                  'composer-send-fg': amb.darkSendFg,
                   'composer-tray-bg': per.darkTray,
                   ...accPatch.dark
                 }
@@ -783,19 +794,33 @@ function buildStudioThemeManifestAndCss({
   const options = [
     ...(scenePresetOption ? [scenePresetOption] : []),
     {
+      id: 'ambient-style',
+      type: 'choice',
+      label: { 'zh-CN': '框内动效', en: 'Inner Motion' },
+      default: includeScenePresets ? 'follow-preset' : defaultAmbientEntry.id,
+      choices: [
+        ...(includeScenePresets ? [followChoice] : []),
+        ...STUDIO_AMBIENT_TOKEN_MAP.map((a) => ({
+          value: a.id,
+          label: { 'zh-CN': a.shortZh || a.zh, en: a.shortEn || a.en },
+          swatch: a.swatch,
+          patch: {
+            light: { colors: { 'composer-send-fg': a.lightSendFg } },
+            dark: { colors: { 'composer-send-fg': a.darkSendFg } }
+          }
+        }))
+      ]
+    },
+    {
       id: 'backdrop-style',
       type: 'choice',
-      label: { 'zh-CN': '① 底纹', en: '1. Backdrop' },
-      description: {
-        'zh-CN': '输入框的底图：雪地、樱影、雨窗、四季画卷或和纸。',
-        en: 'The canvas behind your words: snowfield, sakura, rainy glass, seasonal scrolls or washi.'
-      },
+      label: { 'zh-CN': '底纹', en: 'Backdrop' },
       default: includeScenePresets ? 'follow-preset' : defaultBgEntry.value,
       choices: [
         ...(includeScenePresets ? [followChoice] : []),
         ...backdropEntries.map((entry) => ({
           value: entry.value,
-          label: { 'zh-CN': entry.zh, en: entry.en },
+          label: { 'zh-CN': entry.shortZh || entry.zh, en: entry.shortEn || entry.en },
           swatch: entry.swatch,
           patch: {
             light: { colors: { 'composer-bg': entry.lightBgToken } },
@@ -805,78 +830,30 @@ function buildStudioThemeManifestAndCss({
       ]
     },
     {
-      id: 'ambient-style',
-      type: 'choice',
-      label: { 'zh-CN': '② 框内动效', en: '2. Inner Motion' },
-      description: {
-        'zh-CN': '在框内轻轻飘落的雪、樱、雨、流萤或极光。',
-        en: 'Snow, petals, rain, fireflies or aurora drifting softly inside the box.'
-      },
-      default: includeScenePresets ? 'follow-preset' : defaultAmbientEntry.id,
-      choices: [
-        ...(includeScenePresets ? [followChoice] : []),
-        ...STUDIO_AMBIENT_TOKEN_MAP.map((a) => ({
-          value: a.id,
-          label: { 'zh-CN': a.zh, en: a.en },
-          swatch: a.swatch,
-          patch: { tokens: { 'composer-shadow': a.shadowToken } }
-        }))
-      ]
-    },
-    {
       id: 'border-style',
       type: 'choice',
-      label: { 'zh-CN': '③ 边框流光', en: '3. Border Glow' },
-      description: {
-        'zh-CN': '流光随状态呼吸：空闲、输入、待发送、AI 工作时，各有各的节奏。',
-        en: 'A glow that breathes with each state: idle, typing, ready to send and AI at work.'
-      },
+      label: { 'zh-CN': '边框流光', en: 'Border Glow' },
       default: includeScenePresets ? 'follow-preset' : (defaultBorderEntry.id || defaultBorderEntry.value),
       choices: [
         ...(includeScenePresets ? [followChoice] : []),
         ...STUDIO_BORDER_TOKEN_MAP.map((b) => ({
           value: b.id || b.value,
-          label: { 'zh-CN': b.zh, en: b.en },
+          label: { 'zh-CN': b.shortZh || b.zh, en: b.shortEn || b.en },
           swatch: b.swatch,
           patch: { tokens: { 'composer-border-width': b.width } }
         }))
       ]
     },
     {
-      id: 'companion-style',
-      type: 'choice',
-      label: { 'zh-CN': '④ 小宠物', en: '4. Companion' },
-      description: {
-        'zh-CN': '守在右上角的像素小宠：闲时打盹，打字时注视，待发时冒星，AI 工作时陪你敲键盘。',
-        en: 'A pixel pet in the corner: naps when idle, watches you type, sparkles when ready, taps away while AI works.'
-      },
-      default: includeScenePresets ? 'follow-preset' : defaultCompanionEntry.value,
-      choices: [
-        ...(includeScenePresets ? [followChoice] : []),
-        ...companionList.map((c) => ({
-          value: c.value,
-          label: { 'zh-CN': c.zh, en: c.en },
-          patch: {
-            light: { colors: { 'composer-fg': c.lightFg } },
-            dark: { colors: { 'composer-fg': c.darkFg } }
-          }
-        }))
-      ]
-    },
-    {
       id: 'perimeter-style',
       type: 'choice',
-      label: { 'zh-CN': '⑤ 框外点缀', en: '5. Outer Accents' },
-      description: {
-        'zh-CN': '框顶的积雪、樱檐、雨露，或绕框游弋的流萤与星尘。',
-        en: 'Snow caps, sakura eaves, raindrops, or fireflies and stardust drifting around the box.'
-      },
+      label: { 'zh-CN': '框外点缀', en: 'Outer Accents' },
       default: includeScenePresets ? 'follow-preset' : defaultPerimeterEntry.id,
       choices: [
         ...(includeScenePresets ? [followChoice] : []),
         ...STUDIO_PERIMETER_TOKEN_MAP.map((p) => ({
           value: p.id,
-          label: { 'zh-CN': p.zh, en: p.en },
+          label: { 'zh-CN': p.shortZh || p.zh, en: p.shortEn || p.en },
           swatch: p.swatch,
           patch: {
             light: { colors: { 'composer-tray-bg': p.lightTray } },
@@ -885,8 +862,22 @@ function buildStudioThemeManifestAndCss({
         }))
       ]
     },
-    buildStudioAccentOption(defaultAccentId, { includeFollowPreset: includeScenePresets }),
-    buildComposerMotionOption({ 'zh-CN': '⑦ 动效节奏', en: '7. Motion Pace' })
+    buildStudioAccentOption(defaultAccentId, { includeFollowPreset: includeScenePresets, compact: true }),
+    {
+      id: 'companion-style',
+      type: 'choice',
+      label: { 'zh-CN': '小宠物', en: 'Companion' },
+      default: defaultCompanionEntry.value,
+      choices: companionList.map((c) => ({
+        value: c.value,
+        label: { 'zh-CN': c.shortZh || c.zh, en: c.shortEn || c.en },
+        patch: {
+          light: { colors: { 'composer-fg': c.lightFg } },
+          dark: { colors: { 'composer-fg': c.darkFg } }
+        }
+      }))
+    },
+    buildStudioMotionSpeedOption()
   ];
 
   // User Studio (without scene presets) keeps the 8th slot as Corner Radius range
@@ -894,11 +885,7 @@ function buildStudioThemeManifestAndCss({
     options.push({
       id: 'composer-radius-fine',
       type: 'range',
-      label: { 'zh-CN': '⑧ 圆角', en: '8. Corner Radius' },
-      description: {
-        'zh-CN': '调整输入框圆角，其他图层保持不动。',
-        en: 'Adjust the corner radius without shifting any other layer.'
-      },
+      label: { 'zh-CN': '圆角', en: 'Corner Radius' },
       default: 18,
       min: 12,
       max: 24,
@@ -922,7 +909,6 @@ function buildStudioThemeManifestAndCss({
     },
     tokens: {
       ...COMPOSER_BASE_TOKENS,
-      'composer-shadow': defaultAmbientEntry.shadowToken,
       'composer-border-width': defaultBorderEntry.width,
       'composer-min': 56,
       'composer-radius': 18
@@ -936,6 +922,7 @@ function buildStudioThemeManifestAndCss({
     light: {
       colors: {
         'composer-bg': defaultBgEntry.lightBgToken,
+        'composer-send-fg': defaultAmbientEntry.lightSendFg,
         'composer-tray-bg': defaultPerimeterEntry.lightTray,
         'composer-fg': defaultCompanionEntry.lightFg,
         ...defaultAccentPatch.light
@@ -944,6 +931,7 @@ function buildStudioThemeManifestAndCss({
     dark: {
       colors: {
         'composer-bg': defaultBgEntry.darkBgToken,
+        'composer-send-fg': defaultAmbientEntry.darkSendFg,
         'composer-tray-bg': defaultPerimeterEntry.darkTray,
         'composer-fg': defaultCompanionEntry.darkFg,
         ...defaultAccentPatch.dark
@@ -988,13 +976,13 @@ function buildStudioThemeManifestAndCss({
 }
 
 /**
- * Compile the All-in-One 5-Layer Live-Customizable Studio Theme (`composer-studio`, v0.1.2).
+ * Compile the All-in-One 5-Layer Live-Customizable Studio Theme (`composer-studio`, v0.1.3).
  * Exposes all 8/8 native Kettu Theme Home options with zero contrast warnings & zero geometry jitter.
  */
 export function compileStudioTheme({
   profile,
   outDir,
-  pluginVersion = '0.1.2'
+  pluginVersion = '0.1.3'
 }) {
   fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
   fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
@@ -1006,7 +994,7 @@ export function compileStudioTheme({
     writePixelCompanionSprites(outDir, compId);
   }
 
-  // Layer 1: 6 Curated Scenic Backdrops (trim dot-matrix to fit "Follow Preset" + 11 = 12 cap!) + 4 Evergreen Four-Seasons + 1 Off = 11 concrete
+  // Layer 1: 6 Curated Scenic Backdrops (trim dot-matrix so Scene + 11 = 12 cap!) + 4 Evergreen Four-Seasons + 1 Off = 11 concrete
   const writtenScenic = writeScenicStaticBackdrops(outDir).filter((sc) => sc.id !== 'dot-matrix');
   const writtenSeasons = writeEvergreenFourSeasonsBackdrops(outDir);
   writeInnerAmbientAssets(outDir);
@@ -1016,7 +1004,9 @@ export function compileStudioTheme({
     ...writtenScenic.map((sc) => ({
       value: sc.id,
       zh: sc.zh,
+      shortZh: sc.shortZh,
       en: sc.en,
+      shortEn: sc.shortEn,
       swatch: sc.swatch,
       lightSrc: `assets/backgrounds/static-${sc.id}-light.svg`,
       darkSrc: `assets/backgrounds/static-${sc.id}-dark.svg`,
@@ -1025,7 +1015,9 @@ export function compileStudioTheme({
     ...writtenSeasons.map((st) => ({
       value: st.id,
       zh: st.zh,
+      shortZh: st.shortZh,
       en: st.en,
+      shortEn: st.shortEn,
       swatch: st.swatch,
       lightSrc: st.lightSrc,
       darkSrc: st.darkSrc,
@@ -1034,7 +1026,9 @@ export function compileStudioTheme({
     {
       value: 'none',
       zh: '纯净原底 · 无底纹',
+      shortZh: '关',
       en: 'None · Clean Surface',
+      shortEn: 'Off',
       swatch: { light: '#e2e8f0', dark: '#27303d' },
       lightSrc: null,
       darkSrc: null,
@@ -1060,7 +1054,7 @@ export function compileStudioTheme({
 export function compileUserStudioTheme({
   registry,
   outDir,
-  pluginVersion = '0.1.2'
+  pluginVersion = '0.1.3'
 }) {
   const userBackdrops = registry.listUserPacks('backdrop');
   const userCompanions = registry.listUserPacks('companion');
@@ -1101,7 +1095,9 @@ export function compileUserStudioTheme({
       backdropList.push({
         value: sc.id,
         zh: sc.zh,
+        shortZh: sc.shortZh,
         en: sc.en,
+        shortEn: sc.shortEn,
         swatch: sc.swatch,
         lightSrc: `assets/backgrounds/static-${sc.id}-light.svg`,
         darkSrc: `assets/backgrounds/static-${sc.id}-dark.svg`,
@@ -1112,7 +1108,9 @@ export function compileUserStudioTheme({
   backdropList.push({
     value: 'none',
     zh: '纯净原底 · 无底纹',
+    shortZh: '无',
     en: 'None · Clean Surface',
+    shortEn: 'None',
     swatch: { light: '#e2e8f0', dark: '#27303d' },
     lightSrc: null,
     darkSrc: null,
@@ -1147,9 +1145,9 @@ export function compileUserStudioTheme({
     if (rawCompanions.length >= 11) break;
     writePixelCompanionSprites(outDir, pid);
     const meta = STUDIO_COMPANION_TOKEN_MAP.find((c) => c.value === pid);
-    rawCompanions.push({ value: pid, zh: meta.zh, en: meta.en });
+    rawCompanions.push({ value: pid, zh: meta.zh, shortZh: meta.shortZh, en: meta.en, shortEn: meta.shortEn });
   }
-  rawCompanions.push({ value: 'none', zh: '关闭精灵 · 纯净留白', en: 'Off · Clean Input' });
+  rawCompanions.push({ value: 'none', zh: '关闭精灵 · 纯净留白', shortZh: '关', en: 'Off · Clean Input', shortEn: 'Off' });
 
   const companionList = rawCompanions.slice(0, 12).map((item, idx) => ({
     ...item,

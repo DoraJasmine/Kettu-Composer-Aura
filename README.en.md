@@ -24,12 +24,14 @@ That’s it. Pure static theme with no scripts, no permissions, and no repositor
 
 ## Pick your mood
 
-- **First Snow · Fox**: Frosted scenery, falling snow, icy glows, and a little pixel fox.
-- **Sakura Breeze · Cloudling**: Pink mist, drifting petals, soft ribbons of light, and a pixel Cloudling.
-- **Rainy Night · Pixel Fox**: A rainy window, pixel rain, and a fox to keep you company.
-- **Firefly Night · Calico Cat**: Summer greenery, warm fireflies, and a pixel calico cat.
-- **Aurora · Four-Color Beam**: An aurora backdrop with a colorful border glow and no companion.
-- **Clean Canvas**: Start with the native surface and turn on only the effects you want.
+- **Snow**: Frosted snowfield, minimalist snowfall, ice-crystal glow, and snow cap.
+- **Sakura**: Pink mist, drifting notched petals, pastel ribbon glow, and sakura eaves.
+- **Rain**: Rainy window bokeh, crisp pixel rain, dual-comet glow, and raindrop eaves.
+- **Fireflies**: Summer greenery, warm floating fireflies, amber glow, and 360° outer fireflies.
+- **Aurora**: Frosted aurora backdrop, mist flow, four-color border beam, and stardust halo.
+- **Blank**: Start with the native surface and turn on only the effects you want.
+
+*Your pixel companion (Fox, Calico Cat, Cloudling, or Off) stays independent across scenes.*
 
 <details>
 <summary><strong>View dark mode & multi-scene details</strong></summary>
@@ -42,9 +44,9 @@ That’s it. Pure static theme with no scripts, no permissions, and no repositor
 
 ## Make it your own
 
-Open the theme’s **Theme Home**, choose a **Scene**, then adjust any individual layer (includes a pixel fox, calico cat, Cloudling, and four seasonal eastern ink backdrops). Changes preview instantly, with no reload needed.
+Open the theme’s **Theme Home**, choose a **Scene**, then adjust any individual layer (includes a pixel fox, calico cat, Cloudling, and four seasonal eastern ink backdrops). Rows not on **Scene** mark your overrides—for a clean scene switch, tap **Restore defaults** first.
 
-Light and dark modes are supported. For a completely still composer, set **Motion Pace** to **Still (Reduced Motion)**.
+Light and dark modes are supported. Use the **Motion Speed** slider (`0x` paused → `2.5x` lively) at the bottom to tune speed or pause animations completely.
 
 [Read the full customization guide (Chinese)](docs/03-CUSTOMIZATION.md)
 

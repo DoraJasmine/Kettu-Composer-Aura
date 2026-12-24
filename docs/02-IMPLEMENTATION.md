@@ -26,7 +26,7 @@
 
 ### ② 框内动态（`ambient`）
 - **实现文件**：[src/theme/ambient-overlays.mjs](../src/theme/ambient-overlays.mjs)
-- **与①彻底解耦**：生成 `240×140` 无缝可平铺的 **100% 透明底矢量 SVG 粒子瓦片**，通过 `--ca-l2-img-a` / `--ca-l2-img-b` 错速 `@keyframes` 视差平铺叠加在 `.ui-ccc__write` 上。
+- **与①彻底解耦**：生成 `280×150` 无缝可平铺的 **100% 透明底极简矢量 SVG 粒子瓦片**，拆分为近景主形（`inner-*-light/dark.svg`）与极稀疏远景微粒（`inner-*-far-light/dark.svg`），通过 `--ca-l2-img-a` / `--ca-l2-img-b` 错速 `@keyframes` 视差平铺叠加在 `.ui-ccc__write` 上，做到清晰可见且通透留白、不干扰打字阅读。
 
 ### ③ 边框状态流光（`border`）
 - **实现文件**：[src/theme/border-presets.mjs](../src/theme/border-presets.mjs)、[src/theme/overlay/studio-css.mjs](../src/theme/overlay/studio-css.mjs)
@@ -59,14 +59,14 @@ Kettu Theme Format 2 允许单个主题声明最多 **8 个 `options`**。为了
 
 | 序号 | Option ID | 驱动目标 Token | 副作用 / 对比度影响 |
 | :-: | :--- | :--- | :--- |
-| 0 | `scene-preset` | 一次性下发 ①~⑥ 全部 6 组通道（6 场景） | 一键切换整套场景 |
-| 1 | `backdrop-style` | `跟随场景预设 (patch:{})` + `colors.composer-bg`（11 组 1-bit 近白/深灰） | 0 色差 · 0 对比度警告 |
-| 2 | `ambient-style` | `跟随场景预设 (patch:{})` + `tokens.composer-shadow`（8 组） | 0 几何抖动 |
-| 3 | `border-style` | `跟随场景预设 (patch:{})` + `tokens.composer-border-width`（`0.5–0.8px`） | 原生边框透明隐藏，0 视觉影响 |
-| 4 | `companion-style` | `跟随场景预设 (patch:{})` + `colors.composer-fg`（4 组 1-bit） | 对比度 ≥ 13.4:1，**0 高度跳动** |
-| 5 | `perimeter-style` | `跟随场景预设 (patch:{})` + `colors.composer-tray-bg`（6 组 1-bit） | 0 色差，**0 圆角跳变** |
-| 6 | `accent-style` | `跟随场景预设 (patch:{})` + `colors.composer-send-bg/fg/border`（8 色） | 真实可见配色，全部 ≥ 5.4:1 WCAG |
-| 7 | `motion-feel` | `tokens.motion-scale` + `tokens.motion-none` | 4 档动效节奏 / 静谧关闭 |
+| 0 | `scene-preset` | 一次性下发 5 项氛围通道（6 套纯粹氛围，不写小宠物） | 一键切换整套氛围 |
+| 1 | `ambient-style` | `随场景 (patch:{})` + `colors.composer-send-fg`（8 组 1-bit 近白/墨黑） | 0 色差 · 释放原生 `composer-shadow` |
+| 2 | `backdrop-style` | `随场景 (patch:{})` + `colors.composer-bg`（11 组 1-bit 近白/深灰） | 0 色差 · 0 对比度警告 |
+| 3 | `border-style` | `随场景 (patch:{})` + `tokens.composer-border-width`（`0.5–0.8px`） | 原生边框透明隐藏，0 视觉影响 |
+| 4 | `perimeter-style` | `随场景 (patch:{})` + `colors.composer-tray-bg`（6 组 1-bit） | 0 色差，**0 圆角跳变** |
+| 5 | `accent-style` | `随场景 (patch:{})` + `colors.composer-send-bg/border`（8 色，不覆写 `composer-send-fg`） | 真实可见配色，全部 ≥ 4.5:1 WCAG |
+| 6 | `companion-style` | 独立直选 `colors.composer-fg`（4 组 1-bit） | 对比度 ≥ 13.4:1，**0 高度跳动** |
+| 7 | `motion-speed` | `range` 滑块绑定 `tokens.motion-scale`（`0x–2.5x`，步长 `0.25x`） | 右拖加速（10 倍范围），`0x` 自动暂停动画 |
 
 5 套场景预制复用同一套 `composer-fg` 与 `composer-tray-bg` 1-bit 通道，提供「四态精灵陪伴」「框外覆顶与粒子」「动效节奏」「输入框圆角」4 项纯净微调。
 

@@ -73,8 +73,8 @@ export function buildMixPassthroughCss(options = {}) {
   --ca-l1-size: cover;
   --ca-l2-img-a: none;
   --ca-l2-img-b: none;
-  --ca-l2-size-a: 240px 140px;
-  --ca-l2-size-b: 180px 105px;
+  --ca-l2-size-a: 280px 150px;
+  --ca-l2-size-b: 280px 150px;
   background-color: var(--composer-bg, var(--bg-surface, #ffffff));
   background-image:
     var(--ca-l2-img-a),
@@ -82,7 +82,7 @@ export function buildMixPassthroughCss(options = {}) {
     var(--ca-l1-img);
   background-repeat: repeat, repeat, no-repeat;
   background-size: var(--ca-l2-size-a), var(--ca-l2-size-b), var(--ca-l1-size);
-  background-position: 0px 0px, 90px -70px, var(--ca-l1-pos);
+  background-position: 0px 0px, 110px -75px, var(--ca-l1-pos);
 }
 
 /* Kettu Mix Passthrough (when a user also adds a Kettu Mix background externally) */
@@ -496,10 +496,15 @@ html[data-theme='dark'] [data-kettu-region='composer'] {
   --ca-accent: var(--composer-send-bg, var(--primary-from, var(--control-on, ${solarLight})));
 }`;
 
-  const motionDecl =
-    mult === 0
-      ? `--ca-motion: 0;`
-      : `--ca-motion: calc(${mult} * var(--motion-scale, 1));`;
+  const speedSlider = Boolean(options.speedSlider);
+  const motionDecl = speedSlider
+    ? `--ca-motion: calc(1 / max(var(--motion-scale, 1), 0.01));
+  --ca-t-smooth: calc(360ms * min(var(--ca-motion), 1.5));`
+    : mult === 0
+      ? `--ca-motion: 0;
+  --ca-t-smooth: 0ms;`
+      : `--ca-motion: calc(${mult} * var(--motion-scale, 1));
+  --ca-t-smooth: calc(420ms * var(--ca-motion));`;
 
   const topRailCss = useTopRail
     ? `/* Top-edge 2px gentle aurora progress rail (shown only while Agent is working) */
@@ -599,10 +604,13 @@ ${workingRailRule}
   --ca-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ca-press: cubic-bezier(0.2, 0, 0, 1);
   ${motionDecl}
-  --ca-t-smooth: calc(420ms * var(--ca-motion));
 }
 
-${accentBlock}
+${speedSlider ? `[data-kettu-region='composer'],
+.mx-tweak-stage {
+  --ca-motion: calc(1 / max(var(--motion-scale, 1), 0.01));
+  --ca-t-smooth: calc(360ms * min(var(--ca-motion), 1.5));
+}\n` : ''}${accentBlock}
 
 [data-kettu-region='composer'] .ui-ccc__write {
   position: relative;
@@ -1103,8 +1111,22 @@ html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc::before {
 }
 
 export function buildA11yGuardCss() {
-  return `/* === Layer 6: Accessibility & Reduced-Motion Guardrails === */
+  return `/* === Layer 6: Accessibility, Reduced-Motion & 0x Pause Guardrails === */
+@container style(--motion-scale: 0) {
+  [data-kettu-region='composer']::before,
+  [data-kettu-region='composer'] .ui-ccc::before,
+  [data-kettu-region='composer'] .ui-ccc::after,
+  [data-kettu-region='composer'] .ui-ccc__write,
+  [data-kettu-region='composer'] .ui-ccc__write::after,
+  .mx-tweak-stage .mx-tweak-mock__composer,
+  .mx-tweak-stage .mx-tweak-mock__composer::after,
+  [data-kettu-slot='composer-send'] {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-kettu-region='composer']::before,
   [data-kettu-region='composer'] .ui-ccc::before,
   [data-kettu-region='composer'] .ui-ccc::after,
   [data-kettu-region='composer'] .ui-ccc__write,
@@ -1120,12 +1142,14 @@ export function buildA11yGuardCss() {
   }
 }
 
+:root[data-reduce-motion='always'] [data-kettu-region='composer']::before,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc::before,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc::after,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc__write,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc__write::before,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc__write::after,
 :root[data-reduce-motion='always'] [data-kettu-slot='composer-send'],
+:root[data-motion-none] [data-kettu-region='composer']::before,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc::before,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc::after,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc__write,
@@ -1160,7 +1184,7 @@ export function generateAdditiveComposerCss(config = {}) {
   const meta = EFFECT_PRESET_META[effect] || { zh: effect, en: effect };
   const header = [
     `/* ==========================================================================`,
-    `   灵框 · 输入框动态微境 (Composer Aura v0.1.2 — 5-Layer Orthogonal Composer Engine)`,
+    `   灵框 · 输入框动态微境 (Composer Aura v0.1.3 — 5-Layer Orthogonal Composer Engine)`,
     `   模式: ${mode} | 动态: ${meta.zh} | 边框: ${beamStyle} | 精灵: ${pixelCompanion || '可热切'} | 外围: ${perimeterStyle}`,
     `   100% 保留 Kettu 其余界面原貌，仅柔和美化底部输入框！`,
     `   ========================================================================== */`

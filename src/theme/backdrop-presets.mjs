@@ -20,7 +20,9 @@ export const SCENIC_STATIC_BACKDROPS = [
   {
     id: 'snowfield-frost',
     zh: '冬日雪地 · 雪坡霜花',
+    shortZh: '雪坡',
     en: 'Winter Snowfield · Frost',
+    shortEn: 'Snow',
     desc: '框底起伏银白雪地缓坡与四角羽毛状六角冰晶霜花，中央打字区清澈留白，绝配框内飘雪与框顶覆雪。',
     swatch: { light: '#6ba3dc', dark: '#8ec6fc' },
     scrimLight: 0.58,
@@ -30,7 +32,9 @@ export const SCENIC_STATIC_BACKDROPS = [
   {
     id: 'sakura-mist',
     zh: '春樱粉雾 · 垂樱留白',
+    shortZh: '樱雾',
     en: 'Spring Sakura · Wash',
+    shortEn: 'Sakura',
     desc: '右上与左下角落柔美粉樱花枝与散落花瓣静影，温润淡雅。',
     swatch: { light: '#d884a0', dark: '#f2a6c0' },
     scrimLight: 0.58,
@@ -40,7 +44,9 @@ export const SCENIC_STATIC_BACKDROPS = [
   {
     id: 'rainy-window',
     zh: '深夜雨窗 · 窗景散景',
+    shortZh: '雨窗',
     en: 'Rainy Window · Bokeh',
+    shortEn: 'Rain',
     desc: '静谧窗框剪影与远处暖橘/靛蓝街灯柔焦光斑，适合搭配细雨动态效果与像素狐狸。',
     swatch: { light: '#4e84b0', dark: '#7cb8e8' },
     scrimLight: 0.58,
@@ -50,7 +56,9 @@ export const SCENIC_STATIC_BACKDROPS = [
   {
     id: 'firefly-meadow',
     zh: '夏夜草木 · 草影暮色',
+    shortZh: '夏草',
     en: 'Summer Meadow · Dusk',
+    shortEn: 'Meadow',
     desc: '底缘轻柔摇曳的夏夜细草剪影与青靛暮色微晕，适合搭配流萤动态效果与三花猫。',
     swatch: { light: '#4a8a78', dark: '#84ccb4' },
     scrimLight: 0.58,
@@ -60,7 +68,9 @@ export const SCENIC_STATIC_BACKDROPS = [
   {
     id: 'aurora-frost-glass',
     zh: '极光磨砂 · 弥散流彩',
+    shortZh: '极光',
     en: 'Aurora Glass · Mist',
+    shortEn: 'Aurora',
     desc: '现代极简弥散蓝紫与青翠柔光玻璃底纹，通透克制。',
     swatch: { light: '#5c8ee6', dark: '#86b4ff' },
     scrimLight: 0.58,
@@ -70,7 +80,9 @@ export const SCENIC_STATIC_BACKDROPS = [
   {
     id: 'washi-paper',
     zh: '温润和纸 · 纤维肌理',
+    shortZh: '和纸',
     en: 'Washi Linen · Paper',
+    shortEn: 'Washi',
     desc: '细腻低对比度东方和纸交叉纤维纹理，书卷气息浓厚。',
     swatch: { light: '#b8aa96', dark: '#6e665c' },
     scrimLight: 0.58,
@@ -80,7 +92,9 @@ export const SCENIC_STATIC_BACKDROPS = [
   {
     id: 'dot-matrix',
     zh: '微点阵纸 · 几何底纹',
+    shortZh: '点阵',
     en: 'Micro-Dot · Minimal',
+    shortEn: 'Dots',
     desc: '清爽现代的等距微点阵工程手账底纹，百搭耐看。',
     swatch: { light: '#8ea0b8', dark: '#64768c' },
     scrimLight: 0.58,

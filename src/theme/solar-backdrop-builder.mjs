@@ -324,7 +324,9 @@ export const EVERGREEN_FOUR_SEASONS = [
     styleKey: 'jieqi-watercolor',
     termId: 'lichun',
     zh: '春分 · 淡彩垂柳',
+    shortZh: '春柳',
     en: 'Spring · Willow Watercolor',
+    shortEn: 'Willow',
     swatch: { light: '#4a8c74', dark: '#84ccb2' }
   },
   {
@@ -332,7 +334,9 @@ export const EVERGREEN_FOUR_SEASONS = [
     styleKey: 'shuimo',
     termId: 'xiazhi',
     zh: '夏至 · 留白荷墨',
+    shortZh: '夏荷',
     en: 'Summer · Lotus Ink Wash',
+    shortEn: 'Lotus',
     swatch: { light: '#1d6b6e', dark: '#68c8cc' }
   },
   {
@@ -340,7 +344,9 @@ export const EVERGREEN_FOUR_SEASONS = [
     styleKey: 'botanical',
     termId: 'shuangjiang',
     zh: '霜降 · 丹枫枝影',
+    shortZh: '秋枫',
     en: 'Autumn · Maple Botanical',
+    shortEn: 'Maple',
     swatch: { light: '#9a4c32', dark: '#e89c7e' }
   },
   {
@@ -348,7 +354,9 @@ export const EVERGREEN_FOUR_SEASONS = [
     styleKey: 'minimal-line',
     termId: 'dongzhi',
     zh: '冬至 · 寒梅细线',
+    shortZh: '冬梅',
     en: 'Winter · Plum Hairline',
+    shortEn: 'Plum',
     swatch: { light: '#325d73', dark: '#7db8d1' }
   }
 ];

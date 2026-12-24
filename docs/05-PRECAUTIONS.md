@@ -9,16 +9,16 @@
 
 ### 1. 独立主题包与配套插件包的文件数、体积与命名规范
 - **主项目 · 独立主题包（`dist/themes/composer-studio`）**：
-  - Kettu Marketplace 限制单个主题包 **≤ `500` 个文件** 且 **≤ `25.0 MB`**；当前 `v0.1.2` 为 **`68/500` 文件 / `452 KB`**。
+  - Kettu Marketplace 限制单个主题包 **≤ `500` 个文件** 且 **≤ `25.0 MB`**；当前 `v0.1.3` 为 **`80/500` 文件 / `1.49 MB`**。
   - 独立主题 `theme.json` 中的 `name` **必须包含稳定 ASCII 英文名**（`Composer Aura Studio`），因为 Kettu 市场按 `name` 中的 ASCII 字符派生 slug；中英文商店展示标题与简介统一写在 `.kettu/listing.json`。
 - **次要项目 · 配套插件包（`dist/composer-aura`）**：
-  - Kettu Marketplace 限制单个插件包 **≤ `400` 个文件** 且 **≤ `10.0 MB`**；当前 `v0.1.2` 为 **`190/400` 文件 / `1.54 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
+  - Kettu Marketplace 限制单个插件包 **≤ `400` 个文件** 且 **≤ `10.0 MB`**；当前 `v0.1.3` 为 **`210/400` 文件 / `2.55 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
 
 ### 2. `theme.json` Schema 强约束（踩坑会直接导致主题被跳过！）
 - **`options` 数量上限为 8 项，单个 `choice` 最多 12 个 `choices`**。
 - **`tokens.composer-border-width` 必须在 `[0.5, 4]` 区间内**：低于 `0.5`（如 `0.45`）会被 Kettu 主题校验器拒绝。
 - **`tokens.motion-easing` 仅接受 Kettu 内置预设枚举**：严禁在 `options[].choices[].patch.tokens.motion-easing` 中写入自定义参数 `cubic-bezier(...)`。
-- **1-bit 亚像素信令契约**：`composer-studio` 的第①/④/⑤层分别通过 `composer-bg`、`composer-fg`、`composer-tray-bg` 的 1-bit 亚像素 hex 值做 `@container style(...)` 匹配（绝不借用 `composer-min` / `composer-radius` 造成几何抖动）；二次开发时不要随意修改这些 hex 值，以免热切失配。
+- **1-bit 亚像素信令契约**：`composer-studio` 的第①/②/④/⑤层分别通过 `composer-bg`、`composer-send-fg`、`composer-fg`、`composer-tray-bg` 的 1-bit 亚像素 hex 值做 `@container style(...)` 匹配（绝不借用 `composer-min` / `composer-radius` / `composer-shadow` 造成几何抖动或真机失配）；`accent-style` 绝不可覆写 `composer-send-fg`，二次开发时不要随意修改这些 hex 值。
 - **以上全部约束均已在 [scripts/validate.mjs](../scripts/validate.mjs) 中写入自动化强断言。**
 
 ### 3. `plugin.json` 零权限、`pane: true` 约束与图标白名单

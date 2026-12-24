@@ -1,5 +1,5 @@
 /**
- * Comprehensive v0.1.2 Composer Aura Validation Suite (`validate.mjs`)
+ * Comprehensive v0.1.3 Composer Aura Validation Suite (`validate.mjs`)
  *
  * Verifies:
  *  1. ZERO-PERMISSION OFFLINE PLUGIN GUARANTEE:
@@ -9,9 +9,9 @@
  *  2. STRICT COMPOSER-ONLY GUARANTEE:
  *     - Zero global UI color/font keys, zero `backgrounds.composer` (0 Theme Home contrast warnings).
  *  3. 1 Studio (8/8 options) + 5 Flagship Presets (4/4 options):
- *     - Studio uses 1-bit subpixel color channels (`--composer-bg`, `--composer-fg`, `--composer-tray-bg`)
- *       + `--composer-shadow` + `--composer-border-width`, freeing `--composer-min` & `--composer-radius`
- *       with ZERO geometry jitter and evergreen Four-Seasons backdrops (no build-date freeze!).
+ *     - Studio uses 1-bit subpixel color channels (`--composer-bg`, `--composer-send-fg`, `--composer-fg`,
+ *       `--composer-tray-bg`) + `--composer-border-width`, freeing `--composer-min`, `--composer-radius`
+ *       & `--composer-shadow` with ZERO geometry jitter and evergreen Four-Seasons backdrops.
  *     - Presets expose 4 clean toggles (4-State Companion, Outer Perimeter Toggle, Motion Pace, Radius).
  *  4. Asset, Security & WCAG 2.1 Contrast Integrity across all 5 layers & all 8 Studio accent palettes.
  *  5. All 8 Open-Source Asset Importers + 5-Layer Hybrid Compiler + Automatic User Studio roundtrip.
@@ -627,7 +627,7 @@ async function main() {
   const pluginJson = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
   const ext = pluginJson.extensions['sh.kettu'];
   assert.equal(pluginJson.name, 'composer-aura', 'Plugin ID must be unified to composer-aura');
-  assert.equal(pluginJson.version, '0.1.2');
+  assert.equal(pluginJson.version, '0.1.3');
   assert.equal(ext.permissions.length, 0, 'Plugin must request ZERO permissions');
   assert.equal(ext.events.length, 0, 'Plugin must subscribe to ZERO session events');
   assert.equal(ext.settings.length, 0, 'Plugin must expose ZERO dead/weather settings');
@@ -648,18 +648,29 @@ async function main() {
   assert(subDirs.includes('preset-firefly-cat'));
   assert(subDirs.includes('preset-antigravity-aurora'));
 
-  // Verify composer-studio exposes 8/8 orthogonal options (0. Scene Preset + ①~⑥ Layers with Follow-Preset + ⑦ Motion)
+  // Verify composer-studio exposes 8/8 partitioned orthogonal options:
+  // 0. Scene (6, never writes composer-fg) + 1..5 Aligned "随场景" atmosphere overrides + 6..7 Direct personal prefs (Companion & Motion)
   const studioJson = JSON.parse(fs.readFileSync(path.join(themesRootDir, 'composer-studio', 'theme.json'), 'utf8'));
   const studioCss = fs.readFileSync(path.join(themesRootDir, 'composer-studio', 'theme.css'), 'utf8');
   assert.equal(studioJson.options.length, 8, 'composer-studio must declare all 8 orthogonal Theme Home options');
-  assert(studioJson.options.some((o) => o.id === 'scene-preset' && o.choices.length === 6), 'composer-studio missing 6 top-level scene presets');
-  assert(studioJson.options.some((o) => o.id === 'backdrop-style' && o.choices.length === 12 && o.default === 'follow-preset'));
-  assert(studioJson.options.some((o) => o.id === 'ambient-style' && o.choices.length === 9 && o.default === 'follow-preset'));
-  assert(studioJson.options.some((o) => o.id === 'border-style' && o.choices.length === 8 && o.default === 'follow-preset'));
-  assert(studioJson.options.some((o) => o.id === 'companion-style' && o.choices.length === 5 && o.default === 'follow-preset'));
-  assert(studioJson.options.some((o) => o.id === 'perimeter-style' && o.choices.length === 7 && o.default === 'follow-preset'));
-  assert(studioJson.options.some((o) => o.id === 'accent-style' && o.choices.length === 9 && o.default === 'follow-preset'));
-  assert(studioJson.options.some((o) => o.id === 'motion-feel' && o.choices.length === 4));
+  assert.deepEqual(
+    studioJson.options.map((o) => o.id),
+    ['scene-preset', 'ambient-style', 'backdrop-style', 'border-style', 'perimeter-style', 'accent-style', 'companion-style', 'motion-speed'],
+    'composer-studio options must follow partitioned order (Scene -> 5 aligned overrides -> Direct personal prefs)'
+  );
+  const sceneOpt = studioJson.options[0];
+  assert.equal(sceneOpt.choices.length, 6, 'composer-studio must keep 6 curated scenes');
+  for (const ch of sceneOpt.choices) {
+    assert(!ch.patch?.light?.colors?.['composer-fg'] && !ch.patch?.dark?.colors?.['composer-fg'], `scene-preset/${ch.value} must NOT write composer-fg (companion is direct-select)`);
+  }
+  for (const [id, len] of [['ambient-style', 9], ['backdrop-style', 12], ['border-style', 8], ['perimeter-style', 7], ['accent-style', 9]]) {
+    const o = studioJson.options.find((x) => x.id === id);
+    assert(o && o.choices.length === len && o.default === 'follow-preset', `${id}: expected ${len} choices with default follow-preset`);
+    assert.equal(o.choices[0].label['zh-CN'], '随场景', `${id}: first choice must align as 随场景`);
+    assert(!o.choices[0].swatch, `${id}: 随场景 choice must not carry a swatch dot`);
+  }
+  assert(studioJson.options.some((o) => o.id === 'companion-style' && o.choices.length === 4 && o.default === 'fox'));
+  assert(studioJson.options.some((o) => o.id === 'motion-speed' && o.type === 'range' && o.min === 0 && o.max === 2.5 && o.target === 'tokens.motion-scale'));
 
   // Verify standalone Theme Marketplace export (`dist/themes/composer-studio`)
   const standaloneDir = path.join(projectRoot, 'dist', 'themes', 'composer-studio');
@@ -673,14 +684,22 @@ async function main() {
     assert(bgChoiceIds.includes(sId), `composer-studio missing evergreen season backdrop: ${sId}`);
   }
 
-  // Verify 1-bit signaling channels (zero --composer-min / --composer-radius jitter!)
+  // Verify 1-bit signaling channels (zero --composer-min / --composer-radius jitter, reliable --composer-send-fg!)
   assert(studioCss.includes('@container style(--composer-bg:'), 'Missing Layer 1 --composer-bg style query');
-  assert(studioCss.includes('@container style(--composer-shadow:'), 'Missing Layer 2 --composer-shadow style query');
+  assert(studioCss.includes('@container style(--composer-send-fg:'), 'Missing Layer 2 --composer-send-fg style query');
   assert(studioCss.includes('@container style(--composer-border-width:'), 'Missing Layer 3 --composer-border-width style query');
   assert(studioCss.includes('@container style(--composer-fg:'), 'Missing Layer 4 --composer-fg style query');
   assert(studioCss.includes('@container style(--composer-tray-bg:'), 'Missing Layer 5 --composer-tray-bg style query');
   assert(!studioCss.includes('@container style(--composer-min:'), 'Layer 4 must not hijack --composer-min');
   assert(!studioCss.includes('@container style(--composer-radius:'), 'Layer 5 must not hijack --composer-radius');
+  assert(!studioCss.includes('@container style(--composer-shadow:'), 'Layer 2 must use 1-bit --composer-send-fg instead of fragile --composer-shadow');
+
+  // Verify accent-style does NOT overwrite Layer 2 --composer-send-fg channel
+  const studioAccOpt = studioJson.options.find((o) => o.id === 'accent-style');
+  for (const ch of studioAccOpt.choices) {
+    assert(!ch.patch?.light?.colors?.['composer-send-fg'], `accent-style/${ch.value} must not clobber light composer-send-fg`);
+    assert(!ch.patch?.dark?.colors?.['composer-send-fg'], `accent-style/${ch.value} must not clobber dark composer-send-fg`);
+  }
 
   let pairs = 0;
   let cssAssets = 0;
@@ -707,13 +726,13 @@ async function main() {
   }
 
   console.log(
-    `[validate] Verified ${subDirs.length} composer-aura v0.1.2 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
+    `[validate] Verified ${subDirs.length} composer-aura v0.1.3 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
   );
 
   testModularImportersAnd5LayerCompiler();
   testLosslessThemeOverlayCli();
   await testOfflineZeroPermissionToolkitRuntime();
-  console.log('[validate] ALL v0.1.2 COMPOSER AURA CHECKS PASSED.');
+  console.log('[validate] ALL v0.1.3 COMPOSER AURA CHECKS PASSED.');
 }
 
 main().catch((err) => {

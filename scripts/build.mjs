@@ -1,5 +1,5 @@
 /**
- * Zero-Dependency 5-Layer Composer Aura Build Pipeline (v0.1.2)
+ * Zero-Dependency 5-Layer Composer Aura Build Pipeline (v0.1.3)
  *
  * Primary artifact — Standalone Kettu Marketplace Theme (`dist/themes/composer-studio/`):
  *  - `Composer Aura Studio` (灵框 · 自由定制): pure static theme (0 scripts, 0 permissions,
@@ -64,7 +64,7 @@ function bundleRuntimeToQuickJs(inventorySnapshot) {
 
   return [
     "'use strict';",
-    '/* Compiled zero-permission offline QuickJS toolkit for Kettu plugin composer-aura v0.1.2 */',
+    '/* Compiled zero-permission offline QuickJS toolkit for Kettu plugin composer-aura v0.1.3 */',
     '(function () {',
     snapshotBanner,
     chunks.join('\n\n'),
@@ -123,7 +123,7 @@ function buildLocalDevCommands(commandsDir) {
 
 function buildDistReadme(profiles, summary) {
   const lines = [
-    '灵框 · 本地工具包 (composer-aura v0.1.2)',
+    '灵框 · 本地工具包 (composer-aura v0.1.3)',
     '',
     '如果你使用 Kettu 默认界面，建议直接在 Kettu 市场安装独立主题「灵框 · 输入框美化」(Composer Aura)，纯静态、无脚本、无侧栏入口。',
     '本包仅用于本地进阶场景：给第三方全局主题叠加纯 CSS，或导入个人素材。',
@@ -267,7 +267,7 @@ function main() {
     const compiled = compileStudioTheme({
       profile: studioProfile,
       outDir: dstStudioDir,
-      pluginVersion: '0.1.2'
+      pluginVersion: '0.1.3'
     });
     renderPresetPreviewImages(
       {
@@ -282,7 +282,7 @@ function main() {
     finalizeStandaloneStudioTheme(dstStudioDir);
     const themeFootprint = measurePackageFootprint(dstStudioDir);
     console.log(
-      `[build] Primary theme built -> dist/themes/composer-studio (Composer Aura Studio v0.1.2, ${themeFootprint.files} files, ${(themeFootprint.bytes / 1024).toFixed(1)} KB, 0 scripts, 0 permissions).`
+      `[build] Primary theme built -> dist/themes/composer-studio (Composer Aura Studio v0.1.3, ${themeFootprint.files} files, ${(themeFootprint.bytes / 1024).toFixed(1)} KB, 0 scripts, 0 permissions).`
     );
     return;
   }
@@ -300,13 +300,13 @@ function main() {
       ? compileStudioTheme({
           profile,
           outDir,
-          pluginVersion: '0.1.2'
+          pluginVersion: '0.1.3'
         })
       : compileModularProfile({
           profile,
           registry,
           outDir,
-          pluginVersion: '0.1.2'
+          pluginVersion: '0.1.3'
         });
 
     renderPresetPreviewImages(
@@ -327,7 +327,7 @@ function main() {
   const userStudioCompiled = compileUserStudioTheme({
     registry,
     outDir: userStudioDir,
-    pluginVersion: '0.1.2'
+    pluginVersion: '0.1.3'
   });
   if (userStudioCompiled) {
     renderPresetPreviewImages(
@@ -373,7 +373,7 @@ function main() {
   }
 
   console.log(
-    `[build] Primary theme: dist/themes/composer-studio (Composer Aura Studio v0.1.2, ${themeFootprint.files} files, ${(themeFootprint.bytes / 1024).toFixed(1)} KB, pure static).`
+    `[build] Primary theme: dist/themes/composer-studio (Composer Aura Studio v0.1.3, ${themeFootprint.files} files, ${(themeFootprint.bytes / 1024).toFixed(1)} KB, pure static).`
   );
   console.log(
     `[build] Companion plugin: dist/composer-aura (${compiledProfiles.length} bundled themes: ${compiledProfiles.filter((p) => p.studio).length} Studio + ${compiledProfiles.filter((p) => !p.studio).length} Presets, ${footprint.files}/400 files, ${(footprint.bytes / 1024 / 1024).toFixed(2)} MB, zero-permission offline toolkit).`

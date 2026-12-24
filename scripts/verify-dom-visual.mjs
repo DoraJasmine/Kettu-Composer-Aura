@@ -3,7 +3,7 @@
  *
  * Renders 4 flagship composer-aura experiences in Kettu's EXACT production composer DOM,
  * injecting each theme's real `theme.json` color & token custom properties so every
- * `@container style(--composer-bg / --composer-shadow / --composer-border-width / --composer-fg / --composer-tray-bg)`
+ * `@container style(--composer-bg / --composer-send-fg / --composer-border-width / --composer-fg / --composer-tray-bg)`
  * channel is proven live in Chromium!
  */
 import { execFileSync } from 'node:child_process';

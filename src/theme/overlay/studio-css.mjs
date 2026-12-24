@@ -1,11 +1,11 @@
 /**
- * All-in-One 5-Layer Live-Customizable Studio CSS Engine (`composer-studio`, v0.1.2)
+ * All-in-One 5-Layer Live-Customizable Studio CSS Engine (`composer-studio`, v0.1.3)
  *
  * Enables independent, zero-reload live hot-switching across ALL 5 orthogonal visual layers
  * inside ONE Kettu Theme Home page with ZERO geometry jitter and ZERO contrast warnings:
  *
  *   Layer 1 (`backdrop`)  : `@container style(--composer-bg: ...)` -> `--ca-l1-img` (12 choices, 1-bit subpixel)
- *   Layer 2 (`ambient`)   : `@container style(--composer-shadow: ...)` -> `.ui-ccc__write` inner motion (8 choices)
+ *   Layer 2 (`ambient`)   : `@container style(--composer-send-fg: ...)` -> `.ui-ccc__write` inner motion (8 choices, 1-bit subpixel)
  *   Layer 3 (`border`)    : `@container style(--composer-border-width: ...)` -> `.ui-ccc__write::after` 4-state beams (7 choices)
  *   Layer 4 (`companion`) : `@container style(--composer-fg: ...)` -> `.ui-ccc__write::before` 4-state pets (4 choices, 1-bit subpixel)
  *   Layer 5 (`perimeter`) : `@container style(--composer-tray-bg: ...)` -> outer cap & particles (6 choices, 1-bit subpixel)
@@ -48,28 +48,36 @@ export const STUDIO_COMPANION_TOKEN_MAP = [
     lightFg: '#181c24',
     darkFg: '#eef0f4',
     zh: '像素小狐狸 · 打盹/敲代码',
-    en: 'Pixel Fox · 4-State'
+    shortZh: '小狐狸',
+    en: 'Pixel Fox · 4-State',
+    shortEn: 'Fox'
   },
   {
     value: 'cat',
     lightFg: '#181c25',
     darkFg: '#eef0f5',
     zh: '像素三花猫 · 蜷睡/踩键盘',
-    en: 'Calico Cat · 4-State'
+    shortZh: '三花猫',
+    en: 'Calico Cat · 4-State',
+    shortEn: 'Cat'
   },
   {
     value: 'cloud',
     lightFg: '#181d24',
     darkFg: '#eef1f4',
     zh: '像素小云宝 · 漂浮/灵感电',
-    en: 'Cloudling · 4-State'
+    shortZh: '小云宝',
+    en: 'Cloudling · 4-State',
+    shortEn: 'Cloud'
   },
   {
     value: 'none',
     lightFg: '#191c24',
     darkFg: '#eff0f4',
     zh: '关闭精灵 · 纯净留白',
-    en: 'Off · Clean Input'
+    shortZh: '关',
+    en: 'Off · Clean Input',
+    shortEn: 'Off'
   }
 ];
 
@@ -92,7 +100,7 @@ export function buildPreviewStagePolishCss() {
 .mx-tweak-stage .mx-tweak-mock__composer {
   --ca-accent: var(--composer-send-bg, var(--primary-from, #325d73));
   position: relative;
-  min-height: 74px;
+  min-height: 86px;
   margin-top: 26px;
   overflow: visible;
   display: flex;
@@ -105,7 +113,7 @@ export function buildPreviewStagePolishCss() {
 }
 
 .mx-tweak-stage .mx-tweak-mock__composer-inner {
-  min-height: 74px;
+  min-height: 86px;
   align-items: flex-end;
   padding: 10px 10px 9px 14px;
 }`;
@@ -360,10 +368,10 @@ ${railBlock}`;
 
 export function generateStudioThemeCss(options = {}) {
   const header = `/* ==========================================================================
-   灵框 · 自由定制（五层混搭工作室 v0.1.2）
+   灵框 · 自由定制（五层混搭工作室 v0.1.3）
    在单一 Kettu Theme Home 页面内支持 8 项零重载热切（零对比度警告 · 零几何抖动）：
      ① 静态底纹 (@container style(--composer-bg) -> --ca-l1-img)
-     ② 框内动态 (@container style(--composer-shadow) -> --ca-l2-img-a/b)
+     ② 框内动态 (@container style(--composer-send-fg) -> --ca-l2-img-a/b)
      ③ 边框流光 (@container style(--composer-border-width) -> .ui-ccc__write::after)
      ④ 四态精灵 (@container style(--composer-fg) -> .ui-ccc__write::before)
      ⑤ 框外装饰 (@container style(--composer-tray-bg) -> .ui-ccc__body::before & .ui-ccc::after)
@@ -377,6 +385,7 @@ export function generateStudioThemeCss(options = {}) {
     solarTerm: options.solarTerm,
     stateEffects: true,
     motionTempo: 'serene',
+    speedSlider: true,
     beamStyle: 'none'
   });
 
@@ -409,10 +418,11 @@ export function generateStudioThemeCss(options = {}) {
     : '';
 
   const ambientBlocks = [
-    `/* === Layer 2: Live Switchable Inner Animated Effects (via @container style(--composer-shadow)) === */`,
+    `/* === Layer 2: Live Switchable Inner Animated Effects (via 1-bit @container style(--composer-send-fg)) === */`,
     buildInnerAmbientKeyframesCss(),
     ...STUDIO_AMBIENT_TOKEN_MAP.filter((a) => a.id !== 'none').map(
-      (a) => `@container style(--composer-shadow: ${a.shadowToken}) {\n${indentCssBlock(buildInnerAmbientRuleBody(a.id), 2)}\n}`
+      (a) =>
+        `@container style(--composer-send-fg: ${a.lightSendFg}) or style(--composer-send-fg: ${a.darkSendFg}) {\n${indentCssBlock(buildInnerAmbientRuleBody(a.id), 2)}\n}`
     )
   ].join('\n\n');
 

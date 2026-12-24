@@ -1,5 +1,5 @@
 /**
- * Kettu Companion Plugin Manifest Source v0.1.2 — Composer Aura Overlay Toolkit
+ * Kettu Companion Plugin Manifest Source v0.1.3 — Composer Aura Overlay Toolkit
  *
  * Secondary companion to the flagship standalone theme `Composer Aura Studio`
  * (`dist/themes/composer-studio`).
@@ -21,7 +21,7 @@ export function buildPluginManifest() {
     $schema: 'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json',
     name: 'composer-aura',
     displayName: '灵框 · 输入框里的四季',
-    version: '0.1.2',
+    version: '0.1.3',
     description: '不改全局界面，只点亮输入框：四季微景、呼吸流光与小宠。',
     author: {
       name: 'Jasmine'

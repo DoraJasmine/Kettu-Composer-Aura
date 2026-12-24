@@ -1,6 +1,6 @@
 # 1. 本项目架构
 
-> 适用版本：`Kettu-Composer-Aura` / `composer-aura` `v0.1.2`（`schemaVersion: 2`）  
+> 适用版本：`Kettu-Composer-Aura` / `composer-aura` `v0.1.3`（`schemaVersion: 2`）  
 > 文档导航：[README](../README.md) · **01 本项目架构** · [02 实现方法](./02-IMPLEMENTATION.md) · [03 自定义指导](./03-CUSTOMIZATION.md) · [04 相关规范](./04-SPECIFICATIONS.md) · [05 注意事项](./05-PRECAUTIONS.md)
 
 ---
@@ -49,17 +49,18 @@ flowchart LR
 
 ## 1.3 五大独立视觉图层（+ 2 辅助槽）
 
-主主题 `Composer Aura Studio`（`composer-studio`）暴露满额 **8 个 Theme Home 定制项**：第 0 项为 **一键场景预设（6 选）**，第 ①~⑥ 项默认均为「跟随场景」，可按需单层覆写（括号内含「跟随场景」选项），第 ⑦ 项为动效节奏（4 选）：
+主主题 `Composer Aura Studio`（`composer-studio`）暴露满额 **8 个分区对齐的 Theme Home 定制项**：第 0 项为 **一键场景（6 选，不写小宠物）**，第 1~5 项连续排列、左列统一对齐 **`随场景`** 便于扫视已改层，第 6~7 项为独立常驻的 **小宠物直选（4 选）** 与 **动效速度滑块（`0x–2.5x`）**：
 
 | 图层 | 插槽 ID | DOM 挂载点 | `composer-studio` 实时热切通道（零几何抖动） | 源码模块 |
 | :-: | :--- | :--- | :--- | :--- |
-| **0** | `scene` | 一次性同步 ①~⑥ 通道 | `scene-preset`（6 套场景：初雪/春樱/雨夜/夏夜/极光/纯净留白） | `src/core/compiler.mjs` |
+| **0** | `scene` | 一次性同步 5 项氛围通道 | `scene-preset`（6 套纯粹氛围：初雪/春樱/雨夜/夏萤/极光/留白） | `src/core/compiler.mjs` |
 | **①** | `backdrop` | `.ui-ccc__write` 底层 `--ca-l1-img` | `backdrop-style`（12 选）→ `@container style(--composer-bg)`（1-bit 亚像素色差） | `src/theme/backdrop-presets.mjs`<br>`src/theme/solar-backdrop-builder.mjs` |
-| **②** | `ambient` | `.ui-ccc__write` 透明动态层 `--ca-l2-img-a/b` | `ambient-style`（9 选）→ `@container style(--composer-shadow)` | `src/theme/ambient-overlays.mjs` |
+| **②** | `ambient` | `.ui-ccc__write` 透明动态层 `--ca-l2-img-a/b`（近景 + 远景双层视差） | `ambient-style`（9 选）→ `@container style(--composer-send-fg)`（1-bit 亚像素色差） | `src/theme/ambient-overlays.mjs` |
 | **③** | `border` | `.ui-ccc__write::after`（`inset: 0; padding: 1.5px`） | `border-style`（8 选）→ `@container style(--composer-border-width)` | `src/theme/border-presets.mjs` |
-| **④** | `companion` | `.ui-ccc__write::before`（自动给文本留安全内边距） | `companion-style`（5 选）→ `@container style(--composer-fg)`（1-bit 亚像素色差） | `src/theme/pixel-sprites.mjs` |
+| **④** | `companion` | `.ui-ccc__write::before`（自动给文本留安全内边距） | `companion-style`（4 选独立直选）→ `@container style(--composer-fg)`（1-bit 亚像素色差） | `src/theme/pixel-sprites.mjs` |
 | **⑤** | `perimeter` | `.ui-ccc__body::before` + `[data-kettu-region='composer']::before` + `.ui-ccc::after` | `perimeter-style`（7 选）→ `@container style(--composer-tray-bg)`（1-bit 亚像素色差） | `src/theme/perimeter-presets.mjs` |
-| **⑥** | `accent` | `composer-send-bg` / `composer-send-fg` / `composer-border` | `accent-style`（9 选独立色韵与发送键配色） | `src/theme/composer-palette.mjs` |
+| **⑥** | `accent` | `composer-send-bg` / `composer-border` | `accent-style`（9 选独立主题色，不覆写 `composer-send-fg`） | `src/theme/composer-palette.mjs` |
+| **⑦** | `motion` | `--ca-motion: calc(1 / max(var(--motion-scale, 1), 0.01))` | `motion-speed`（`range` 滑块 `0x–2.5x`，`0x` 自动暂停全部动效） | `src/theme/composer-palette.mjs` |
 | 辅助 | `icon` | `icons.ui.send` | 预设默认绑定（`sparkle-arrow` / `kubai-line` / `pixel-arrow`） | `src/theme/icon-presets.mjs` |
 
 ---
@@ -70,7 +71,7 @@ flowchart LR
 
 | 角色 | 主题 Slug | 中文名称 | 默认五层搭配（①底纹 / ②动态 / ③流光 / ④精灵 / ⑤框外） | Theme Home 定制项 |
 | :--- | :--- | :--- | :--- | :--- |
-| **主项目 · 独立主题** | `composer-studio` | **Composer Aura Studio（灵框 · 自由定制）** | `snowfield-frost` / `snowfall` / `ice-crystal` / `fox` / `snow-crown` | **8/8 项全热切**：一键场景预设（6 选）+ ①~⑥ 单层覆写 + ⑦动效节奏；独立输出至 `dist/themes/composer-studio` |
+| **主项目 · 独立主题** | `composer-studio` | **Composer Aura Studio（灵框 · 输入框美化）** | `snowfield-frost` / `snowfall` / `ice-crystal` / `fox` / `snow-crown` | **8/8 项分区热切**：6 场景 + 5 行对齐「随场景」覆写 + 独立小宠直选 + `0x–2.5x` 动效速度滑块；独立输出至 `dist/themes/composer-studio` |
 | **配套插件 · 预制 1** | `preset-winter-snow` | **灵框 · 初雪覆霜** | `snowfield-frost` / `snowfall` / `ice-crystal` / `none` / `snow-crown` | **4 项微调**：精灵切换/关闭、框外开关、节奏、圆角 |
 | **配套插件 · 预制 2** | `preset-sakura-cloud` | **灵框 · 春樱云宝** | `sakura-mist` / `sakura-fall` / `silk` / `cloud` / `sakura-eave` | **4 项微调** |
 | **配套插件 · 预制 3** | `preset-rainy-fox` | **灵框 · 雨夜像素狐** | `rainy-window` / `pixel-rain` / `comet-dual` / `fox` / `rain-eave` | **4 项微调** |
