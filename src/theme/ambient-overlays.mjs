@@ -309,39 +309,39 @@ export function writeInnerAmbientAssets(themeOutDir, filterIds = null) {
 export function buildInnerAmbientKeyframesCss() {
   return `/* === Layer 2: Inner Animated Background Keyframes (Transparent over Layer 1 Static Backdrop) === */
 @keyframes ca-inner-snow {
-  0% { background-position: 0px 0px, 110px -75px, var(--ca-l1-pos, center); }
-  50% { background-position: 18px 75px, 98px 0px, var(--ca-l1-pos, center); }
-  100% { background-position: 0px 150px, 110px 75px, var(--ca-l1-pos, center); }
+  0% { background-position: 0 0, 0px 0px, 110px -75px, var(--ca-l1-pos, center); }
+  50% { background-position: 0 0, 18px 75px, 98px 0px, var(--ca-l1-pos, center); }
+  100% { background-position: 0 0, 0px 150px, 110px 75px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-sakura {
-  0% { background-position: 0px 0px, 120px -75px, var(--ca-l1-pos, center); }
-  100% { background-position: -90px 150px, 60px 75px, var(--ca-l1-pos, center); }
+  0% { background-position: 0 0, 0px 0px, 120px -75px, var(--ca-l1-pos, center); }
+  100% { background-position: 0 0, -90px 150px, 60px 75px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-rain {
-  0% { background-position: 0px 0px, 130px -75px, var(--ca-l1-pos, center); }
-  100% { background-position: -39px 150px, 91px 75px, var(--ca-l1-pos, center); }
+  0% { background-position: 0 0, 0px 0px, 130px -75px, var(--ca-l1-pos, center); }
+  100% { background-position: 0 0, -39px 150px, 91px 75px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-firefly {
-  0%, 100% { background-position: 0px 0px, 110px 45px, var(--ca-l1-pos, center); }
-  50% { background-position: 28px -20px, 84px 20px, var(--ca-l1-pos, center); }
+  0%, 100% { background-position: 0 0, 0px 0px, 110px 45px, var(--ca-l1-pos, center); }
+  50% { background-position: 0 0, 28px -20px, 84px 20px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-aurora {
-  0%, 100% { background-position: 0% 50%, 100% 50%, var(--ca-l1-pos, center); }
-  50% { background-position: 100% 50%, 0% 50%, var(--ca-l1-pos, center); }
+  0%, 100% { background-position: 0 0, 0% 50%, 100% 50%, var(--ca-l1-pos, center); }
+  50% { background-position: 0 0, 100% 50%, 0% 50%, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-star {
-  0%, 100% { background-position: 0px 0px, 130px 65px, var(--ca-l1-pos, center); }
-  50% { background-position: -18px -12px, 146px 52px, var(--ca-l1-pos, center); }
+  0%, 100% { background-position: 0 0, 0px 0px, 130px 65px, var(--ca-l1-pos, center); }
+  50% { background-position: 0 0, -18px -12px, 146px 52px, var(--ca-l1-pos, center); }
 }
 
 @keyframes ca-inner-pixel-rain {
-  0% { background-position: 0px 0px, 130px -75px, var(--ca-l1-pos, center); }
-  100% { background-position: 0px 150px, 130px 75px, var(--ca-l1-pos, center); }
+  0% { background-position: 0 0, 0px 0px, 130px -75px, var(--ca-l1-pos, center); }
+  100% { background-position: 0 0, 0px 150px, 130px 75px, var(--ca-l1-pos, center); }
 }`;
 }
 

@@ -1,6 +1,6 @@
 # 1. 本项目架构
 
-> 适用版本：`Kettu-Composer-Aura` / `composer-aura` `v0.1.3`（`schemaVersion: 2`）  
+> 适用版本：`Kettu-Composer-Aura` / `composer-aura` `v0.1.4`（`schemaVersion: 2`）  
 > 文档导航：[README](../README.md) · **01 本项目架构** · [02 实现方法](./02-IMPLEMENTATION.md) · [03 自定义指导](./03-CUSTOMIZATION.md) · [04 相关规范](./04-SPECIFICATIONS.md) · [05 注意事项](./05-PRECAUTIONS.md)
 
 ---
@@ -56,7 +56,7 @@ flowchart LR
 | **0** | `scene` | 一次性同步 5 项氛围通道 | `scene-preset`（6 套纯粹氛围：初雪/春樱/雨夜/夏萤/极光/留白） | `src/core/compiler.mjs` |
 | **①** | `backdrop` | `.ui-ccc__write` 底层 `--ca-l1-img` | `backdrop-style`（12 选）→ `@container style(--composer-bg)`（1-bit 亚像素色差） | `src/theme/backdrop-presets.mjs`<br>`src/theme/solar-backdrop-builder.mjs` |
 | **②** | `ambient` | `.ui-ccc__write` 透明动态层 `--ca-l2-img-a/b`（近景 + 远景双层视差） | `ambient-style`（9 选）→ `@container style(--composer-send-fg)`（1-bit 亚像素色差） | `src/theme/ambient-overlays.mjs` |
-| **③** | `border` | `.ui-ccc__write::after`（`inset: 0; padding: 1.5px`） | `border-style`（8 选）→ `@container style(--composer-border-width)` | `src/theme/border-presets.mjs` |
+| **③** | `border` | `.ui-ccc > .ui-ccc__body::after`（整卡一体包框 `inset: 0; padding: 1.5px`） | `border-style`（8 选）→ `@container style(--composer-border-width)` | `src/theme/border-presets.mjs` |
 | **④** | `companion` | `.ui-ccc__write::before`（自动给文本留安全内边距） | `companion-style`（4 选独立直选）→ `@container style(--composer-fg)`（1-bit 亚像素色差） | `src/theme/pixel-sprites.mjs` |
 | **⑤** | `perimeter` | `.ui-ccc__body::before` + `[data-kettu-region='composer']::before` + `.ui-ccc::after` | `perimeter-style`（7 选）→ `@container style(--composer-tray-bg)`（1-bit 亚像素色差） | `src/theme/perimeter-presets.mjs` |
 | **⑥** | `accent` | `composer-send-bg` / `composer-border` | `accent-style`（9 选独立主题色，不覆写 `composer-send-fg`） | `src/theme/composer-palette.mjs` |

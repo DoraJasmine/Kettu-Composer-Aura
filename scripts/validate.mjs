@@ -1,5 +1,5 @@
 /**
- * Comprehensive v0.1.3 Composer Aura Validation Suite (`validate.mjs`)
+ * Comprehensive v0.1.4 Composer Aura Validation Suite (`validate.mjs`)
  *
  * Verifies:
  *  1. ZERO-PERMISSION OFFLINE PLUGIN GUARANTEE:
@@ -627,7 +627,7 @@ async function main() {
   const pluginJson = JSON.parse(fs.readFileSync(path.join(pluginDir, 'plugin.json'), 'utf8'));
   const ext = pluginJson.extensions['sh.kettu'];
   assert.equal(pluginJson.name, 'composer-aura', 'Plugin ID must be unified to composer-aura');
-  assert.equal(pluginJson.version, '0.1.3');
+  assert.equal(pluginJson.version, '0.1.4');
   assert.equal(ext.permissions.length, 0, 'Plugin must request ZERO permissions');
   assert.equal(ext.events.length, 0, 'Plugin must subscribe to ZERO session events');
   assert.equal(ext.settings.length, 0, 'Plugin must expose ZERO dead/weather settings');
@@ -676,6 +676,7 @@ async function main() {
   const standaloneDir = path.join(projectRoot, 'dist', 'themes', 'composer-studio');
   assert(fs.existsSync(path.join(standaloneDir, 'theme.json')), 'Missing standalone composer-studio theme.json');
   const listingJson = JSON.parse(fs.readFileSync(path.join(standaloneDir, '.kettu', 'listing.json'), 'utf8'));
+  assert.equal(listingJson.homepage, 'https://github.com/DoraJasmine/Kettu-Composer-Aura', 'Standalone listing.json must declare repository homepage');
   assert(listingJson.locales?.en?.name && listingJson.locales?.en?.description, 'Standalone listing.json must declare en name & description');
 
   // Verify evergreen 4 seasons (no build-date freeze)
@@ -685,6 +686,9 @@ async function main() {
   }
 
   // Verify 1-bit signaling channels (zero --composer-min / --composer-radius jitter, reliable --composer-send-fg!)
+  // Verify C3 seamless unified card CSS rules (fade veil + body outer beam)
+  assert(studioCss.includes('--ca-fade-veil'), 'Missing C3 --ca-fade-veil background dissolve layer');
+  assert(studioCss.includes('.ui-ccc > .ui-ccc__body::after'), 'Missing C3 unified .ui-ccc__body::after border beam');
   assert(studioCss.includes('@container style(--composer-bg:'), 'Missing Layer 1 --composer-bg style query');
   assert(studioCss.includes('@container style(--composer-send-fg:'), 'Missing Layer 2 --composer-send-fg style query');
   assert(studioCss.includes('@container style(--composer-border-width:'), 'Missing Layer 3 --composer-border-width style query');
@@ -726,13 +730,13 @@ async function main() {
   }
 
   console.log(
-    `[validate] Verified ${subDirs.length} composer-aura v0.1.3 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
+    `[validate] Verified ${subDirs.length} composer-aura v0.1.4 themes (1 8-Option Studio + 5 4-Option Presets, 0 permissions, 0 global overrides, 0 contrast warnings, ${cssAssets} verified local SVG/GIF assets, ${pairs} WCAG contrast checks).`
   );
 
   testModularImportersAnd5LayerCompiler();
   testLosslessThemeOverlayCli();
   await testOfflineZeroPermissionToolkitRuntime();
-  console.log('[validate] ALL v0.1.3 COMPOSER AURA CHECKS PASSED.');
+  console.log('[validate] ALL v0.1.4 COMPOSER AURA CHECKS PASSED.');
 }
 
 main().catch((err) => {

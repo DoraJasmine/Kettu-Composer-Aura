@@ -9,10 +9,10 @@
 
 ### 1. 独立主题包与配套插件包的文件数、体积与命名规范
 - **主项目 · 独立主题包（`dist/themes/composer-studio`）**：
-  - Kettu Marketplace 限制单个主题包 **≤ `500` 个文件** 且 **≤ `25.0 MB`**；当前 `v0.1.3` 为 **`80/500` 文件 / `1.49 MB`**。
+  - Kettu Marketplace 限制单个主题包 **≤ `500` 个文件** 且 **≤ `25.0 MB`**；当前 `v0.1.4` 为 **`80/500` 文件 / `1.49 MB`**。
   - 独立主题 `theme.json` 中的 `name` **必须包含稳定 ASCII 英文名**（`Composer Aura Studio`），因为 Kettu 市场按 `name` 中的 ASCII 字符派生 slug；中英文商店展示标题与简介统一写在 `.kettu/listing.json`。
 - **次要项目 · 配套插件包（`dist/composer-aura`）**：
-  - Kettu Marketplace 限制单个插件包 **≤ `400` 个文件** 且 **≤ `10.0 MB`**；当前 `v0.1.3` 为 **`210/400` 文件 / `2.55 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
+  - Kettu Marketplace 限制单个插件包 **≤ `400` 个文件** 且 **≤ `10.0 MB`**；当前 `v0.1.4` 为 **`210/400` 文件 / `2.57 MB`**；导入高帧率大 GIF 或新增大量自定义 Profile 时需留意配额。
 
 ### 2. `theme.json` Schema 强约束（踩坑会直接导致主题被跳过！）
 - **`options` 数量上限为 8 项，单个 `choice` 最多 12 个 `choices`**。
@@ -40,8 +40,8 @@
 
 1. **避免写入 `backgrounds.composer` 触发全页对比度警告**：
    - Kettu Theme Home 会拿 `backgrounds.*` 的最坏遮罩底色校验 25+ 全局 UI 色槽。所有内置主题与 `apply-overlay.mjs` 均统一将第①层静态底纹挂在 `.ui-ccc__write` 的 `--ca-l1-img` 正交背景栈上，实现 **0 对比度警告**。
-2. **第③层边框流光防裁切与去重影**：
-   - `.ui-ccc__write::after` 必须使用 `inset: 0; padding: 1.5px; border-radius: var(--composer-radius, 18px);`，并将 `.ui-ccc__write` 原生边框置为 `border-color: transparent` 消除双线重影。
+2. **第③层整卡边框流光防裁切与 C3 同色融底**：
+   - `.ui-ccc > .ui-ccc__body::after` 必须使用 `inset: 0; padding: 1.5px; border-radius: var(--composer-radius, 18px);`，并将 `.ui-ccc__body` / `.ui-ccc__write` 原生边框置为 `border-color: transparent` 消除双线重影；底部淡出须通过背景栈 `--ca-fade-veil` 实现，**切勿**对 `.ui-ccc__write` 使用元素级 `mask-image`（会误淡化发送按钮底部）。
 3. **第⑤层覆顶对齐与动态横幅避让**：
    - 覆顶（`.ui-ccc > .ui-ccc__body::before`）使用 `left/right: var(--composer-radius, 18px); top: -15px; height: 24px;` 贴合圆角直边切点，仅在官方 `[data-kettu-slot='composer-tray'][data-open]` 展开时隐藏；**切勿**对 `.ui-ccc__body` 使用宽泛的 `:has(> :not(.ui-ccc__write)...)` 选择器（Kettu 正常态下 `.ui-ccc__body` 内部就存在辅助节点，会导致覆顶永远消失）。
    - 上方外围粒子挂在 `[data-kettu-region='composer']::before`（`z-index: 0`），确保在顶部出现队列/浏览器/子智能体横幅时仍位于整个输入框上方且不遮挡文字与按钮。

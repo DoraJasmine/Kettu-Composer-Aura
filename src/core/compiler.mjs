@@ -1,5 +1,5 @@
 /**
- * Modular 5-Layer Composer Theme Compiler (v0.1.3)
+ * Modular 5-Layer Composer Theme Compiler (v0.1.4)
  *
  * Compiles:
  *  1. `compileStudioTheme`: The All-in-One 5-Layer Live Custom Studio Theme (`composer-studio`),
@@ -207,7 +207,7 @@ export function compileModularProfile({
   profile,
   registry,
   outDir,
-  pluginVersion = '0.1.3'
+  pluginVersion = '0.1.4'
 }) {
   fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
   fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
@@ -706,7 +706,7 @@ function buildStudioThemeManifestAndCss({
   backdropList,
   companionList,
   includeScenePresets = true,
-  pluginVersion = '0.1.3'
+  pluginVersion = '0.1.4'
 }) {
   const slots = profile.slots || {};
 
@@ -976,13 +976,13 @@ function buildStudioThemeManifestAndCss({
 }
 
 /**
- * Compile the All-in-One 5-Layer Live-Customizable Studio Theme (`composer-studio`, v0.1.3).
+ * Compile the All-in-One 5-Layer Live-Customizable Studio Theme (`composer-studio`, v0.1.4).
  * Exposes all 8/8 native Kettu Theme Home options with zero contrast warnings & zero geometry jitter.
  */
 export function compileStudioTheme({
   profile,
   outDir,
-  pluginVersion = '0.1.3'
+  pluginVersion = '0.1.4'
 }) {
   fs.mkdirSync(path.join(outDir, 'assets', 'icons'), { recursive: true });
   fs.mkdirSync(path.join(outDir, 'assets', 'backgrounds'), { recursive: true });
@@ -1054,7 +1054,7 @@ export function compileStudioTheme({
 export function compileUserStudioTheme({
   registry,
   outDir,
-  pluginVersion = '0.1.3'
+  pluginVersion = '0.1.4'
 }) {
   const userBackdrops = registry.listUserPacks('backdrop');
   const userCompanions = registry.listUserPacks('companion');

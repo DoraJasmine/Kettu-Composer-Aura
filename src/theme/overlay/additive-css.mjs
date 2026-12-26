@@ -75,14 +75,64 @@ export function buildMixPassthroughCss(options = {}) {
   --ca-l2-img-b: none;
   --ca-l2-size-a: 280px 150px;
   --ca-l2-size-b: 280px 150px;
+  --ca-fade-veil: linear-gradient(180deg, transparent 0%, transparent 56%, var(--composer-bg, var(--bg-surface, #ffffff)) 100%);
   background-color: var(--composer-bg, var(--bg-surface, #ffffff));
   background-image:
+    var(--ca-fade-veil),
     var(--ca-l2-img-a),
     var(--ca-l2-img-b),
     var(--ca-l1-img);
-  background-repeat: repeat, repeat, no-repeat;
-  background-size: var(--ca-l2-size-a), var(--ca-l2-size-b), var(--ca-l1-size);
-  background-position: 0px 0px, 110px -75px, var(--ca-l1-pos);
+  background-repeat: no-repeat, repeat, repeat, no-repeat;
+  background-size: 100% 100%, var(--ca-l2-size-a), var(--ca-l2-size-b), var(--ca-l1-size);
+  background-position: 0 0, 0px 0px, 110px -75px, var(--ca-l1-pos);
+}
+
+.mx-tweak-stage .mx-tweak-mock__composer {
+  --ca-fade-veil: linear-gradient(transparent, transparent);
+}
+
+/* === Unified Same-Tone Seamless Card (Option C3: '.ui-ccc__body' wraps '.ui-ccc__write' + '.ui-ccc__foot') ===
+   Pure paper/slate continuity with NO horizontal divider and NO gray bottom bar.
+   Backdrop/ambient gently dissolve into '--composer-bg' without masking buttons or text,
+   and '--composer-tray-bg' is NEVER mutated (preserves Layer 5 1-bit style() signaling). */
+[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body {
+  position: relative;
+  border-radius: var(--composer-radius, 18px);
+  overflow: visible;
+  background-color: var(--composer-bg, var(--bg-surface, #ffffff));
+  transition:
+    transform var(--ca-t-smooth, 360ms) var(--ca-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    box-shadow var(--ca-t-smooth, 360ms) var(--ca-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color var(--ca-t-smooth, 360ms) var(--ca-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body > .ui-ccc__write {
+  border-top-left-radius: var(--composer-radius, 18px);
+  border-top-right-radius: var(--composer-radius, 18px);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-color: transparent;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body > .ui-ccc__foot {
+  background: transparent;
+  background-image: none;
+  border-top: none;
+  border-bottom-left-radius: var(--composer-radius, 18px);
+  border-bottom-right-radius: var(--composer-radius, 18px);
+  box-shadow: none;
+  opacity: 0.82;
+  transition: opacity var(--ca-t-smooth, 360ms) var(--ca-ease, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body {
+  background-color: var(--composer-bg, var(--bg-surface, #252527));
+}
+
+html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body > .ui-ccc__write {
+  --ca-fade-veil: linear-gradient(180deg, transparent 0%, transparent 56%, var(--composer-bg, var(--bg-surface, #252527)) 100%);
 }
 
 /* Kettu Mix Passthrough (when a user also adds a Kettu Mix background externally) */
@@ -91,6 +141,7 @@ export function buildMixPassthroughCss(options = {}) {
 }
 
 [data-kettu-region='composer']:has(> .kettu-theme-bg) .ui-ccc > .ui-ccc__body > .ui-ccc__write {
+  --ca-fade-veil: linear-gradient(transparent, transparent);
   background-color: color-mix(in srgb, var(--composer-bg, var(--bg-surface, #ffffff)) ${prof.writeTint}%, transparent);
 }
 
@@ -99,7 +150,8 @@ export function buildMixPassthroughCss(options = {}) {
 }
 
 [data-kettu-region='composer']:has(> .kettu-theme-bg) .ui-ccc > .ui-ccc__body > .ui-ccc__foot {
-  background: color-mix(in srgb, var(--composer-tray-bg, var(--bg-subtle, #f4f5f7)) 80%, transparent);
+  background-color: color-mix(in srgb, var(--composer-tray-bg, var(--bg-subtle, #f4f5f7)) 80%, transparent);
+  background-image: none;
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
 }`;
@@ -326,13 +378,14 @@ html[data-theme='dark'] [data-kettu-region='composer'],
   --ca-beam-bg: ${g.dark};
 }
 
-/* Crisp ${rimPx}px inset masked perimeter beam — replaces native double border cleanly */
+/* Crisp ${rimPx}px unified outer masked perimeter beam — wraps write + foot as one card */
+[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body,
 [data-kettu-region='composer'] .ui-ccc__write,
 .mx-tweak-stage .mx-tweak-mock__composer {
   border-color: transparent;
 }
 
-[data-kettu-region='composer'] .ui-ccc__write::after,
+[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
 .mx-tweak-stage .mx-tweak-mock__composer::after {
   content: '';
   position: absolute;
@@ -355,29 +408,29 @@ html[data-theme='dark'] [data-kettu-region='composer'],
     linear-gradient(#ffffff 0 0) content-box,
     linear-gradient(#ffffff 0 0);
   mask-composite: exclude;
-  opacity: 0.50;
+  opacity: 0.56;
   animation: ca-beam-spin calc(${idleDur}s * var(--ca-motion)) linear infinite;
   transition: opacity var(--ca-t-smooth) var(--ca-ease);
 }
 
-html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write::after,
+html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
 .mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer::after {
-  opacity: 0.62;
+  opacity: 0.68;
 }
 
-[data-kettu-region='composer']:focus-within .ui-ccc__write::after,
+[data-kettu-region='composer']:focus-within .ui-ccc > .ui-ccc__body::after,
 .mx-tweak-stage .mx-tweak-mock__composer:hover::after {
-  opacity: 0.80;
+  opacity: 0.84;
   animation-duration: calc(${focusDur}s * var(--ca-motion));
 }
 
-[data-kettu-region='composer']:focus-within:has([data-kettu-slot='composer-send']:not([disabled]):not([data-stop])) .ui-ccc__write::after {
+[data-kettu-region='composer']:focus-within:has([data-kettu-slot='composer-send']:not([disabled]):not([data-stop])) .ui-ccc > .ui-ccc__body::after {
   opacity: 0.98;
   animation-duration: calc(${readyDur}s * var(--ca-motion));
 }
 
-[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc__write::after,
-[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc__write::after {
+[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc > .ui-ccc__body::after,
+[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc > .ui-ccc__body::after {
   opacity: 1;
   animation-duration: calc(${workDur}s * var(--ca-motion));
 }
@@ -508,7 +561,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] {
 
   const topRailCss = useTopRail
     ? `/* Top-edge 2px gentle aurora progress rail (shown only while Agent is working) */
-[data-kettu-region='composer'] .ui-ccc__write::after {
+[data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after {
   content: '';
   position: absolute;
   top: 0;
@@ -517,7 +570,7 @@ html[data-theme='dark'] [data-kettu-region='composer'] {
   height: 2px;
   border-radius: 9999px;
   pointer-events: none;
-  z-index: 3;
+  z-index: 5;
   opacity: 0;
   background-image: linear-gradient(
     90deg,
@@ -533,8 +586,8 @@ html[data-theme='dark'] [data-kettu-region='composer'] {
     : '';
 
   const workingRailRule = useTopRail
-    ? `[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc__write::after,
-[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc__write::after {
+    ? `[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc > .ui-ccc__body::after,
+[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc > .ui-ccc__body::after {
   opacity: 1;
   animation: ca-work-rail calc(3.4s * var(--ca-motion)) ease-in-out infinite;
 }`
@@ -543,20 +596,20 @@ html[data-theme='dark'] [data-kettu-region='composer'] {
   const stateRules =
     options.stateEffects === false
       ? `/* Five-state micro-interactions disabled by user setting */`
-      : `/* STATE 1 — IDLE: serene resting rim (keeps .ui-ccc__write animation free for Layer 2 inner ambient!) */
-[data-kettu-region='composer']:not(:focus-within):not(:has([data-kettu-slot='composer-send'][data-stop])):not(:has([data-kettu-slot='composer-send'][aria-busy='true'])) .ui-ccc__write {
+      : `/* STATE 1 — IDLE: serene resting rim on the unified card (.ui-ccc__body) */
+[data-kettu-region='composer']:not(:focus-within):not(:has([data-kettu-slot='composer-send'][data-stop])):not(:has([data-kettu-slot='composer-send'][aria-busy='true'])) .ui-ccc > .ui-ccc__body {
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ca-accent) 16%, var(--composer-border, rgb(0 0 0 / 7%))),
-    0 3px 12px -5px rgb(0 0 0 / 7%);
+    0 0 0 1px color-mix(in srgb, var(--ca-accent) 18%, var(--composer-border, rgb(0 0 0 / 8%))),
+    0 3px 14px -5px rgb(0 0 0 / 8%);
 }
 
-/* STATE 2 — TYPING / FOCUSED: gentle 1px lift + soft focus halo */
-[data-kettu-region='composer']:focus-within:not(:has([data-kettu-slot='composer-send'][data-stop])) .ui-ccc__write {
+/* STATE 2 — TYPING / FOCUSED: gentle 1px unified lift + soft focus halo */
+[data-kettu-region='composer']:focus-within:not(:has([data-kettu-slot='composer-send'][data-stop])) .ui-ccc > .ui-ccc__body {
   transform: translateY(-1px);
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ca-accent) 36%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ca-accent) 38%, transparent),
     0 0 0 4px color-mix(in srgb, var(--ca-accent) 10%, transparent),
-    0 10px 26px -12px color-mix(in srgb, var(--ca-accent) 20%, rgb(0 0 0 / 12%));
+    0 10px 26px -12px color-mix(in srgb, var(--ca-accent) 22%, rgb(0 0 0 / 12%));
 }
 
 /* STATE 3 — READY TO SEND: gentle send pulse & silky physical press */
@@ -579,12 +632,12 @@ html[data-theme='dark'] [data-kettu-region='composer'] {
   animation: ca-ready-pulse calc(3.2s * var(--ca-motion)) var(--ca-ease) infinite;
 }
 
-/* STATE 4 — WORKING / STREAMING: serene glow + working rail/beam */
-[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc__write,
-[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc__write {
+/* STATE 4 — WORKING / STREAMING: serene glow + working rail/beam on unified card */
+[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc > .ui-ccc__body,
+[data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc > .ui-ccc__body {
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ca-accent) 34%, transparent),
-    0 6px 22px -10px color-mix(in srgb, var(--ca-accent) 24%, rgb(0 0 0 / 14%));
+    0 0 0 1px color-mix(in srgb, var(--ca-accent) 36%, transparent),
+    0 6px 24px -10px color-mix(in srgb, var(--ca-accent) 26%, rgb(0 0 0 / 14%));
 }
 
 ${workingRailRule}
@@ -1116,6 +1169,8 @@ export function buildA11yGuardCss() {
   [data-kettu-region='composer']::before,
   [data-kettu-region='composer'] .ui-ccc::before,
   [data-kettu-region='composer'] .ui-ccc::after,
+  [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body,
+  [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
   [data-kettu-region='composer'] .ui-ccc__write,
   [data-kettu-region='composer'] .ui-ccc__write::after,
   .mx-tweak-stage .mx-tweak-mock__composer,
@@ -1129,6 +1184,8 @@ export function buildA11yGuardCss() {
   [data-kettu-region='composer']::before,
   [data-kettu-region='composer'] .ui-ccc::before,
   [data-kettu-region='composer'] .ui-ccc::after,
+  [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body,
+  [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
   [data-kettu-region='composer'] .ui-ccc__write,
   [data-kettu-region='composer'] .ui-ccc__write::before,
   [data-kettu-region='composer'] .ui-ccc__write::after,
@@ -1145,6 +1202,8 @@ export function buildA11yGuardCss() {
 :root[data-reduce-motion='always'] [data-kettu-region='composer']::before,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc::before,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc::after,
+:root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body,
+:root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc__write,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc__write::before,
 :root[data-reduce-motion='always'] [data-kettu-region='composer'] .ui-ccc__write::after,
@@ -1152,6 +1211,8 @@ export function buildA11yGuardCss() {
 :root[data-motion-none] [data-kettu-region='composer']::before,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc::before,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc::after,
+:root[data-motion-none] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body,
+:root[data-motion-none] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc__write,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc__write::before,
 :root[data-motion-none] [data-kettu-region='composer'] .ui-ccc__write::after,
@@ -1184,7 +1245,7 @@ export function generateAdditiveComposerCss(config = {}) {
   const meta = EFFECT_PRESET_META[effect] || { zh: effect, en: effect };
   const header = [
     `/* ==========================================================================`,
-    `   灵框 · 输入框动态微境 (Composer Aura v0.1.3 — 5-Layer Orthogonal Composer Engine)`,
+    `   灵框 · 输入框动态微境 (Composer Aura v0.1.4 — 5-Layer Orthogonal Composer Engine)`,
     `   模式: ${mode} | 动态: ${meta.zh} | 边框: ${beamStyle} | 精灵: ${pixelCompanion || '可热切'} | 外围: ${perimeterStyle}`,
     `   100% 保留 Kettu 其余界面原貌，仅柔和美化底部输入框！`,
     `   ========================================================================== */`

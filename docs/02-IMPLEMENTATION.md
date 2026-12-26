@@ -12,8 +12,10 @@
 - **零 `backgrounds.composer` 正交背景栈**：
   - Kettu Theme Home 会对 `theme.json` 中的 `backgrounds.*` 执行全页最坏底色对比度扫描（会误伤 25+ 全局 UI 色槽）。
   - 本项目在所有内置主题与 `apply-overlay.mjs` 中**统一省略 `backgrounds.composer`**，改用挂在 `.ui-ccc__write`（与 Theme Home `.mx-tweak-mock__composer`）上的正交 CSS 变量多层背景栈：
+    - `--ca-fade-veil`：背景栈顶层 C3 融底渐隐蒙层（不遮罩文字与发送按钮），让底纹与框内动态自然溶入同色基底；
     - `--ca-l1-img`：承载第①层静态底纹；
     - `--ca-l2-img-a` / `--ca-l2-img-b`：承载第②层双层视差透明动态瓦片。
+  - 整卡同色融底（C3）：`.ui-ccc > .ui-ccc__body` 与 `.ui-ccc__write` 保持纯同色（`--composer-bg`），`.ui-ccc__foot` 透明落底（零虚线、零灰条断层），且绝不改动 `--composer-tray-bg`（保留第⑤层 1-bit 信号）。
   - 结果：**0 Theme Home 对比度警告**，同时第①层与第②层互不覆盖、各自独立动画。
 
 ---
@@ -32,7 +34,7 @@
 - **实现文件**：[src/theme/border-presets.mjs](../src/theme/border-presets.mjs)、[src/theme/overlay/studio-css.mjs](../src/theme/overlay/studio-css.mjs)
 - **Houdini `@property` + 镂空遮罩**：
   1. 注册 `@property --ca-beam-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }` 驱动 `conic-gradient` 丝滑旋转。
-  2. 挂载于 `.ui-ccc__write::after`（`inset: 0; padding: 1.5px; border-radius: var(--composer-radius, 18px);` + `mask-composite: exclude`），同时将原生边框设为 `border-color: transparent` 消除双线重影。
+  2. 挂载于 `.ui-ccc > .ui-ccc__body::after`（`inset: 0; padding: 1.5px; border-radius: var(--composer-radius, 18px);` + `mask-composite: exclude`），整卡一体包裹输入区与底部 `.ui-ccc__foot`，同时将原生边框设为 `border-color: transparent` 消除双线重影。
   3. **四态纯 CSS 状态机**（零 JS 监听）：
      - **Idle（空闲）**：慢速柔光（`~10.5s–12s/圈`）
      - **Typing（输入）**：`:focus-within` 提亮加速（`~6.8s–8s/圈`）

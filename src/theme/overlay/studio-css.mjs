@@ -1,12 +1,12 @@
 /**
- * All-in-One 5-Layer Live-Customizable Studio CSS Engine (`composer-studio`, v0.1.3)
+ * All-in-One 5-Layer Live-Customizable Studio CSS Engine (`composer-studio`, v0.1.4)
  *
  * Enables independent, zero-reload live hot-switching across ALL 5 orthogonal visual layers
  * inside ONE Kettu Theme Home page with ZERO geometry jitter and ZERO contrast warnings:
  *
  *   Layer 1 (`backdrop`)  : `@container style(--composer-bg: ...)` -> `--ca-l1-img` (12 choices, 1-bit subpixel)
  *   Layer 2 (`ambient`)   : `@container style(--composer-send-fg: ...)` -> `.ui-ccc__write` inner motion (8 choices, 1-bit subpixel)
- *   Layer 3 (`border`)    : `@container style(--composer-border-width: ...)` -> `.ui-ccc__write::after` 4-state beams (7 choices)
+ *   Layer 3 (`border`)    : `@container style(--composer-border-width: ...)` -> `.ui-ccc > .ui-ccc__body::after` 4-state beams (7 choices)
  *   Layer 4 (`companion`) : `@container style(--composer-fg: ...)` -> `.ui-ccc__write::before` 4-state pets (4 choices, 1-bit subpixel)
  *   Layer 5 (`perimeter`) : `@container style(--composer-tray-bg: ...)` -> outer cap & particles (6 choices, 1-bit subpixel)
  *   Layer 6 (`accent`)    : `composer-send-bg` / `composer-border` (8 curated palettes)
@@ -226,7 +226,7 @@ function buildDynamicBorderBeamsCss() {
   const railBlock = railItem
     ? `/* Border (${railItem.width}px): Working Top Aurora Rail */
 @container style(--composer-border-width: ${railItem.width}px) {
-  [data-kettu-region='composer'] .ui-ccc__write::after,
+  [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
   .mx-tweak-stage .mx-tweak-mock__composer::after {
     content: '';
     position: absolute;
@@ -251,13 +251,13 @@ function buildDynamicBorderBeamsCss() {
     transition: opacity var(--ca-t-smooth) var(--ca-ease);
   }
 
-  [data-kettu-region='composer']:focus-within .ui-ccc__write::after,
+  [data-kettu-region='composer']:focus-within .ui-ccc > .ui-ccc__body::after,
   .mx-tweak-stage .mx-tweak-mock__composer:hover::after {
     opacity: 0.48;
   }
 
-  [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc__write::after,
-  [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc__write::after {
+  [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc > .ui-ccc__body::after,
+  [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc > .ui-ccc__body::after {
     opacity: 1;
     animation: ca-work-rail calc(2.8s * var(--ca-motion)) ease-in-out infinite;
   }
@@ -276,12 +276,13 @@ function buildDynamicBorderBeamsCss() {
 }
 
 @container ${conicCondition} {
+  [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body,
   [data-kettu-region='composer'] .ui-ccc__write,
   .mx-tweak-stage .mx-tweak-mock__composer {
     border-color: transparent;
   }
 
-  [data-kettu-region='composer'] .ui-ccc__write::after,
+  [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
   .mx-tweak-stage .mx-tweak-mock__composer::after {
     content: '';
     position: absolute;
@@ -299,30 +300,30 @@ function buildDynamicBorderBeamsCss() {
       linear-gradient(#ffffff 0 0) content-box,
       linear-gradient(#ffffff 0 0);
     mask-composite: exclude;
-    opacity: 0.50;
+    opacity: 0.56;
     animation: ca-beam-spin calc(var(--ca-beam-idle, 11.2s) * var(--ca-motion)) linear infinite;
     transition: opacity var(--ca-t-smooth) var(--ca-ease);
   }
 
-  html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc__write::after,
+  html[data-theme='dark'] [data-kettu-region='composer'] .ui-ccc > .ui-ccc__body::after,
   .mx-tweak-stage[data-theme='dark'] .mx-tweak-mock__composer::after {
-    opacity: 0.62;
+    opacity: 0.68;
   }
 
-  [data-kettu-region='composer']:focus-within .ui-ccc__write::after,
+  [data-kettu-region='composer']:focus-within .ui-ccc > .ui-ccc__body::after,
   .mx-tweak-stage .mx-tweak-mock__composer:hover::after {
-    opacity: 0.78;
+    opacity: 0.84;
     animation-duration: calc(var(--ca-beam-focus, 7.2s) * var(--ca-motion));
   }
 
-  [data-kettu-region='composer']:focus-within:has([data-kettu-slot='composer-send']:not([disabled]):not([data-stop])) .ui-ccc__write::after {
-    opacity: 0.90;
+  [data-kettu-region='composer']:focus-within:has([data-kettu-slot='composer-send']:not([disabled]):not([data-stop])) .ui-ccc > .ui-ccc__body::after {
+    opacity: 0.94;
     animation-duration: calc(var(--ca-beam-ready, 5.2s) * var(--ca-motion));
   }
 
-  [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc__write::after,
-  [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc__write::after {
-    opacity: 0.98;
+  [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][data-stop]) .ui-ccc > .ui-ccc__body::after,
+  [data-kettu-region='composer']:has([data-kettu-slot='composer-send'][aria-busy='true']) .ui-ccc > .ui-ccc__body::after {
+    opacity: 1;
     animation-duration: calc(var(--ca-beam-work, 3.0s) * var(--ca-motion));
   }
 }
@@ -368,11 +369,11 @@ ${railBlock}`;
 
 export function generateStudioThemeCss(options = {}) {
   const header = `/* ==========================================================================
-   灵框 · 自由定制（五层混搭工作室 v0.1.3）
+   灵框 · 自由定制（五层混搭工作室 v0.1.4）
    在单一 Kettu Theme Home 页面内支持 8 项零重载热切（零对比度警告 · 零几何抖动）：
      ① 静态底纹 (@container style(--composer-bg) -> --ca-l1-img)
      ② 框内动态 (@container style(--composer-send-fg) -> --ca-l2-img-a/b)
-     ③ 边框流光 (@container style(--composer-border-width) -> .ui-ccc__write::after)
+     ③ 边框流光 (@container style(--composer-border-width) -> .ui-ccc > .ui-ccc__body::after)
      ④ 四态精灵 (@container style(--composer-fg) -> .ui-ccc__write::before)
      ⑤ 框外装饰 (@container style(--composer-tray-bg) -> .ui-ccc__body::before & .ui-ccc::after)
      ⑥ 色韵配色 (composer-send-bg / composer-border)
